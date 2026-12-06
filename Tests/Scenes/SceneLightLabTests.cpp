@@ -28,6 +28,12 @@
 using namespace lmx;
 using Catch::Approx;
 
+namespace {
+// The saved floor plus the market's placed instances: 8 gate posts, 8 finials, the market shell's
+// 21 primitives, the lantern tree's 3, 24 ewers and 28 lamps.
+constexpr size_t kLightLabSetObjects = 93;
+} // namespace
+
 //======================================================================================================================
 TEST_CASE("LightLab emitter orbits keep clearance from every material-field solid",
           "[scene][light-lab]") {
@@ -258,6 +264,55 @@ TEST_CASE("LightLab lanterns follow orbits, edits and the enabled flag of their 
 }
 
 //======================================================================================================================
+// Pillars and spheres became carriers: each keeps the parent document's name and pose, with the
+// market's gate post or bronze finial standing at the probe's bottom centre.
+TEST_CASE("LightLab carriers keep the parent field's poses beneath the market visuals",
+          "[scene-doc][light-lab]") {
+    const auto document = scenes::readCatalogDocument("light-lab");
+    REQUIRE(document);
+    const auto byName = [&](const std::string& name) -> const asset::DocNode& {
+        const auto found = std::ranges::find(document->nodes, name, &asset::DocNode::name);
+        REQUIRE(found != document->nodes.end());
+        return *found;
+    };
+    REQUIRE(byName("Floor").mesh);
+    for (uint32_t column = 0; column < 8; ++column) {
+        const float x = (float(column) - 3.5f) * 2.5f;
+        for (const auto& [name, centre, scale, model] :
+             {std::tuple{"Pillar " + std::to_string(column), glm::vec3(x, 1.6f, 3.5f),
+                         glm::vec3(1.2f, 3.2f, 1.2f), std::string("gate-post")},
+              std::tuple{"Sphere " + std::to_string(column), glm::vec3(x, 0.9f, -3.5f),
+                         glm::vec3(1.0f), std::string("bronze-finial")}}) {
+            INFO(name);
+            const auto& carrier = byName(name);
+            REQUIRE(carrier.translation == centre);
+            REQUIRE(carrier.scale == scale);
+            REQUIRE_FALSE(carrier.mesh);
+            REQUIRE(carrier.children.size() == 1);
+            const auto& visual = document->nodes[carrier.children[0]];
+            REQUIRE(visual.asset);
+            REQUIRE(visual.asset->uri == "Fetched/C1/light-lab/" + model + "/" + model + ".glb");
+            // The model's base centre lands on the floor below the probe's centre.
+            const glm::vec3 origin = carrier.translation + carrier.scale * visual.translation;
+            REQUIRE(origin.x == Approx(x));
+            REQUIRE(origin.y == Approx(0.0f).margin(1e-6));
+            REQUIRE(origin.z == Approx(centre.z));
+            REQUIRE(
+                glm::all(glm::epsilonEqual(carrier.scale * visual.scale, glm::vec3(1.0f), 1e-6f)));
+        }
+    }
+    // Future layers wait for their renderer features.
+    for (const auto& node : document->nodes) {
+        if (!node.asset)
+            continue;
+        for (const char* future : {"wet-cobble-insert", "brazier-embers", "mist-vent"})
+            REQUIRE(node.asset->uri.find(future) == std::string::npos);
+    }
+    REQUIRE(byName("Ewers").children.size() == 24);
+    REQUIRE(byName("Market lamps").children.size() == 28);
+}
+
+//======================================================================================================================
 TEST_CASE("lightLabLights returns exactly n plus pile lights with one in four spot",
           "[scene][light-lab]") {
     for (const uint32_t n : {64u, 256u, 1000u, 4096u}) {
@@ -392,23 +447,23 @@ TEST_CASE("LightLab loads from the catalog with its requested population",
     REQUIRE(result);
     auto& loaded = **result;
     REQUIRE(loaded.name == "LightLab");
-    constexpr size_t kSaved = 17;
-    REQUIRE(loaded.objects.size() == kSaved + 128 + 1); // Saved objects, then lanterns.
+    REQUIRE(loaded.objects.size() == kLightLabSetObjects + 128 + 1); // The set, then lanterns.
     REQUIRE(loaded.objects[0].name == "Floor");
     const auto* document = library.loaded(*id);
     REQUIRE(document != nullptr);
-    for (uint32_t column = 0; column < 8; ++column) {
-        REQUIRE(loaded.objects[1 + column * 2].name == "Pillar " + std::to_string(column));
-        REQUIRE(loaded.objects[2 + column * 2].name == "Sphere " + std::to_string(column));
-    }
+    size_t generated = 0;
     for (size_t object = 0; object < loaded.objects.size(); ++object) {
-        if (object >= kSaved) {
-            REQUIRE(document->binding.objectNode[object] == engine::kGeneratedNode);
+        const uint32_t node = document->binding.objectNode[object];
+        if (node == engine::kGeneratedNode) {
+            ++generated;
+            REQUIRE(document->document.nodes[document->binding.objectGeneratorNode[object]]
+                        .generator.has_value());
             continue;
         }
-        REQUIRE(document->binding.objectNode[object] != engine::kGeneratedNode);
-        REQUIRE(document->document.nodes[document->binding.objectNode[object]].mesh.has_value());
+        const auto& owner = document->document.nodes[node];
+        REQUIRE((owner.mesh.has_value() || owner.asset.has_value()));
     }
+    REQUIRE(generated == 128 + 1);
     REQUIRE(loaded.localLights().size() == 144);
     REQUIRE(loaded.lightLabPopulations.front().grid.size() == 128);
     const auto gridId = loaded.localLights().front();
@@ -424,6 +479,12 @@ TEST_CASE("LightLab loads from the catalog with its requested population",
     const auto runtimePosition = loaded.light(runtimePileId)->position;
     loaded.animate(3.0);
     REQUIRE(loaded.light(runtimePileId)->position == runtimePosition);
+    // The single pile lantern shows for session pile lights and hides when the pile is empty.
+    const auto pileLantern = *loaded.lightLabPopulations.front().pileLantern;
+    REQUIRE_FALSE(loaded.lanternHidden(pileLantern));
+    REQUIRE(session.setLightLabPile(0));
+    loaded.followLightLabLanterns();
+    REQUIRE(loaded.lanternHidden(pileLantern));
     REQUIRE(loaded.animationLightId(0) == gridId);
     REQUIRE(loaded.animation.duration == lmx::test::catalogCamera("light-lab").animation.duration);
     REQUIRE(loaded.animation.loop);
@@ -467,7 +528,7 @@ TEST_CASE("LightLab grid brightness stays comparable as ranges shrink", "[scene]
 }
 
 //======================================================================================================================
-TEST_CASE("LightLab document keeps seventeen saved objects at every CLI population",
+TEST_CASE("LightLab document keeps its saved set at every CLI population",
           "[gpu][scene][light-lab][ux6-retirement]") {
     auto gpu = createTestGpu();
     auto* device = &gpu->device();
@@ -476,7 +537,7 @@ TEST_CASE("LightLab document keeps seventeen saved objects at every CLI populati
         CAPTURE(lights, pile);
         auto loaded = lmx::test::loadCatalogScene(*device, "light-lab", lights, pile);
         REQUIRE(loaded);
-        REQUIRE((*loaded)->objects.size() == 17 + lights + 1); // Saved, grid and pile lanterns.
+        REQUIRE((*loaded)->objects.size() == kLightLabSetObjects + lights + 1); // Set and lanterns.
         REQUIRE((*loaded)->localLights().size() == lights + pile);
         REQUIRE((*loaded)->lightLabPopulations.size() == 1);
         REQUIRE((*loaded)->lightLabPopulations[0].grid.size() == lights);

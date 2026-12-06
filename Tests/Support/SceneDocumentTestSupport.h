@@ -2,6 +2,8 @@
 #include "Scenes/SceneDocuments.h"
 #include <catch2/catch_test_macros.hpp>
 
+#include <filesystem>
+
 namespace lmx::test {
 //======================================================================================================================
 inline uint32_t documentGeneratorNode(const asset::SceneDocument& document, std::string_view name) {
@@ -28,6 +30,15 @@ inline uint32_t documentAssetNode(const asset::SceneDocument& document, std::str
     }
     REQUIRE(found);
     return *found;
+}
+//======================================================================================================================
+/// Removes a document saved by an earlier run with every companion, so a stale immutable geometry
+/// companion from a previous catalog revision cannot refuse the next save.
+inline void removeSavedDocument(const std::filesystem::path& path) {
+    std::filesystem::remove(path);
+    std::filesystem::remove(std::filesystem::path(path).replace_extension(".bin"));
+    std::filesystem::remove(std::filesystem::path(path).replace_extension(".geometry.bin"));
+    std::filesystem::remove_all(std::filesystem::path(path).replace_extension(".textures"));
 }
 //======================================================================================================================
 inline asset::AssetResult<std::unique_ptr<engine::Scene>>

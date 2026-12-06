@@ -44,8 +44,7 @@ TEST_CASE("document reload failure preserves activation and success invalidates 
     const auto path = std::filesystem::current_path() / "SceneDocuments" / "reload.scene.gltf";
     std::filesystem::create_directories(path.parent_path());
     // Files left by an interrupted run must not look like a foreign companion.
-    std::filesystem::remove(path);
-    std::filesystem::remove(std::filesystem::path(path).replace_extension(".bin"));
+    test::removeSavedDocument(path);
     REQUIRE(asset::saveSceneDocument(*document, path));
     const auto id = scenes::sceneIdFromPath(path);
     REQUIRE(library.get(id));

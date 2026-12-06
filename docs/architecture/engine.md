@@ -153,7 +153,9 @@ an injected generator lookup; it names no Scenes symbol.
 local lights and its 120-second tour. MaterialLab references Damaged Helmet, and TemporalLab
 references Milk Truck; their former standalone catalog IDs have retired. MaterialLab, TemporalLab and LightLab save
 object meshes/materials/images in schema 2 documents. VisibilityLab retains generated geometry,
-and LightLab retains generated lights and closed-form orbits in Scenes. CLI generator parameters and
+and LightLab retains generated lights, closed-form orbits and one lantern instance per grid light
+plus one for the pile in Scenes; `Scene` places each lantern at its light's position and range and
+hides it while the light is disabled or removed, without changing the lantern's own flag. CLI generator parameters and
 `--local-light-rig` apply session overrides without changing authored document values.
 
 `SessionDocumentState` retains own flags, the immutable imported-pose baseline and an explicitly

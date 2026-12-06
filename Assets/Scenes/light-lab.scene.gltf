@@ -7,7 +7,7 @@
   "scenes": [
     {
       "name": "LightLab",
-      "nodes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22]
+      "nodes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 22, 39, 40, 65, 94]
     }
   ],
   "nodes": [
@@ -22,9 +22,9 @@
     },
     {
       "name": "Pillar 0",
+      "children": [23],
       "translation": [-8.75, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 1,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -33,8 +33,8 @@
     },
     {
       "name": "Sphere 0",
+      "children": [24],
       "translation": [-8.75, 0.9, -3.5],
-      "mesh": 2,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -43,9 +43,9 @@
     },
     {
       "name": "Pillar 1",
+      "children": [25],
       "translation": [-6.25, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 3,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -54,8 +54,8 @@
     },
     {
       "name": "Sphere 1",
+      "children": [26],
       "translation": [-6.25, 0.9, -3.5],
-      "mesh": 4,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -64,9 +64,9 @@
     },
     {
       "name": "Pillar 2",
+      "children": [27],
       "translation": [-3.75, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 5,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -75,8 +75,8 @@
     },
     {
       "name": "Sphere 2",
+      "children": [28],
       "translation": [-3.75, 0.9, -3.5],
-      "mesh": 6,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -85,9 +85,9 @@
     },
     {
       "name": "Pillar 3",
+      "children": [29],
       "translation": [-1.25, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 7,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -96,8 +96,8 @@
     },
     {
       "name": "Sphere 3",
+      "children": [30],
       "translation": [-1.25, 0.9, -3.5],
-      "mesh": 8,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -106,9 +106,9 @@
     },
     {
       "name": "Pillar 4",
+      "children": [31],
       "translation": [1.25, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 9,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -117,8 +117,8 @@
     },
     {
       "name": "Sphere 4",
+      "children": [32],
       "translation": [1.25, 0.9, -3.5],
-      "mesh": 10,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -127,9 +127,9 @@
     },
     {
       "name": "Pillar 5",
+      "children": [33],
       "translation": [3.75, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 11,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -138,8 +138,8 @@
     },
     {
       "name": "Sphere 5",
+      "children": [34],
       "translation": [3.75, 0.9, -3.5],
-      "mesh": 12,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -148,9 +148,9 @@
     },
     {
       "name": "Pillar 6",
+      "children": [35],
       "translation": [6.25, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 13,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -159,8 +159,8 @@
     },
     {
       "name": "Sphere 6",
+      "children": [36],
       "translation": [6.25, 0.9, -3.5],
-      "mesh": 14,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -169,9 +169,9 @@
     },
     {
       "name": "Pillar 7",
+      "children": [37],
       "translation": [8.75, 1.6, 3.5],
       "scale": [1.2, 3.2, 1.2],
-      "mesh": 15,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -180,8 +180,8 @@
     },
     {
       "name": "Sphere 7",
+      "children": [38],
       "translation": [8.75, 0.9, -3.5],
-      "mesh": 16,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -267,6 +267,993 @@
           "enabled": true
         }
       }
+    },
+    {
+      "name": "Pillar 0 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 0 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pillar 1 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 1 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pillar 2 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 2 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pillar 3 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 3 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pillar 4 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 4 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pillar 5 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 5 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pillar 6 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 6 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pillar 7 · Gate post",
+      "translation": [0, -0.5, 0],
+      "scale": [0.8333333, 0.3125, 0.8333333],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/gate-post/gate-post.glb",
+            "sha256": "7282058602a6626d5e450bde1267991441bb1de88ae23cf7464f201e2a22b7db"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sphere 7 · Bronze finial",
+      "translation": [0, -0.9, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/bronze-finial/bronze-finial.glb",
+            "sha256": "fade91ebd011e64b70c63057a0367ab6de27462b54fc5e3bed739ff05637f675"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market",
+      "translation": [0, -0.235, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/market-set/market-set.glb",
+            "sha256": "c2d3bf9954d92692142a08389c68da7a8c820f2d00e195cb1c99f8c19a32be1d"
+          }
+        }
+      }
+    },
+    {
+      "name": "Lantern tree",
+      "translation": [-0.08816, 0, 0.100377],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/lantern-tree/lantern-tree.glb",
+            "sha256": "94fb42468966e8824b2ec7bd648af63773726535cf07a06d96a222b5661a4d60"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 0",
+      "translation": [9.59, 0.901, -3.69],
+      "rotation": [0, 0.19936794, 0, 0.9799247],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 1",
+      "translation": [7.99, 0.901, -3.79],
+      "rotation": [0, 0.8571673, 0, 0.5150381],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 2",
+      "translation": [5.04, 0.901, -2.91],
+      "rotation": [0, 0.5150381, 0, 0.8571673],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 3",
+      "translation": [-0.02, 0.901, -3.08],
+      "rotation": [0, 0.77162457, 0, 0.63607824],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 4",
+      "translation": [-1.62, 0.901, -3.18],
+      "rotation": [0, 0.9945219, 0, 0.104528464],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 5",
+      "translation": [-4.93, 0.901, -2.74],
+      "rotation": [0, 0.9396926, 0, 0.34202015],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 6",
+      "translation": [-9.81, 0.901, -2.91],
+      "rotation": [0, 0.9999619, 0, 0.008726535],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 7",
+      "translation": [-11.41, 0.901, -3.01],
+      "rotation": [0, 0.94551855, 0, -0.32556817],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 8",
+      "translation": [-14.36, 0.901, -3.08],
+      "rotation": [0, 0.94551855, 0, -0.32556817],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 9",
+      "translation": [-6.64, 0.901, -9.76],
+      "rotation": [0, 0.78260815, 0, -0.62251467],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 10",
+      "translation": [-8.24, 0.901, -9.86],
+      "rotation": [0, 0.7193398, 0, -0.6946584],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 11",
+      "translation": [5.06, 0.901, -9.76],
+      "rotation": [0, 0.52991927, 0, -0.8480481],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 12",
+      "translation": [9.27, 0.901, 3.69],
+      "rotation": [0, 0.21643962, 0, -0.976296],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 13",
+      "translation": [7.67, 0.901, 3.79],
+      "rotation": [0, 0.35836795, 0, -0.9335804],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 14",
+      "translation": [4.72, 0.901, 2.91],
+      "rotation": [0, 0.12186934, 0, 0.99254614],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 15",
+      "translation": [-0.34, 0.901, 3.08],
+      "rotation": [0, 0.4461978, 0, 0.89493436],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 16",
+      "translation": [-1.94, 0.901, 3.18],
+      "rotation": [0, 0.06975647, 0, 0.9975641],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 17",
+      "translation": [-5.25, 0.901, 2.74],
+      "rotation": [0, 0.7193398, 0, 0.6946584],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 18",
+      "translation": [-10.13, 0.901, 2.91],
+      "rotation": [0, 0.9099613, 0, 0.41469324],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 19",
+      "translation": [-11.73, 0.901, 3.01],
+      "rotation": [0, 0.4848096, 0, 0.8746197],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 20",
+      "translation": [-14.68, 0.901, 3.08],
+      "rotation": [0, 0.9961947, 0, 0.087155744],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 21",
+      "translation": [-6.64, 0.901, 9.76],
+      "rotation": [0, 0.96814764, 0, -0.25038],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 22",
+      "translation": [-8.24, 0.901, 9.86],
+      "rotation": [0, 0.809017, 0, 0.58778524],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewer 23",
+      "translation": [5.06, 0.901, 9.76],
+      "rotation": [0, 0.82903755, 0, -0.5591929],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/hammered-ewer/hammered-ewer.glb",
+            "sha256": "7b7667f8fbaa1338955421bc953033e9ce7282d2fe0f1e604112ccaf69515fc5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ewers",
+      "children": [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Market lamp 0",
+      "translation": [10.3008, 3.910256, -3.6856],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 1",
+      "translation": [9.9282, 3.382596, -1.1924],
+      "rotation": [0, 0.14780942, 0, 0.9890159],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 2",
+      "translation": [9.5637, 3.352951, 1.2466],
+      "rotation": [0, 0.2923717, 0, 0.9563047],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 3",
+      "translation": [9.1749, 3.959879, 3.8482],
+      "rotation": [0, 0.4305111, 0, 0.90258527],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 4",
+      "translation": [5.4492, 4.015299, -3.6856],
+      "rotation": [0, 0.28401536, 0, 0.95881975],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 5",
+      "translation": [5.9368, 3.4876387, -1.1924],
+      "rotation": [0, 0.42261827, 0, 0.9063078],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 6",
+      "translation": [6.4138, 3.5629935, 1.2466],
+      "rotation": [0, 0.551937, 0, 0.83388585],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 7",
+      "translation": [6.9226, 4.064922, 3.8482],
+      "rotation": [0, 0.6691306, 0, 0.7431448],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 8",
+      "translation": [3.1108, 4.0489683, -3.6856],
+      "rotation": [0, 0.54463905, 0, 0.83867055],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 9",
+      "translation": [2.7382, 3.6263084, -1.1924],
+      "rotation": [0, 0.66262007, 0, 0.7489557],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 10",
+      "translation": [2.3737, 3.5966635, 1.2466],
+      "rotation": [0, 0.76604444, 0, 0.64278764],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 11",
+      "translation": [1.9849, 4.0985913, 3.8482],
+      "rotation": [0, 0.85264015, 0, 0.52249855],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 12",
+      "translation": [-2.4508, 4.0812674, -3.6856],
+      "rotation": [0, 0.76040596, 0, 0.64944804],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 13",
+      "translation": [-1.9632, 3.5536077, -1.1924],
+      "rotation": [0, 0.8480481, 0, 0.52991927],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 14",
+      "translation": [-1.4862, 3.5239625, 1.2466],
+      "rotation": [0, 0.9170601, 0, 0.39874908],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 15",
+      "translation": [-0.9774, 4.1308904, 3.8482],
+      "rotation": [0, 0.9659258, 0, 0.25881904],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 16",
+      "translation": [-5.2092, 3.9214106, -3.6856],
+      "rotation": [0, 0.9135454, 0, 0.40673664],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 17",
+      "translation": [-5.5818, 3.3937507, -1.1924],
+      "rotation": [0, 0.96363044, 0, 0.26723838],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 18",
+      "translation": [-5.9463, 3.4691055, 1.2466],
+      "rotation": [0, 0.99254614, 0, 0.12186934],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 19",
+      "translation": [-6.3351, 3.9710336, 3.8482],
+      "rotation": [0, 0.99965733, 0, -0.026176948],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 20",
+      "translation": [-11.2508, 3.738031, -3.6856],
+      "rotation": [0, 0.9914449, 0, 0.13052619],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 21",
+      "translation": [-10.7632, 3.3153708, -1.1924],
+      "rotation": [0, 0.9998477, 0, -0.017452406],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 22",
+      "translation": [-10.2862, 3.2857258, 1.2466],
+      "rotation": [0, 0.9862856, 0, -0.1650476],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 23",
+      "translation": [-9.7774, 3.7876537, 3.8482],
+      "rotation": [0, 0.95105654, 0, -0.309017],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 24",
+      "translation": [-13.7892, 3.7117503, -3.6856],
+      "rotation": [0, 0.98768836, 0, -0.15643446],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 25",
+      "translation": [-14.1618, 3.1840901, -1.1924],
+      "rotation": [0, 0.95371693, 0, -0.3007058],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 26",
+      "translation": [-14.5263, 3.1544452, 1.2466],
+      "rotation": [0, 0.89879405, 0, -0.43837115],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamp 27",
+      "translation": [-14.9151, 3.7613733, 3.8482],
+      "rotation": [0, 0.8241262, 0, -0.56640625],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/light-lab/pierced-market-lamp/pierced-market-lamp.glb",
+            "sha256": "71c9f06e8eb577d33093b8d0fd66b3c8161ec871414d314292ff49ded31b4a04"
+          }
+        }
+      }
+    },
+    {
+      "name": "Market lamps",
+      "children": [66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true
+        }
+      }
     }
   ],
   "cameras": [
@@ -325,7 +1312,7 @@
     },
     {
       "uri": "light-lab.scene.geometry.bin",
-      "byteLength": 28248
+      "byteLength": 216
     }
   ],
   "bufferViews": [
@@ -355,32 +1342,6 @@
       "buffer": 1,
       "byteOffset": 192,
       "byteLength": 24,
-      "target": 34963
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 216,
-      "byteLength": 1152,
-      "byteStride": 48,
-      "target": 34962
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 1368,
-      "byteLength": 144,
-      "target": 34963
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 1512,
-      "byteLength": 18096,
-      "byteStride": 48,
-      "target": 34962
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 19608,
-      "byteLength": 8640,
       "target": 34963
     }
   ],
@@ -441,80 +1402,6 @@
       "componentType": 5125,
       "count": 6,
       "type": "SCALAR"
-    },
-    {
-      "bufferView": 5,
-      "byteOffset": 0,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC3",
-      "min": [-0.5, -0.5, -0.5],
-      "max": [0.5, 0.5, 0.5]
-    },
-    {
-      "bufferView": 5,
-      "byteOffset": 12,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 5,
-      "byteOffset": 24,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC4"
-    },
-    {
-      "bufferView": 5,
-      "byteOffset": 40,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 6,
-      "byteOffset": 0,
-      "componentType": 5125,
-      "count": 36,
-      "type": "SCALAR"
-    },
-    {
-      "bufferView": 7,
-      "byteOffset": 0,
-      "componentType": 5126,
-      "count": 377,
-      "type": "VEC3",
-      "min": [-0.9, -0.9, -0.9],
-      "max": [0.9, 0.9, 0.9]
-    },
-    {
-      "bufferView": 7,
-      "byteOffset": 12,
-      "componentType": 5126,
-      "count": 377,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 7,
-      "byteOffset": 24,
-      "componentType": 5126,
-      "count": 377,
-      "type": "VEC4"
-    },
-    {
-      "bufferView": 7,
-      "byteOffset": 40,
-      "componentType": 5126,
-      "count": 377,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 8,
-      "byteOffset": 0,
-      "componentType": 5125,
-      "count": 2160,
-      "type": "SCALAR"
     }
   ],
   "meshes": [
@@ -530,246 +1417,6 @@
           },
           "indices": 7,
           "material": 0
-        }
-      ]
-    },
-    {
-      "name": "Pillar 0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 1
-        }
-      ]
-    },
-    {
-      "name": "Sphere 0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 8
-        }
-      ]
-    },
-    {
-      "name": "Pillar 1",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 2
-        }
-      ]
-    },
-    {
-      "name": "Sphere 1",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 7
-        }
-      ]
-    },
-    {
-      "name": "Pillar 2",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 3
-        }
-      ]
-    },
-    {
-      "name": "Sphere 2",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 6
-        }
-      ]
-    },
-    {
-      "name": "Pillar 3",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "Sphere 3",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 5
-        }
-      ]
-    },
-    {
-      "name": "Pillar 4",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 5
-        }
-      ]
-    },
-    {
-      "name": "Sphere 4",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "Pillar 5",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 6
-        }
-      ]
-    },
-    {
-      "name": "Sphere 5",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 3
-        }
-      ]
-    },
-    {
-      "name": "Pillar 6",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 7
-        }
-      ]
-    },
-    {
-      "name": "Sphere 6",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 2
-        }
-      ]
-    },
-    {
-      "name": "Pillar 7",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 8,
-            "NORMAL": 9,
-            "TANGENT": 10,
-            "TEXCOORD_0": 11
-          },
-          "indices": 12,
-          "material": 8
-        }
-      ]
-    },
-    {
-      "name": "Sphere 7",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 13,
-            "NORMAL": 14,
-            "TANGENT": 15,
-            "TEXCOORD_0": 16
-          },
-          "indices": 17,
-          "material": 1
         }
       ]
     }
@@ -791,142 +1438,6 @@
           "emissiveStrength": 1
         }
       }
-    },
-    {
-      "name": "Material 1",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [1, 0.71056664, 0.3931232, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.08
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 2",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.26327342, 0.5382356, 1, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.38666666
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 3",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [1, 0.26327342, 0.10048152, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.6933333
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 4",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.47699985, 0.19599415, 1, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 1
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 5",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [1, 0.71056664, 0.3931232, 1],
-        "metallicFactor": 1,
-        "roughnessFactor": 0.08
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 6",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.26327342, 0.5382356, 1, 1],
-        "metallicFactor": 1,
-        "roughnessFactor": 0.38666666
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 7",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [1, 0.26327342, 0.10048152, 1],
-        "metallicFactor": 1,
-        "roughnessFactor": 0.6933333
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 8",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.47699985, 0.19599415, 1, 1],
-        "metallicFactor": 1,
-        "roughnessFactor": 1
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
     }
   ],
   "extensions": {
@@ -935,20 +1446,20 @@
         {
           "name": "Key",
           "type": "directional",
-          "color": [0.8959768414497375, 0.8959768414497375, 0.8959768414497375],
-          "intensity": 0.5
+          "color": [0.55, 0.65, 0.9],
+          "intensity": 0.06
         },
         {
           "name": "Fill",
           "type": "directional",
-          "color": [0.5296761989593506, 0.5296761989593506, 0.5296761989593506],
-          "intensity": 0.0625
+          "color": [0.35, 0.42, 0.6],
+          "intensity": 0.01
         },
         {
           "name": "Rim",
           "type": "directional",
-          "color": [0.5296761989593506, 0.5296761989593506, 0.5296761989593506],
-          "intensity": 0.0625
+          "color": [0.35, 0.42, 0.6],
+          "intensity": 0.01
         }
       ]
     },
@@ -957,7 +1468,7 @@
       "camera": 18,
       "look": {
         "exposure": {
-          "ev": 0,
+          "ev": 0.5,
           "autoEnabled": false,
           "lowPercentile": 50,
           "highPercentile": 95,
@@ -977,7 +1488,15 @@
           "filter": "pcf"
         },
         "environment": {
-          "skySrgb8": [149, 170, 196]
+          "skySrgb8": [149, 170, 196],
+          "hdri": {
+            "uri": "Fetched/C1/light-lab/environment/observatory-pass.hdr",
+            "sha256": "8935add533a0328dc1f43dde4854a0f0188907082c2c461374dedad59e4e1f6a",
+            "yaw": 0,
+            "scale": 0.25,
+            "faceSize": 256,
+            "diffuseFaceSize": 32
+          }
         }
       },
       "loop": true,
@@ -986,7 +1505,7 @@
         "max": [32, 3.2, 32]
       },
       "contentHashes": {
-        "light-lab.scene.geometry.bin": "67a9f4633ed83d311ce884521f68d983659980825ae08d270a1c44d58910789f"
+        "light-lab.scene.geometry.bin": "c0ae03121044428e408992c068e0de985c016f03987ecd66b6f189dc0896ef96"
       }
     }
   }

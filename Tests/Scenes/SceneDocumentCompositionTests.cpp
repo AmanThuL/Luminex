@@ -131,6 +131,7 @@ TEST_CASE("document pile edits preserve authored lights and other generator popu
     const auto path =
         std::filesystem::current_path() / "SceneDocuments" / "light-ownership.scene.gltf";
     std::filesystem::create_directories(path.parent_path());
+    test::removeSavedDocument(path);
     REQUIRE(asset::saveSceneDocument(*document, path));
     auto loaded = scenes::loadSceneDocument(*device, path);
     REQUIRE(loaded);
@@ -188,6 +189,7 @@ TEST_CASE("document caster role survives binding with none and disabled roles su
             const auto path =
                 std::filesystem::current_path() / "SceneDocuments" / "caster.scene.gltf";
             std::filesystem::create_directories(path.parent_path());
+            test::removeSavedDocument(path);
             REQUIRE(asset::saveSceneDocument(*document, path));
             auto loaded = scenes::loadSceneDocument(*device, path);
             REQUIRE(loaded);
@@ -253,6 +255,7 @@ TEST_CASE("document missing directional roles stay inert in the rendered view",
     const auto path =
         std::filesystem::current_path() / "SceneDocuments" / "missing-roles.scene.gltf";
     std::filesystem::create_directories(path.parent_path());
+    test::removeSavedDocument(path);
     REQUIRE(asset::saveSceneDocument(*document, path));
     auto loaded = scenes::loadSceneDocument(*device, path);
     REQUIRE(loaded);
