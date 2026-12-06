@@ -159,5 +159,15 @@
     "scope": "Five TemporalLab image hashes and the TemporalLab document pin only; Sponza and MaterialLab rows unchanged.",
     "repeatability": "Two complete rounds produced identical hashes for all fifteen cases; the ten Sponza and MaterialLab captures equal a parent build's captures of the same cases.",
     "retainedFailure": "On the capturing machine the unchanged Sponza TAA and MetalFX rows (four cases) still do not reproduce their recorded hashes with the parent's code; Off rows do. The drift predates this update; no hash or tolerance was changed for it."
+  },
+  "c1LightLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the lantern market look; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.4/parity/rounds15/summary.json",
+    "previousReference": "../Luminex-evidence/c1/c1.4/previous-reference.json",
+    "previousReferenceSha256": "879db68d60032eaec58710ad773f6185c3a0a0bb6c2706227ee24993e558b0fc",
+    "scope": "No hash in this file changes: it pins no LightLab row or document. The five-case LightLab reference for parity.py --light-lab is kept at ../Luminex-evidence/c1/c1.4/parity/light-lab-reference.json.",
+    "repeatability": "Two complete rounds gave the fifteen Sponza, MaterialLab and TemporalLab hashes of a parent build of the branch tip. Four LightLab rounds repeated the Off, TAA 0.5 and MetalFX 0.5 hashes; the TAA 1 and MetalFX 1 captures differ between rounds by at most 2 of 255 in about 40 pixels, while the parent document repeats with both binaries.",
+    "retainedFailure": "The LightLab TAA 1 and MetalFX 1 captures of the market document are not byte-repeatable on the capturing machine; the cause is not found and those two rows are not pinned."
   }
 }
