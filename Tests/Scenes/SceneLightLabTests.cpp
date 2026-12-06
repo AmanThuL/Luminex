@@ -3,6 +3,7 @@
 /// @brief Tests LightLab's deterministic light/track generation, density scaling and catalog load.
 //----------------------------------------------------------------------------------------------------------------------
 
+#include "App/Model/Performance/MeasurementRun.h"
 #include "App/Model/Scene/SceneSession.h"
 #include "Scenes/CatalogScenes.h"
 #include "Scenes/LightLab.h"
@@ -310,6 +311,18 @@ TEST_CASE("LightLab carriers keep the parent field's poses beneath the market vi
     }
     REQUIRE(byName("Ewers").children.size() == 24);
     REQUIRE(byName("Market lamps").children.size() == 28);
+}
+
+//======================================================================================================================
+TEST_CASE("LightLab measurement population declares hidden lanterns as disabled",
+          "[scene][light-lab]") {
+    engine::Scene scene;
+    REQUIRE(scenes::appendLightLab(scene, 16, 0,
+                                   [](engine::Scene&) -> asset::AssetResult<void> { return {}; }));
+    // With no pile light the pile lantern draws nothing, as its instance row says.
+    const auto population = app::measurementPopulation(scene);
+    REQUIRE(population.objects == 17);
+    REQUIRE(population.enabledObjects == 16);
 }
 
 //======================================================================================================================
