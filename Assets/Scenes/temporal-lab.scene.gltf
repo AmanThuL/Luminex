@@ -7,13 +7,13 @@
   "scenes": [
     {
       "name": "TemporalLab",
-      "nodes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16]
+      "nodes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 27, 28, 29]
     }
   ],
   "nodes": [
     {
       "name": "temporal-lab floor",
-      "mesh": 0,
+      "children": [17],
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -22,9 +22,9 @@
     },
     {
       "name": "temporal-lab rotating cube",
+      "children": [18],
       "translation": [-3, 1, 0],
       "rotation": [-0, 0, 0, 1],
-      "mesh": 1,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -33,8 +33,8 @@
     },
     {
       "name": "temporal-lab reference cube",
+      "children": [19],
       "translation": [3, 1, 0],
-      "mesh": 2,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -43,9 +43,9 @@
     },
     {
       "name": "temporal-lab orbit sphere",
+      "children": [20],
       "translation": [5, 1, 0],
       "rotation": [-0, 0, 0, 1],
-      "mesh": 3,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -54,10 +54,10 @@
     },
     {
       "name": "temporal-lab pole 0",
+      "children": [21],
       "translation": [-1, 1.5, -4],
       "rotation": [-0, 0, 0, 1],
       "scale": [0.05, 3, 0.05],
-      "mesh": 4,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -66,10 +66,10 @@
     },
     {
       "name": "temporal-lab pole 1",
+      "children": [22],
       "translation": [-0.5, 1.5, -4],
       "rotation": [-0, 0, 0, 1],
       "scale": [0.05, 3, 0.05],
-      "mesh": 5,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -78,10 +78,10 @@
     },
     {
       "name": "temporal-lab pole 2",
+      "children": [23],
       "translation": [0, 1.5, -4],
       "rotation": [-0, 0, 0, 1],
       "scale": [0.05, 3, 0.05],
-      "mesh": 6,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -90,10 +90,10 @@
     },
     {
       "name": "temporal-lab pole 3",
+      "children": [24],
       "translation": [0.5, 1.5, -4],
       "rotation": [-0, 0, 0, 1],
       "scale": [0.05, 3, 0.05],
-      "mesh": 7,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -102,10 +102,10 @@
     },
     {
       "name": "temporal-lab pole 4",
+      "children": [25],
       "translation": [1, 1.5, -4],
       "rotation": [-0, 0, 0, 1],
       "scale": [0.05, 3, 0.05],
-      "mesh": 8,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -114,8 +114,8 @@
     },
     {
       "name": "temporal-lab invalid cube",
+      "children": [26],
       "translation": [0, 1, 4],
-      "mesh": 9,
       "extensions": {
         "LMX_scene": {
           "enabled": true,
@@ -127,7 +127,7 @@
       "name": "temporal-lab emissive sign",
       "translation": [0, 2.5, -6],
       "rotation": [0.70710677, 0, 0, 0.70710677],
-      "mesh": 10,
+      "mesh": 0,
       "extensions": {
         "LMX_scene": {
           "enabled": true
@@ -210,6 +210,177 @@
       "extensions": {
         "LMX_scene": {
           "enabled": true
+        }
+      }
+    },
+    {
+      "name": "temporal-lab floor · Court set",
+      "translation": [0, -0.29, 0.12],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/court-set/court-set.glb",
+            "sha256": "17ad824919d24373a6385e1c532a1c1fe26e62efb9ce57c006b78281fd47dab2"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab rotating cube · Armillary",
+      "translation": [0, -0.508, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/armillary/armillary.glb",
+            "sha256": "062ff19d9ff9d17d5e5052a4cfa5e7e98f0c288d1e4e60bac0bc523e7ea40196"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab reference cube · Armillary",
+      "translation": [0, -0.508, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/armillary/armillary.glb",
+            "sha256": "062ff19d9ff9d17d5e5052a4cfa5e7e98f0c288d1e4e60bac0bc523e7ea40196"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab orbit sphere · Orbit globe",
+      "translation": [0, -0.4, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/orbit-globe/orbit-globe.glb",
+            "sha256": "788b4122402f7cf219f9f9ec3462e96f5c20acfe810ead10dcaac218829c4aee"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab pole 0 · Slender mast",
+      "translation": [0, -0.5, 0],
+      "scale": [20, 0.33333334, 20],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/slender-mast/slender-mast.glb",
+            "sha256": "16892f67fa53a27f371eaf742b4d70c9cc046fa48d59ce35dfc33cb4f2f74175"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab pole 1 · Slender mast",
+      "translation": [0, -0.5, 0],
+      "scale": [20, 0.33333334, 20],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/slender-mast/slender-mast.glb",
+            "sha256": "16892f67fa53a27f371eaf742b4d70c9cc046fa48d59ce35dfc33cb4f2f74175"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab pole 2 · Slender mast",
+      "translation": [0, -0.5, 0],
+      "scale": [20, 0.33333334, 20],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/slender-mast/slender-mast.glb",
+            "sha256": "16892f67fa53a27f371eaf742b4d70c9cc046fa48d59ce35dfc33cb4f2f74175"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab pole 3 · Slender mast",
+      "translation": [0, -0.5, 0],
+      "scale": [20, 0.33333334, 20],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/slender-mast/slender-mast.glb",
+            "sha256": "16892f67fa53a27f371eaf742b4d70c9cc046fa48d59ce35dfc33cb4f2f74175"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab pole 4 · Slender mast",
+      "translation": [0, -0.5, 0],
+      "scale": [20, 0.33333334, 20],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/slender-mast/slender-mast.glb",
+            "sha256": "16892f67fa53a27f371eaf742b4d70c9cc046fa48d59ce35dfc33cb4f2f74175"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab invalid cube · Split flap signal",
+      "translation": [0, -0.5, 0],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/split-flap-signal/split-flap-signal.glb",
+            "sha256": "75a5a21b76b637064100e40e9c32c9ee693c07c3565df589e31f6c40d77e8df0"
+          }
+        }
+      }
+    },
+    {
+      "name": "temporal-lab emissive sign brackets",
+      "translation": [0, 2.5, -6],
+      "rotation": [0.70710677, 0, 0, 0.70710677],
+      "mesh": 1,
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Orrery drive",
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/orrery-drive/orrery-drive.glb",
+            "sha256": "0160e8c8a5dc99f9f69e847d6c3949aaf196124f1664b5ba63d4878b8f827173"
+          }
+        }
+      }
+    },
+    {
+      "name": "Wind and escapement",
+      "translation": [-5.3, 0, -4.9],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/temporal-lab/wind-and-escapement/wind-and-escapement.glb",
+            "sha256": "9d6d78219d9a8bfa7e6c72d72063d75c18d3d66c3c3e0348c7bc88d0094c22d0"
+          }
         }
       }
     }
@@ -607,7 +778,7 @@
             "path": "pointer",
             "extensions": {
               "KHR_animation_pointer": {
-                "pointer": "/materials/6/extensions/KHR_materials_emissive_strength/emissiveStrength"
+                "pointer": "/materials/0/extensions/KHR_materials_emissive_strength/emissiveStrength"
               }
             }
           }
@@ -634,7 +805,7 @@
     },
     {
       "uri": "temporal-lab.scene.geometry.bin",
-      "byteLength": 74736
+      "byteLength": 90528
     }
   ],
   "bufferViews": [
@@ -806,53 +977,27 @@
     {
       "buffer": 1,
       "byteOffset": 0,
-      "byteLength": 192,
+      "byteLength": 68208,
       "byteStride": 48,
       "target": 34962
     },
     {
       "buffer": 1,
-      "byteOffset": 192,
-      "byteLength": 24,
+      "byteOffset": 68208,
+      "byteLength": 15888,
       "target": 34963
     },
     {
       "buffer": 1,
-      "byteOffset": 216,
-      "byteLength": 1152,
+      "byteOffset": 84096,
+      "byteLength": 5376,
       "byteStride": 48,
       "target": 34962
     },
     {
       "buffer": 1,
-      "byteOffset": 1368,
-      "byteLength": 144,
-      "target": 34963
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 1512,
-      "byteLength": 49200,
-      "byteStride": 48,
-      "target": 34962
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 50712,
-      "byteLength": 23808,
-      "target": 34963
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 74520,
-      "byteLength": 192,
-      "byteStride": 48,
-      "target": 34962
-    },
-    {
-      "buffer": 1,
-      "byteOffset": 74712,
-      "byteLength": 24,
+      "byteOffset": 89472,
+      "byteLength": 1056,
       "target": 34963
     }
   ],
@@ -1077,154 +1222,80 @@
       "bufferView": 33,
       "byteOffset": 0,
       "componentType": 5126,
-      "count": 4,
+      "count": 1421,
       "type": "VEC3",
-      "min": [-10, 0, -10],
-      "max": [10, 0, 10]
+      "min": [-0.716, -0.033000007, -0.361967],
+      "max": [0.71400005, 0.033000007, 0.32799998]
     },
     {
       "bufferView": 33,
       "byteOffset": 12,
       "componentType": 5126,
-      "count": 4,
+      "count": 1421,
       "type": "VEC3"
     },
     {
       "bufferView": 33,
       "byteOffset": 24,
       "componentType": 5126,
-      "count": 4,
+      "count": 1421,
       "type": "VEC4"
     },
     {
       "bufferView": 33,
       "byteOffset": 40,
       "componentType": 5126,
-      "count": 4,
+      "count": 1421,
       "type": "VEC2"
     },
     {
       "bufferView": 34,
       "byteOffset": 0,
       "componentType": 5125,
-      "count": 6,
+      "count": 3972,
       "type": "SCALAR"
     },
     {
       "bufferView": 35,
       "byteOffset": 0,
       "componentType": 5126,
-      "count": 24,
+      "count": 112,
       "type": "VEC3",
-      "min": [-0.5, -0.5, -0.5],
-      "max": [0.5, 0.5, 0.5]
+      "min": [-0.761, -0.07500001, 0.049999993],
+      "max": [0.759, 0.007999999, 0.33999997]
     },
     {
       "bufferView": 35,
       "byteOffset": 12,
       "componentType": 5126,
-      "count": 24,
+      "count": 112,
       "type": "VEC3"
     },
     {
       "bufferView": 35,
       "byteOffset": 24,
       "componentType": 5126,
-      "count": 24,
+      "count": 112,
       "type": "VEC4"
     },
     {
       "bufferView": 35,
       "byteOffset": 40,
       "componentType": 5126,
-      "count": 24,
+      "count": 112,
       "type": "VEC2"
     },
     {
       "bufferView": 36,
       "byteOffset": 0,
       "componentType": 5125,
-      "count": 36,
-      "type": "SCALAR"
-    },
-    {
-      "bufferView": 37,
-      "byteOffset": 0,
-      "componentType": 5126,
-      "count": 1025,
-      "type": "VEC3",
-      "min": [-0.4, -0.4, -0.4],
-      "max": [0.4, 0.4, 0.4]
-    },
-    {
-      "bufferView": 37,
-      "byteOffset": 12,
-      "componentType": 5126,
-      "count": 1025,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 37,
-      "byteOffset": 24,
-      "componentType": 5126,
-      "count": 1025,
-      "type": "VEC4"
-    },
-    {
-      "bufferView": 37,
-      "byteOffset": 40,
-      "componentType": 5126,
-      "count": 1025,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 38,
-      "byteOffset": 0,
-      "componentType": 5125,
-      "count": 5952,
-      "type": "SCALAR"
-    },
-    {
-      "bufferView": 39,
-      "byteOffset": 0,
-      "componentType": 5126,
-      "count": 4,
-      "type": "VEC3",
-      "min": [-0.75, 0, -0.375],
-      "max": [0.75, 0, 0.375]
-    },
-    {
-      "bufferView": 39,
-      "byteOffset": 12,
-      "componentType": 5126,
-      "count": 4,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 39,
-      "byteOffset": 24,
-      "componentType": 5126,
-      "count": 4,
-      "type": "VEC4"
-    },
-    {
-      "bufferView": 39,
-      "byteOffset": 40,
-      "componentType": 5126,
-      "count": 4,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 40,
-      "byteOffset": 0,
-      "componentType": 5125,
-      "count": 6,
+      "count": 264,
       "type": "SCALAR"
     }
   ],
   "meshes": [
     {
-      "name": "temporal-lab floor",
+      "name": "temporal-lab emissive sign",
       "primitives": [
         {
           "attributes": {
@@ -1239,7 +1310,7 @@
       ]
     },
     {
-      "name": "temporal-lab rotating cube",
+      "name": "temporal-lab emissive sign brackets",
       "primitives": [
         {
           "attributes": {
@@ -1252,282 +1323,42 @@
           "material": 1
         }
       ]
-    },
-    {
-      "name": "temporal-lab reference cube",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 38,
-            "NORMAL": 39,
-            "TANGENT": 40,
-            "TEXCOORD_0": 41
-          },
-          "indices": 42,
-          "material": 2
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab orbit sphere",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 43,
-            "NORMAL": 44,
-            "TANGENT": 45,
-            "TEXCOORD_0": 46
-          },
-          "indices": 47,
-          "material": 3
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab pole 0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 38,
-            "NORMAL": 39,
-            "TANGENT": 40,
-            "TEXCOORD_0": 41
-          },
-          "indices": 42,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab pole 1",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 38,
-            "NORMAL": 39,
-            "TANGENT": 40,
-            "TEXCOORD_0": 41
-          },
-          "indices": 42,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab pole 2",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 38,
-            "NORMAL": 39,
-            "TANGENT": 40,
-            "TEXCOORD_0": 41
-          },
-          "indices": 42,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab pole 3",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 38,
-            "NORMAL": 39,
-            "TANGENT": 40,
-            "TEXCOORD_0": 41
-          },
-          "indices": 42,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab pole 4",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 38,
-            "NORMAL": 39,
-            "TANGENT": 40,
-            "TEXCOORD_0": 41
-          },
-          "indices": 42,
-          "material": 4
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab invalid cube",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 38,
-            "NORMAL": 39,
-            "TANGENT": 40,
-            "TEXCOORD_0": 41
-          },
-          "indices": 42,
-          "material": 5
-        }
-      ]
-    },
-    {
-      "name": "temporal-lab emissive sign",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 48,
-            "NORMAL": 49,
-            "TANGENT": 50,
-            "TEXCOORD_0": 51
-          },
-          "indices": 52,
-          "material": 6
-        }
-      ]
     }
   ],
   "materials": [
     {
-      "name": "Material 0",
+      "name": "Amber glow",
       "pbrMetallicRoughness": {
-        "baseColorFactor": [1, 1, 1, 1],
+        "baseColorFactor": [0.98, 0.44, 0.095, 1],
         "metallicFactor": 0,
-        "roughnessFactor": 0.8,
-        "baseColorTexture": {
-          "index": 0
-        }
+        "roughnessFactor": 0.52
       },
-      "emissiveFactor": [0, 0, 0],
+      "emissiveFactor": [1, 0.4489796, 0.096938774],
       "alphaMode": "OPAQUE",
       "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 1",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.6920712, 0.05087609, 0.033104762, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.5
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 2",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.05087609, 0.21404114, 0.6920712, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.5
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 3",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.8900055, 0.6038274, 0.033104762, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.3
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 4",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.78741235, 0.78741235, 0.78741235, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.6
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 5",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.21404114, 0.01960665, 0.31854683, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.5
-      },
-      "emissiveFactor": [0, 0, 0],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
-      "extensions": {
-        "KHR_materials_emissive_strength": {
-          "emissiveStrength": 1
-        }
-      }
-    },
-    {
-      "name": "Material 6",
-      "pbrMetallicRoughness": {
-        "baseColorFactor": [0.033104762, 0.033104762, 0.033104762, 1],
-        "metallicFactor": 0,
-        "roughnessFactor": 0.9
-      },
-      "emissiveFactor": [1, 0.8, 0.3],
-      "alphaMode": "OPAQUE",
-      "alphaCutoff": 0.5,
-      "doubleSided": false,
+      "doubleSided": true,
       "extensions": {
         "KHR_materials_emissive_strength": {
           "emissiveStrength": 0
         }
       }
-    }
-  ],
-  "textures": [
+    },
     {
-      "source": 0,
-      "sampler": 0
-    }
-  ],
-  "images": [
-    {
-      "name": "checker",
-      "uri": "temporal-lab.scene.textures/checker.png"
-    }
-  ],
-  "samplers": [
-    {
-      "minFilter": 9987
+      "name": "Tube brackets",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [0.19346762, 0.08351369, 0.030264487, 1],
+        "metallicFactor": 0.817642,
+        "roughnessFactor": 0.4895833
+      },
+      "emissiveFactor": [0, 0, 0],
+      "alphaMode": "OPAQUE",
+      "alphaCutoff": 0.5,
+      "doubleSided": true,
+      "extensions": {
+        "KHR_materials_emissive_strength": {
+          "emissiveStrength": 1
+        }
+      }
     }
   ],
   "extensions": {
@@ -1578,7 +1409,15 @@
           "filter": "pcf"
         },
         "environment": {
-          "skySrgb8": [149, 170, 196]
+          "skySrgb8": [149, 170, 196],
+          "hdri": {
+            "uri": "Fetched/C1/temporal-lab/environment/observatory-pass.hdr",
+            "sha256": "e8f65253974d873fb721f48a0b93713537d2fb212c5d46a30ec747cd68052ad5",
+            "yaw": 0,
+            "scale": 0.4,
+            "faceSize": 256,
+            "diffuseFaceSize": 32
+          }
         }
       },
       "loop": true,
@@ -1587,8 +1426,7 @@
         "max": [10, 3.4, 10]
       },
       "contentHashes": {
-        "temporal-lab.scene.geometry.bin": "564fa68b73dd17883f300ded64d32aa696c2ce6a1b3138d457c29be2651115a8",
-        "temporal-lab.scene.textures/checker.png": "a3d2b3527fcb8ed7dfad807895ce6bd78e697f57faa9472e93ecabac7a9a1997"
+        "temporal-lab.scene.geometry.bin": "66fda3c6da684a6bedc4a65515eb0f3c79412ad2c43fe5dff89ce9cb4d6855eb"
       }
     }
   }

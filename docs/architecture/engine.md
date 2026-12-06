@@ -140,8 +140,10 @@ all animation clips. The [document guide](../guides/scene-documents.md) describe
 overrides, cameras, lights and required HDRI content before GPU creation, then constructs a replacement `LoadedScene`. It carries the scene,
 loaded document, path/hash and `SceneBinding`. Bindings distinguish document nodes, imported
 source nodes (including empty ancestors), primitive instances and generated subjects. Imported
-node pose/enabled edits fan out to every primitive of that source node. Resource creation retains
-asset order, the generator's environment attachment point and document light order. Engine calls
+node pose/enabled edits fan out to every primitive of that source node. Placements of one URI
+and hash decode once and share uploaded meshes, materials and textures, with per-placement
+instances, bindings, tracks and clips. Preflight composes an animated root carrier group's keys
+into rigid tracks for the placements beneath it. Resource creation retains asset order, the generator's environment attachment point and document light order. Engine calls
 an injected generator lookup; it names no Scenes symbol.
 
 `Source/Scenes` owns `SceneLibrary`, the generator registry and six catalog documents under

@@ -23,7 +23,7 @@
   "documents": {
     "sponza": "a5d680c622431f52022e68ceb3995f7db030cda7f52789d132e99865503647f9",
     "material-lab": "fa3d6efcd9c84cfd76173fc58f17689917728c73668da4654516c833def864de",
-    "temporal-lab": "80e6e41517c7697331c573fb89ef7e199471ab508be8299ac4689f9168a21dfa"
+    "temporal-lab": "ead9d86c076474607a362a7e64ba0502baccef458dd245d2fdf7e71ca9d84a16"
   },
   "images": [
     {
@@ -101,35 +101,35 @@
       "scene": "temporal-lab",
       "temporal": "off",
       "renderScale": 1,
-      "sha256": "89becf9c930c1135dde7bfc37969896e61129d29de02ffc9070625998ce66b71"
+      "sha256": "9792ac8fd0cf3eab7545c3f183bf67e4661dded8db5d538c76325cae79dcf7e6"
     },
     {
       "name": "temporal-lab-taa-1",
       "scene": "temporal-lab",
       "temporal": "taa",
       "renderScale": 1,
-      "sha256": "969c4e2fe8d69c1c48fceeb33975588174576577136e2872c90e5ff83aafa849"
+      "sha256": "ea7ba46fd9a828f0d89166507a083828e6777d80ab2bd1b852d5c1b1ed6cbe83"
     },
     {
       "name": "temporal-lab-taa-0.5",
       "scene": "temporal-lab",
       "temporal": "taa",
       "renderScale": 0.5,
-      "sha256": "91f9f582fbc190f0a424eb0f9b73a4a01325f23aa37e0b04db6a9d51ba09afb9"
+      "sha256": "b7a72d105a51f7bbb21179483617cc1bb418425551b6a5e18e8f405570efc1c7"
     },
     {
       "name": "temporal-lab-vendor-1",
       "scene": "temporal-lab",
       "temporal": "metalfx",
       "renderScale": 1,
-      "sha256": "3b1c024f83a683ccccf9ba48aad1fcc7b4a0d578ca6fcf84d70d0ffe5e747d31"
+      "sha256": "f87ce165f4fa149657628b4acdaca34d84d7b7314ae7a1de9823be9fc3810640"
     },
     {
       "name": "temporal-lab-vendor-0.5",
       "scene": "temporal-lab",
       "temporal": "metalfx",
       "renderScale": 0.5,
-      "sha256": "6e547b4d39ed9c8e5f60b6b00552925753c8ad130ece99ca97ea8436510fc43a"
+      "sha256": "d61a758e376c679fcc0d7f5c571840d58b975a05d9f5ad939549c1d6cbd10f77"
     }
   ],
   "ux6ReferenceUpdate": {
@@ -149,5 +149,15 @@
     "scope": "Five MaterialLab image hashes and the MaterialLab document pin only; Sponza and TemporalLab rows unchanged.",
     "repeatability": "Four complete rounds produced identical hashes for all fifteen cases, two before and two after baking the catalog assets' data and emissive images.",
     "retainedFailure": "On the capturing machine the unchanged Sponza and TemporalLab TAA and MetalFX rows (eight cases) do not reproduce their recorded hashes with main's code; Off rows do. The drift is repeatable and predates this update; no hash or tolerance was changed for it. The parent MaterialLab document still reproduces its recorded Off and TAA hashes on the same machine."
+  },
+  "c1TemporalLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the orrery court look; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.3/parity-round1/parity.json",
+    "previousReference": "../Luminex-evidence/c1/c1.3/previous-reference.json",
+    "previousReferenceSha256": "8c9f18ac3df4f1aece18f66cd5034163b084142c25f6859a3ecf16592e9fee9e",
+    "scope": "Five TemporalLab image hashes and the TemporalLab document pin only; Sponza and MaterialLab rows unchanged.",
+    "repeatability": "Two complete rounds produced identical hashes for all fifteen cases; the ten Sponza and MaterialLab captures equal a parent build's captures of the same cases.",
+    "retainedFailure": "On the capturing machine the unchanged Sponza TAA and MetalFX rows (four cases) still do not reproduce their recorded hashes with the parent's code; Off rows do. The drift predates this update; no hash or tolerance was changed for it."
   }
 }

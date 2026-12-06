@@ -118,8 +118,13 @@ Generated lights keep their session-only edits; bridge proposals require persist
 [Viewport tools](editor-workspace.md#transform-tools) share these permissions.
 
 Document animation supports saved mesh TRS with LINEAR/STEP and material emissive-strength
-`KHR_animation_pointer` channels, plus selected-camera rails and referenced asset clips. Authored
-Rigid/Invalid motion behavior is independent of mobility. Preview poses do not dirty or export.
+`KHR_animation_pointer` channels, plus selected-camera rails and referenced asset clips. A root
+group holding only asset placements and groups may carry TRS channels too: each placement instance
+gets the group's keys composed with the transforms below it, so a multi-material visual follows a
+probe's track; carried placements cannot play their own clips or override poses. A document with
+its own animation keeps its clock; asset clips loop on their own durations. Placements naming the
+same URI and hash share one decoded file and its GPU resources. Authored Rigid/Invalid motion
+behavior is independent of mobility; a placement takes Invalid from itself or any ancestor. Preview poses do not dirty or export.
 Unsupported channels and transformed generator roots fail preflight; an indecomposable sampled
 pose holds the previous pose with one warning. Asset/HDRI URIs remain Assets-relative and hashed.
 

@@ -3,6 +3,7 @@
 #include "Scenes/SceneLibrary.h"
 #include "Support/SceneDocumentTestSupport.h"
 #include "Support/TestGpu.h"
+#include <algorithm>
 #include <fstream>
 
 //======================================================================================================================
@@ -122,27 +123,40 @@ TEST_CASE("document assets share uploads but keep distinct objects, source nodes
     second.enabled = false;
     document->nodes.push_back(second);
     document->rootNodes.push_back(secondIndex);
-    const auto path = std::filesystem::current_path() / "SceneDocuments" / "two-assets.scene.gltf";
-    std::filesystem::create_directories(path.parent_path());
-    REQUIRE(asset::saveSceneDocument(*document, path));
+    const auto directory = std::filesystem::current_path() / "SceneDocuments" / "two-assets";
+    // Immutable companions left by an earlier document version would refuse the save.
+    std::filesystem::remove_all(directory);
+    std::filesystem::create_directories(directory);
+    const auto path = directory / "two-assets.scene.gltf";
+    const auto saved = asset::saveSceneDocument(*document, path);
+    INFO((saved ? "saved" : saved.error().message));
+    REQUIRE(saved);
     auto loaded = scenes::loadSceneDocument(*device, path);
     INFO((loaded ? "ok" : loaded.error().message));
     REQUIRE(loaded);
     const auto& binding = loaded->binding;
-    REQUIRE(binding.assets.size() == 2);
-    const auto firstBase = binding.assets[0].objectBase;
+    const auto assetOf = [&](uint32_t node) -> const engine::BoundAssetAnimation& {
+        const auto found =
+            std::ranges::find(binding.assets, node, &engine::BoundAssetAnimation::documentNode);
+        REQUIRE(found != binding.assets.end());
+        return *found;
+    };
+    const auto& first = assetOf(firstIndex);
+    const auto& secondAsset = assetOf(secondIndex);
+    const auto firstBase = first.objectBase;
+    const auto secondBase = secondAsset.objectBase;
     REQUIRE(firstBase > 0); // TemporalLab's saved motion comes before both asset nodes.
-    const auto count = binding.assets[1].objectBase - firstBase;
-    const auto secondBase = binding.assets[1].objectBase;
+    const auto count = binding.nodes[firstIndex].objects.size();
     REQUIRE(count > 0);
-    REQUIRE(loaded->scene->objects.size() == firstBase + count * 2);
+    REQUIRE(binding.nodes[secondIndex].objects.size() == count);
+    REQUIRE(secondBase + count == loaded->scene->objects.size());
     REQUIRE(loaded->scene->objects[firstBase].mesh == loaded->scene->objects[secondBase].mesh);
     REQUIRE(loaded->scene->objects[firstBase].id != loaded->scene->objects[secondBase].id);
     REQUIRE(binding.objectNode[firstBase] == firstIndex);
     REQUIRE(binding.objectNode[secondBase] == secondIndex);
     REQUIRE(binding.objectImportedNode[firstBase] != binding.objectImportedNode[secondBase]);
-    REQUIRE_FALSE(binding.assets[0].clips.empty());
-    REQUIRE(binding.assets[1].clips[0].duration == binding.assets[0].clips[0].duration);
+    REQUIRE_FALSE(first.clips.empty());
+    REQUIRE(secondAsset.clips[0].duration == first.clips[0].duration);
     REQUIRE(loaded->scene->authoredBounds.maximum.x > 90);
     for (size_t i = secondBase; i < secondBase + count; ++i)
         REQUIRE_FALSE(binding.objectEffective[i]);
@@ -156,6 +170,8 @@ TEST_CASE("document assets share uploads but keep distinct objects, source nodes
         rebased = rebased || track.objectIndex >= secondBase;
     REQUIRE(rebased);
     REQUIRE(loaded->scene->animation.duration == 24.0);
-    REQUIRE(loaded->scene->assetAnimations.size() == 2);
+    REQUIRE(std::ranges::count_if(loaded->scene->assetAnimations, [&](const auto& playback) {
+                return playback.objectBase == firstBase || playback.objectBase == secondBase;
+            }) == 2);
     gpu->waitIdle();
 }
