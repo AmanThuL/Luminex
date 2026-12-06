@@ -9,7 +9,7 @@ reproduction steps. The accepted response and delivery order belong to
 
 ## Method and environment
 
-The audit built and ran the default App on an Apple M3 Max after R1 and the gate B acceptance.
+The audit built and ran the default App on the recorded machine after R1 and the gate B acceptance.
 The main window was maximized within the display's usable bounds with its native macOS title bar:
 1674 × 1052 pt client, 3348 × 2104 px swapchain. The restored workspace's viewport was
 1133 × 804 pt; Reset Default Layout produced 969 × 726 pt. A restored window at 1280 pt width

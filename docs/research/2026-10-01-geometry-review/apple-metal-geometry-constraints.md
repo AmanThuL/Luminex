@@ -25,7 +25,7 @@ comments. Unreal, Unreal Engine and Nanite are trademarks of Epic Games, Inc.
    command buffers, and a mesh grid limit of 1,048,575 threadgroups instead of 1,024.
 2. **64-bit atomic min/max exists from M2 on macOS** (Apple8), on buffers and on `RG32Uint`
    textures, and MSL defines no other 64-bit atomic operation: no load, store, add or exchange.
-   This is exactly why Unreal's Nanite needs an M2. It ran correctly here on the M3 Max.
+   This is exactly why Unreal's Nanite needs an M2. It ran correctly here on the recorded machine.
 3. **Slang reaches almost everything, with four traps.** Mesh, task, primitive ID, barycentrics,
    64-bit math, 32-bit atomics, framebuffer fetch and inline ray queries all compile at the pinned
    compiler. 64-bit atomics do not (Slang emits a function MSL lacks) but an eight-line intrinsic
@@ -35,7 +35,7 @@ comments. Unreal, Unreal Engine and Nanite are trademarks of Epic Games, Inc.
 4. **Metal has no multi-draw-indirect-count.** The substitutes are a CPU loop of indirect draws,
    indirect command buffers (measured here at about 692 bytes per indexed command), one draw over a
    GPU-compacted index buffer, or mesh draws with an indirect threadgroup count (Apple9 only).
-5. **Local micro-probe, M3 Max:** in a synthetic, trivially shaded test, rasterizing 1.6 M to
+5. **Local micro-probe, recorded machine:** in a synthetic, trivially shaded test, rasterizing 1.6 M to
    12.6 M pixel-sized triangles cost about the same through a mesh shader as through one indexed
    vertex-shader draw, and a compute rasterizer with 64-bit atomic max was 1.7 to 2.6 times faster
    than either at or below about 1.3 pixels per triangle and slower at about 10 pixels per
@@ -45,9 +45,9 @@ comments. Unreal, Unreal Engine and Nanite are trademarks of Epic Games, Inc.
 
 | Item | Value |
 |---|---|
-| Machine | Apple M3 Max (40 GPU cores), 64 GB, `MTLDevice.architecture.name` = `applegpu_g15s` |
-| OS and tools | macOS 26.7 (25G229), Xcode 26.6 (17F113), macOS SDK 26.5 |
-| Metal compiler | `Apple metal version 32023.883`; highest accepted language standard is `-std=metal4.0` (`metal4.1` is rejected although the MSL 4.1 specification is published) |
+| Machine | the recorded machine, `MTLDevice.architecture.name` names an Apple9 architecture GPU |
+| OS and tools | the recorded OS build, Xcode and SDK |
+| Metal compiler | the recorded Metal compiler; highest accepted language standard is `-std=metal4.0` (`metal4.1` is rejected although the MSL 4.1 specification is published) |
 | Slang, pinned | `v2026.14.1`, released 2026-07-30 (`xmake/setup.lua`) |
 | Slang, latest | `v2026.19`, released 2026-09-29, unpacked into a scratch directory |
 
@@ -70,7 +70,7 @@ load-bearing sources are reproduced under [Probe sources](#probe-sources).
 Apple's Feature Set Tables (dated 2026-05-21) map chips to families: A14 and M1 are **Apple7**, A15,
 A16 and M2 are **Apple8**, A17 Pro, A18, M3 and M4 are **Apple9**, A19 and M5 are **Apple10**. The
 Metal 4 programming model "is available as of Apple7". The SDK 26.5 `MTLGPUFamily` enum ends at
-`MTLGPUFamilyApple10`. Local probe: this M3 Max reports Apple7, Apple8, Apple9, Metal3 and Metal4 as
+`MTLGPUFamilyApple10`. Local probe: the recorded machine reports Apple7, Apple8, Apple9, Metal3 and Metal4 as
 supported and Apple10 as unsupported.
 
 | Capability | First family | M1 | M2 | M3 and later | Source |
@@ -344,8 +344,8 @@ Limits and costs:
   buffers): about **692 bytes** for `drawIndexed`, **1,276 bytes** for `drawMeshThreadgroups`, 1,573
   bytes when both types are allowed. A million-command indexed ICB allocates 725 MB. One command per
   cluster is not viable; one command per instance or batch is.
-- Buffer size: local probe reports `maxBufferLength` = 41,747,087,360 bytes on this 64 GB machine
-  and `recommendedMaxWorkingSetSize` = 55,662,788,608. A 4 GiB private buffer was created.
+- Buffer size: local probe reports `maxBufferLength` is about 61% of unified memory on the recorded machine
+  and `recommendedMaxWorkingSetSize` about 81%. A 4 GiB private buffer was created.
 - The repository's own [ICB spike](../2026-09-15-m7.3-icb-runtime-spike.md) already showed
   GPU-written indexed ICB execution passing under a Metal 4 encoder on this machine, and GPU frame
   capture refusing with "Capturing Metal 4 Compute Command Encoder is not supported". That capture
@@ -467,11 +467,11 @@ Local probe: `swiftc -O probe.swift -o probe && ./probe`.
 
 | Query | Result |
 |---|---|
-| `name`, `architecture.name` | Apple M3 Max, `applegpu_g15s` |
+| `name`, `architecture.name` | the recorded machine, an Apple9 architecture GPU |
 | `supportsFamily` | apple7, apple8, apple9, mac2, common3, metal3, metal4: true; apple10: false |
 | `hasUnifiedMemory` | true |
-| `maxBufferLength` | 41,747,087,360 |
-| `recommendedMaxWorkingSetSize` | 55,662,788,608 |
+| `maxBufferLength` | about 61% of unified memory |
+| `recommendedMaxWorkingSetSize` | about 81% of unified memory |
 | `maxThreadsPerThreadgroup` | 1024 x 1024 x 1024 |
 | `maxThreadgroupMemoryLength` | 32,768 |
 | `argumentBuffersSupport` | tier 2; `maxArgumentBufferSamplerCount` 500,000 |
@@ -543,7 +543,7 @@ screen with w = 1), overdraw from real scenes, or alpha masking.
 | `light-system` README | Vulkan through MoltenVK on an M4, 1280x720, hardware visibility-buffer raster, CPU cluster selection, no mesh shaders | Stanford Dragon, 871 K triangles: 15.4 ms median. Generated city, 1 M triangles: 30.6 ms | Primary (project's own numbers) |
 | Bevy meshlets, 0.15 post | Software plus hardware raster | 0.42 ms raster, 0.93 ms visibility buffer, on an RTX 3080; no Apple measurement | Primary, not Apple |
 | nelari.us (2024-09-01) | One ray per pixel, Sponza | M2 25.20 ms, M1 Pro 17.56 ms, M3 12.66 ms | Reported |
-| This notebook | Raster back ends, M3 Max | Table above | Local probe |
+| This notebook | Raster back ends, recorded machine | Table above | Local probe |
 
 Bevy's plugin states it "currently works only on the Vulkan and Metal backends" and requires
 `TEXTURE_INT64_ATOMIC` (`crates/bevy_pbr/src/meshlet/mod.rs`, `main`, read 2026-10-01). wgpu's Metal
@@ -751,7 +751,7 @@ Apple, primary:
 
 - Metal Feature Set Tables, dated 2026-05-21: https://developer.apple.com/metal/Metal-Feature-Set-Tables.pdf
 - Metal Shading Language Specification, version 4.1, dated 2026-06-04: https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf
-- macOS SDK 26.5 Metal framework headers (Xcode 26.6): `MTLDevice.h`, `MTLRenderPipeline.h`,
+- macOS SDK 26.5 Metal framework headers (Xcode 26): `MTLDevice.h`, `MTLRenderPipeline.h`,
   `MTLRenderCommandEncoder.h`, `MTLComputeCommandEncoder.h`, `MTLIndirectCommandBuffer.h`,
   `MTLIndirectCommandEncoder.h`, `MTLAccelerationStructure.h`, `MTLIOCompressor.h`,
   `MTL4MeshRenderPipeline.h`, `MTL4RenderCommandEncoder.h`, `MTL4ComputeCommandEncoder.h`,

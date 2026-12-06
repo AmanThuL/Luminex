@@ -7,8 +7,8 @@
 The editor can change object poses, lights and the scene's look. Those changes need a saved form
 with stable source-node identity. The former C++ catalog cannot represent an edited scene, while
 copying large fetched assets into every scene would duplicate their content and provenance.
-[UX3](../milestones/ux/ux3.md) specifies glTF scene documents and the editor workflow. Its
-[validation](../milestones/ux/ux3-validation.md) retains failed image gates and implementation
+[UX3](https://github.com/AmanThuL/Luminex/issues/187) specifies glTF scene documents and the editor workflow. Its
+[validation](https://github.com/AmanThuL/Luminex/issues/187) retains failed image gates and implementation
 limits. The owner authorized integration on 2026-09-29; this ADR remains Proposed while the lab
 re-baseline and the provisional icon artwork are unaccepted.
 
@@ -37,9 +37,9 @@ rails. Directional strength uses colour times a power-of-two intensity. Ordinary
 neighboring float quaternions. When no exact quaternion exists, ordinary Save uses the nearest one
 and adopts the decoded value, so the document is clean after the save. Strict exact-or-fail
 applied only to the one-time migration, whose 496 unmatched values are recorded in the
-[validation](../milestones/ux/ux3-validation.md#orientation-migration). Parent directions that
+[validation](https://github.com/AmanThuL/Luminex/issues/187). Parent directions that
 were not unit vectors are delivered normalized, an accepted one-time change
-([analysis](../milestones/ux/ux3-validation.md#parity-root-cause)).
+([analysis](https://github.com/AmanThuL/Luminex/issues/187)).
 
 ### Live edits and saving
 

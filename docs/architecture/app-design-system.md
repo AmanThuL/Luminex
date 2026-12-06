@@ -4,8 +4,8 @@
 
 This companion to [App](app.md#editor-shell-and-windows) describes the editor's colors, metrics,
 appearance, menus and attribution. [ADR 0029](../decisions/0029-design-system-token-contract.md)
-remains Proposed; the [milestone](../milestones/ux/ux4.md) is owner-accepted for integration.
-The [validation record](../milestones/ux/ux4-validation.md) retains failed image/cost gates and
+remains Proposed; the [milestone](https://github.com/AmanThuL/Luminex/issues/193) is owner-accepted for integration.
+The [validation record](https://github.com/AmanThuL/Luminex/issues/193) retains failed image/cost gates and
 unverified native checks. Source behavior below does not establish those checks as passed.
 
 ## Color ownership
@@ -47,6 +47,29 @@ python3 Tools/Theme/generate_tokens.py --audit
 CI runs the freshness check. The root policy task runs
 [check_literal_colors.py](../../Tools/check_literal_colors.py) for panel/shell literal colors and
 centralized collapsing headers; neither check generates shape, density or type metrics.
+
+### Semantic color table
+
+The generator's semantic values per theme. `Tools/tests/test_theme_tokens.py` checks the
+generated C++ and Figma outputs against the 30 role rows below.
+
+| Role | Dark | Light | Role | Dark | Light |
+|---|---|---|---|---|---|
+| `surface/canvas` | `#050607` | `#DEE0E2` | `accent/operator` | `#4CABFD` | `#056FB8` |
+| `surface/panel` | `#151618` | `#FFFFFF` | `accent/operator-hover` | `#87C4FD` | `#005B99` |
+| `surface/raised` | `#1A1C1E` | `#FFFFFF` | `accent/operator-active` | `#B4D9FD` | `#044574` |
+| `surface/sunken` | `#0B0C0E` | `#F2F4F6` | `accent/operator-text` | `#87C4FD` | `#005B99` |
+| `surface/hover` | `#232426` | `#E9EBEE` | `accent/agent` | `#B88AF7` | `#7E4FB7` |
+| `surface/active` | `#2C2E30` | `#DEE0E2` | `accent/agent-hover` | `#CCABFD` | `#6A3AA0` |
+| `surface/overlay` (α .86) | `#050607` | `#FFFFFF` | `accent/agent-active` | `#DDCAFD` | `#502C7A` |
+| `surface/viewport` (both) | `#0B0C0E` | `#0B0C0E` | `accent/agent-text` | `#CCABFD` | `#6A3AA0` |
+| `text/primary` | `#F8FAFD` | `#131416` | `status/success` | `#5EBC7B` | `#0F6936` |
+| `text/secondary` | `#A3A5A7` | `#67696B` | `status/warning` | `#D49824` | `#755000` |
+| `text/disabled` | `#67696B` | `#848688` | `status/error` | `#F97772` | `#9E2228` |
+| `text/on-accent` | `#050607` | `#FFFFFF` | `actor/system` | `#848688` | `#67696B` |
+| `border/subtle` | `#232426` | `#DEE0E2` | `prov/session` | `#D49824` | `#755000` |
+| `border/strong` | `#67696B` | `#848688` | `selection/bg` (α .28 / .20) | `#4CABFD` | `#056FB8` |
+| `border/focus` | `#4CABFD` | `#056FB8` | `actor/operator` | `#4CABFD` | `#056FB8` |
 
 ## Appearance and persistence
 
@@ -108,7 +131,7 @@ labeled buttons plus one warning when missing.
 and selected editor-drawn tabs; ImGui dock tabs remain Regular. Mono serves timestamps,
 Performance tables, graph costs, identifiers, hashes, paths and legend ranges. Body 16 is retained
 from actual 13/16/20 Gallery captures at 2×; 1× legibility remains unverified. The
-[validation record](../milestones/ux/ux4-validation.md#task-12-cost-gate-failure) retains that scope.
+[validation record](https://github.com/AmanThuL/Luminex/issues/193) retains that scope.
 
 `kShape` currently uses control radius 0, popup 4, card 6, pill 10, border 1 and dock gutter 2;
 windows and children remain square. Shell scaling restores 1-pixel style borders after
@@ -165,7 +188,7 @@ Native keyboard intents bind to owned ImGui input event IDs after SDL's event ba
 panels resolve widget ownership, `takeCommands` rechecks current availability and shortcut policy;
 macOS shell polling of those chords is disabled. Edit Cut/Copy/Paste/Select All posts Command
 chords to a focused ImGui text field; otherwise those actions are disabled. These mechanisms are
-source contracts; [native validation](../milestones/ux/ux4-native-menu-validation.md) retains the
+source contracts; [native validation](https://github.com/AmanThuL/Luminex/issues/193) retains the
 unverified gestures.
 
 [main.cpp](../../Source/App/Shell/main.cpp) prepares style, starts SDL/Metal ImGui frames, builds
@@ -175,7 +198,7 @@ after main `endFrame`. Capture intent remains pending until a drawable is acquir
 
 ## Editor surface conventions
 
-The [UX2 placement map](../milestones/ux/ux2.md#placement-map) fixes each control's destination.
+The [UX2 placement map](https://github.com/AmanThuL/Luminex/issues/182) fixes each control's destination.
 Shared primitives in `Panels/Shared/EditorStyle` implement these conventions:
 
 1. **One home per function.** Commands have one menu route, plus a shortcut or frequent context

@@ -98,9 +98,9 @@ mouse gesture. No Undo/Redo history is introduced.
 
 Scene-only screenshots/sequences and Session headless children omit gizmos and other editor cues.
 A native GPU trace can contain the UI pass; inspect scene and UI encoders separately before
-claiming scene-encoder isolation. The [UX6 validation](../milestones/ux/ux6-validation.md),
-[mobility evidence](../milestones/ux/ux6-validation-mobility.md) and
-[gizmo evidence](../milestones/ux/ux6-validation-gizmo.md) retain original failures, corrective
+claiming scene-encoder isolation. The [UX6 validation](https://github.com/AmanThuL/Luminex/issues/204),
+[mobility evidence](https://github.com/AmanThuL/Luminex/issues/204) and
+[gizmo evidence](https://github.com/AmanThuL/Luminex/issues/204) retain original failures, corrective
 runs and native verification limits. Automated wrapper/model passes and exact headless screenshot
 pairs do not establish a successful native drag or complete native scene-encoder inventory.
 This ADR remains Proposed and supplies no milestone acceptance or integration decision.

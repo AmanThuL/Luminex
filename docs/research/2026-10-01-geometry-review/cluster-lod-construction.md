@@ -464,7 +464,7 @@ prefilter alpha.
 
 **Build time and memory.** About 0.65 M source triangles per second per core on a Ryzen 7950X
 (1.64 B triangles in 155 s on 16 cores, from the 2025 post) and 0.74 to 0.78 M per second on one
-M3 Max core in the local probe. Memory in the author's run was 45 to 60 GB for 16 concurrent meshes
+recorded-machine core in the local probe. Memory in the author's run was 45 to 60 GB for 16 concurrent meshes
 of up to tens of millions of triangles; the probe peaked at 640 to 700 MB across runs for San
 Miguel, including the loaded source. Largest-first scheduling and a triangle budget for concurrent meshes are the documented
 controls.
@@ -517,8 +517,8 @@ bit-identical vertices with `meshopt_generateVertexRemap`, dropped degenerate tr
 `clodBuild` with `clodDefaultConfig(128)`, normal weights of 0.5 and the texture-coordinate protect
 mask, as `demo/nanite.cpp` does. It then ran `clodBuildHierarchy` with width 8, encoded every
 cluster's local indices with `meshopt_encodeMeshlet`, hashed all output with FNV-1a, and counted the
-triangles of three cuts. Build: Apple clang 21.0.0, `-std=c++17 -O2 -DNDEBUG`, one thread, Apple
-M3 Max, macOS 26.7. Inputs were the fetched Sponza and San Miguel glTF files, read only. Nothing
+triangles of three cuts. Build: Apple clang 21.0.0, `-std=c++17 -O2 -DNDEBUG`, one thread, the
+recorded machine and OS build. Inputs were the fetched Sponza and San Miguel glTF files, read only. Nothing
 was added to the repository.
 
 Cuts use the header's projected-error formula with a threshold of one pixel at 1080 lines and a

@@ -4,7 +4,7 @@
 **Research date**: 2026-08-12
 
 Evidence document for the M5.1 experiment defined in
-`docs/milestones/m5/m5.1-design.md`. It holds the mapping classification, the
+https://github.com/AmanThuL/Luminex/issues/145. It holds the mapping classification, the
 recorded environment, all scored measurements with their uncertainty, unscored exploratory results
 kept separate, rubric scoring, and gate results. It becomes `Frozen — non-normative` at milestone
 close; decisions derived from it are restated in the closing ADR, never here.
@@ -23,10 +23,10 @@ round; a round is invalidated in full if any field changes mid-round.
 
 | Field | Value |
 |-------|-------|
-| Hardware model | MacBook Pro (Mac15,9), Apple M3 Max, 16 cores, 64 GB |
-| Chip / GPU family | Apple M3 Max, `MTLGPUFamilyMetal4` |
-| macOS build | 26.5.2 (25F84) |
-| Xcode version | 26.6 (17F113) |
+| Hardware model | the recorded machine |
+| Chip / GPU family | the recorded chip, `MTLGPUFamilyMetal4` |
+| macOS build | the recorded OS build |
+| Xcode version | the recorded Xcode build |
 | Metal toolchain version | not installed — every pipeline compiled from runtime MSL |
 | Slang version | `v2026.14.1` (pinned in `xmake.lua`) |
 | Build configuration | release for all scored runs |
@@ -345,7 +345,7 @@ rounding recorded in §5.11, explained in §6.11, and disposed by ADR 0010.
   prototype follows the same readable-MSL route the production build uses.
 
 **5.7 A bindless slot must be a struct member, not a bare pointer target.** Verified against Apple's
-runtime Metal compiler (Xcode 26.6 / macOS 26.5): a top-level buffer argument of pointer-to-texture
+runtime Metal compiler (the recorded Xcode and OS build): a top-level buffer argument of pointer-to-texture
 type is **rejected** — `device texture2d<float>* t [[buffer(1)]]` fails with *"type
 'texture2d<float>' cannot be used in buffer pointee type"*, and so does the exact form §5.4 records
 Slang as emitting, `device texture2d<float, access::sample>*`. The same pointer compiles once the
@@ -365,7 +365,7 @@ bounds the prototype's `SignalOp::AtomicMax` / `AtomicOr` emulation to 32 bits (
 **5.9 §5.4 versus §5.7, resolved: Slang can express the prototype's binding surface, through a
 one-member wrapper struct authored in Slang.** The two entries contradicted each other and Stage 3
 could not start until the contradiction was settled, so both halves were re-probed against the
-pinned `ThirdParty/slang` (`v2026.14.1`) and Apple's runtime Metal compiler (Xcode 26.5 SDK; the
+pinned `ThirdParty/slang` (`v2026.14.1`) and Apple's runtime Metal compiler (the Xcode 26 SDK; the
 optional Metal toolchain is not installed on this machine, so `xcrun metal` is unavailable and every
 MSL check ran through `MTLDevice::newLibrary` with `MTL::LanguageVersion4_0`, the same path both
 encoders use at run time).

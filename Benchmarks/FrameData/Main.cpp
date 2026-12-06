@@ -6,10 +6,11 @@
 /// @details FrameDataBench: the production frame-data benchmark. Times the RHI's per-frame
 ///        data-delivery path -- `CommandList::uploadFrameData` and a pushed root, reached through
 ///        this benchmark's one delivery seam (DeliverPerDrawData.h) -- over the five frozen
-///        workloads in docs/milestones/m5/m5.2-design.md section 11. The baseline of a paired
-///        comparison is the frozen RojoRHI v1 build of this target, which delivered the same blocks
-///        through v1's `bindFrameData`; equal `--verify` digests prove both render the same pixels.
-///        Renders offscreen only: no window, no ImGui, no scene assets, just deterministic
+///        workloads in section 11 of the M5.2 design (`git show
+///        docs-records-final:docs/milestones/m5/m5.2-design.md`, issue #146). The baseline of a
+///        paired comparison is the frozen RojoRHI v1 build of this target, which delivered the same
+///        blocks through v1's `bindFrameData`; equal `--verify` digests prove both render the same
+///        pixels. Renders offscreen only: no window, no ImGui, no scene assets, just deterministic
 ///        synthetic quads and a readback digest.
 ///
 ///        Usage: FrameDataBench --case <name> --out <path.json> [--verify] [--warmup N] [--frames

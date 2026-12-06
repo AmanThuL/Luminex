@@ -22,7 +22,7 @@ class ThemeTokensTests(unittest.TestCase):
 
     def test_record_semantic_hex_values(self):
         generator = self.load_generator()
-        record = (ROOT / "docs/milestones/ux/ux4.md").read_text()
+        record = (ROOT / "docs/architecture/app-design-system.md").read_text()
         matches = re.findall(r"`([a-z-]+/[a-z-]+)`[^|]*\| `(#\w{6})` \| `(#\w{6})`", record)
         self.assertEqual(len(matches), 30)
         generated = generator.outputs()

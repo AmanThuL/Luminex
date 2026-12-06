@@ -183,8 +183,7 @@ def run(app: Path, output: Path, reference_path: Path, documents: Path | None = 
               "workingDirectory": str(app.parent), "environment": reference["provenance"]["environment"],
               "complete": False, "allMatched": False, "images": []}
     report_path = output / "parity.json"
-    print(f"Reference: {reference['provenance']['device']}, macOS {reference['provenance']['macOS']}, "
-          f"Xcode {reference['provenance']['xcode']}, {reference['provenance']['buildMode']}")
+    print(f"Reference: {reference['provenance']['device']}, {reference['provenance']['buildMode']}")
     print("Result  Image                              Actual SHA-256")
     for image in reference["images"]:
         destination = output / (image["name"] + ".bmp")

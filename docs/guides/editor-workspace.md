@@ -4,7 +4,7 @@
 
 Use [GPU Debugging](gpu-debugging.md) for frame capture, dumps and timings. This companion covers
 editor appearance, density, fonts, native menus, playback and workspace recovery. Source behavior
-is described here; the [validation record](../milestones/ux/ux4-validation.md) retains failed image
+is described here; the [validation record](https://github.com/AmanThuL/Luminex/issues/193) retains failed image
 and cost gates and unverified native checks.
 
 ## Appearance and density
@@ -40,7 +40,7 @@ View > Density chooses Comfortable or Compact without changing fonts or UI scale
 
 Values are unscaled logical points. The current control radius is 0; popup/card/pill radii remain
 4/6/10 with square docked surfaces. The historical Compact index-count gate remains failed;
-[the retained evidence](../milestones/ux/ux4-validation.md#task-12-cost-gate-failure) does not support
+[the retained evidence](https://github.com/AmanThuL/Luminex/issues/193) does not support
 a claim that both densities meet the measured budget.
 
 ## Native menus and activity
@@ -52,7 +52,7 @@ Edit's Cut, Copy, Paste and Select All act on a focused ImGui text field and are
 reason otherwise. Cmd+Q quits from any focus through the unsaved-changes confirmation, and a Save chord
 refused while playing or measuring reports its reason. Menus and keyboard commands share action state and disabled reasons. Other
 platforms retain the ImGui menus. Native gesture coverage remains
-[unverified where recorded](../milestones/ux/ux4-native-menu-validation.md).
+[unverified where recorded](https://github.com/AmanThuL/Luminex/issues/193).
 
 The in-window toolbar holds transport, gizmo tools, activity and zoom. Measurement and requested capture use
 operator marks; document work and recent dynamic-resolution changes use system marks. Hover a
@@ -101,7 +101,7 @@ playback/measurement, viewport closure/collapse, focus loss, text input, popup o
 drag. An interrupted held button must be released before starting another drag. Stale scene/subject
 identities cannot receive a later delta. There is no Undo/Redo history. Inspector and gizmos edit
 the same pose; imported multi-primitive bindings fan out together. Scene-only captures omit handles.
-The [gizmo evidence](../milestones/ux/ux6-validation-gizmo.md) separates wrapper/model checks,
+The [gizmo evidence](https://github.com/AmanThuL/Luminex/issues/204) separates wrapper/model checks,
 headless screenshot isolation and native drag/scene-encoder verification limits.
 
 ## Restore editor settings
@@ -137,7 +137,7 @@ geometry. Style Gallery starts closed, is not persisted and can be opened with W
 Gallery. Its Current/Dark/Light selector previews content only; it does not save a workspace theme.
 The Gallery shows the type ramp and 21 component sets, including shared proposal/attention states.
 Native Gallery captures and Figma correspondence remain limited as recorded in
-[Gallery validation](../milestones/ux/ux4-gallery-validation.md).
+[Gallery validation](https://github.com/AmanThuL/Luminex/issues/193).
 
 ## Editor UI scale
 

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "source": "docs/milestones/ux/ux3-validation.md#ux32--fixture-integration",
+  "source": "https://github.com/AmanThuL/Luminex/issues/187",
   "originalReference": "../Luminex-evidence/ux3/original-reference.json",
   "originalDocuments": "../Luminex-evidence/ux3/original-documents/",
   "originalReferenceSha256": "40a6bd60db1141d3142dea569466ec8b3b30b0225a807234f38e7a1b59121c79",
   "provenance": {
-    "device": "Apple M3 Max",
-    "macOS": "26.7 (25G229)",
-    "xcode": "26.6 (17F113)",
+    "device": "recorded machine",
+    "macOS": "recorded machine",
+    "xcode": "recorded machine",
     "buildMode": "release",
     "width": 1280,
     "height": 720,

@@ -1,8 +1,8 @@
 # ADR 0015: Temporal slot imports follow the final access
 
 **Status**: Accepted (2026-09-08) · **Roadmap**: ../roadmap.md (M6.2) ·
-**Spec**: ../milestones/m6/m6.2-design.md ·
-**Milestone**: ../milestones/m6/m6.2.md
+**Spec**: https://github.com/AmanThuL/Luminex/issues/153 ·
+**Milestone**: https://github.com/AmanThuL/Luminex/issues/153
 
 ## Context
 

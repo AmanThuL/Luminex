@@ -19,7 +19,7 @@ filter and the visibility and occlusion modes, which configure a renderer. Rende
 from Scene or Asset, and Asset includes nothing from either. The edge is held in place by where
 ten files sit and by one member function, `Scene::view()`.
 
-NVIDIA's Donut, the structure [R3](../milestones/r/r3.md) checks itself against, places scene
+NVIDIA's Donut, the structure [R3](https://github.com/AmanThuL/Luminex/issues/171) checks itself against, places scene
 types and the scene in `engine` and has `render` depend on it.
 
 ## Decision
@@ -97,7 +97,6 @@ link the scene, so a separate archive would add a target and a unit with no boun
 ## Cross-references
 
 - [Module contract](../conventions/modules.md) — the enforceable form of this decision.
-- [R3.3 record](../milestones/r/r3.3.md) — path tables, commit sequence and evidence.
-- [Part III](../roadmap/codebase-restructuring.md#r33--engine) — outcome and exit gate.
+- [R3.3 issue](https://github.com/AmanThuL/Luminex/issues/174) — links the record that holds the path tables, commit sequence, evidence, outcome and exit gate.
 - [ADR 0021](0021-gpu-scene-handoff-contract.md) — the scene-identity and update contract, which
   moves with `Scene/` and does not change.

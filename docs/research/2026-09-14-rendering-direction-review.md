@@ -46,7 +46,7 @@ absence. Where notebooks disagree, this review states the reconciled reading.
    encoder for exported Core ML packages, and MSL tensor operations (`cooperative_tensor`,
    `matmul2d`); WWDC26 demonstrates per-frame in-shader training and a neural tone mapper. The
    neural accelerator that makes this fast exists only in M5 and A19 Pro GPUs; the recorded
-   development machine (M3 Max) runs the same code on shader ALUs.
+   development machine runs the same code on shader ALUs.
 5. **Slang cannot reach that path today.** Slang's cooperative-vector support lowers to SPIR-V and
    DXIL only; its Metal target has no tensor types and no ray-tracing code generation. A Metal
    neural experiment needs a hand-written MSL module beside the Slang pipeline, which is a bounded
@@ -129,7 +129,7 @@ Metal 4 offers two non-interchangeable paths, both reachable from the existing R
 Acceleration is a hardware fact. Apple's M5 newsroom text says developers program the per-core
 neural accelerators through Metal 4 tensor APIs; a reverse-engineering paper on M4 Max
 (arXiv 2606.12765) finds `matmul2d` executing on ordinary shader cores with no matrix datapath.
-The recorded development machine is an M3 Max, so today the project can validate correctness,
+The recorded development machine is not an M5-class device, so today the project can validate correctness,
 API overhead and fallback behavior but cannot measure the accelerator. M5 Pro/Max/Ultra launch
 dates are reported only [UNVERIFIED]; confirm on Apple's site before purchase. A base M5 device
 is sufficient to engage the accelerator path.
@@ -237,7 +237,7 @@ needs M8 transparency and M9 geometry contracts first.
 
 | Premise then | Reading now |
 |---|---|
-| Metal neural-shader work depends on an Apple inline-ML sample of unknown acceleration | The API path is shipping and demonstrated with training; acceleration is confirmed M5/A19 Pro-only and absent on M4 (paper) and therefore on the M3 Max in use |
+| Metal neural-shader work depends on an Apple inline-ML sample of unknown acceleration | The API path is shipping and demonstrated with training; acceleration is confirmed M5/A19 Pro-only and absent on M4 (paper) and older hardware, and therefore on the recorded machine |
 | Slang facilities may cover Metal | They do not; Metal tensor code is MSL-only today |
 | D3D12 Cooperative Vector is the target for a future backend | Linear Algebra Matrix (SM 6.10) supersedes it; both remain preview |
 | Work Graphs need only a compatible compiler/runtime pair | Reported deprioritized; Work Lists is the spec-only successor with a 2027 preview hope |

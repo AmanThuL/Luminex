@@ -130,7 +130,7 @@ roots/addresses and pointed layouts; existing schema1 tools reject it until the 
 `LocalLightMode` selects Off, Direct (the reference) or Clustered (the default) in one shared
 punctual-light loop. Clustered is the default because its lossless-list and scoped exact-image
 gates passed, independently of cost
-([default decision](../milestones/m7/m7.5-validation.md#default-decision)); owner acceptance is
+([default decision](https://github.com/AmanThuL/Luminex/issues/128)); owner acceptance is
 recorded separately. Point and spot terms follow the directional sum before ambient, emissive and
 the single pre-exposure multiply, and affect opaque and masked surfaces without casting shadows.
 Shared punctual normal-footprint filtering broadens only the specular lobe; directional and IBL
@@ -149,8 +149,8 @@ declaration; a zero-live-light frame uses Off and declares no light-list or debu
 or missed-light views into the display target from a dedicated SDR source transient, leaving scene
 and history unchanged. [ADR 0023](../decisions/0023-local-light-and-cluster-contract.md) owns the
 accepted contract for this family. Historical image failures, current diagnostics and evidence
-limits are recorded in the [validation record](../milestones/m7/m7.5-validation.md) and the
-[follow-up](../milestones/m7/m7.5-followup.md).
+limits are recorded in the [validation record](https://github.com/AmanThuL/Luminex/issues/128) and the
+[follow-up](https://github.com/AmanThuL/Luminex/issues/128).
 
 ## Temporal reconstruction
 

@@ -23,7 +23,7 @@ namespace, and three bounded histories in App are each written by hand. None of 
 scene, a pass or a panel. Each piece stayed where it was first needed because it had one consumer
 on the day it was written.
 
-NVIDIA's Donut, the structure [R3](../milestones/r/r3.md) checks itself against, gives `core` the
+NVIDIA's Donut, the structure [R3](https://github.com/AmanThuL/Luminex/issues/171) checks itself against, gives `core` the
 math (vector, matrix, affine, quaternion, box, frustum, sphere, colour) and the generic containers,
 and its engine and render layers name only scene and pass concepts.
 
@@ -111,5 +111,5 @@ UX2's scene documents need the two apart.
 ## Cross-references
 
 - [Module contract](../conventions/modules.md) — the enforceable form of this decision.
-- [R3 record](../milestones/r/r3.md#r34--core) — sources, cuts and order of extraction.
-- [Part III](../roadmap/codebase-restructuring.md#r34--core) — outcome and exit gate.
+- [R3 issue](https://github.com/AmanThuL/Luminex/issues/171) — links the record that holds the sources, cuts and order of extraction.
+- [R3.4 issue](https://github.com/AmanThuL/Luminex/issues/175) — outcome and exit gate.

@@ -908,7 +908,7 @@ Apple:
   [Choosing a resource storage mode for Apple GPUs](https://developer.apple.com/documentation/metal/choosing-a-resource-storage-mode-for-apple-gpus)
   (all read through Apple's documentation JSON endpoint); the Metal headers of the installed macOS
   SDK (`MTLDevice.h`, `MTLIOCommandQueue.h`, `MTLIOCommandBuffer.h`, `MTLIOCompressor.h`,
-  `MTLResource.h`, `MTL4CommandQueue.h`) and a two-line local query on macOS 26.7
+  `MTLResource.h`, `MTL4CommandQueue.h`) and a two-line local query on the recorded OS build
 - WWDC22 [Load resources faster with Metal 3](https://developer.apple.com/videos/play/wwdc2022/10104/);
   WWDC25 [Discover Metal 4](https://developer.apple.com/videos/play/wwdc2025/205/) and
   [Explore Metal 4 games](https://developer.apple.com/videos/play/wwdc2025/254/) (fetched as

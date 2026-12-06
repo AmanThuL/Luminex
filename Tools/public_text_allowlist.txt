@@ -1,0 +1,18 @@
+# Findings the public-text scan may report. One entry per line: <repo path><TAB><kind><TAB><reason>.
+# A finding is allowed only when its (path, kind) pair is listed. A listed pair that matches no
+# finding fails the policy check as stale. List a hit only when it is a product fact, a citation
+# of someone else's source or a version number; never a string that identifies the recorded
+# machine or any account.
+docs/research/2026-09-14-roadmap-review/apple-metal4-and-on-gpu-ml.md	hardware model name	vendor product-launch facts quoted from the vendor announcement
+docs/research/2026-09-14-roadmap-review/neural-rendering-techniques.md	hardware model name	a third-party repository name that contains the letters of a product name
+docs/research/2026-09-14-roadmap-review/pc-vendor-and-api-landscape.md	IPv4 address	vendor driver version numbers, not network addresses
+docs/research/2026-10-01-geometry-direction-review.md	macOS patch version	public SDK header version cited as a source
+docs/research/2026-10-01-geometry-review/apple-metal-geometry-constraints.md	IPv4 address	specification section numbers, not network addresses
+docs/research/2026-10-01-geometry-review/apple-metal-geometry-constraints.md	macOS patch version	public SDK and API availability versions cited as sources
+docs/research/2026-10-01-geometry-review/beyond-triangle-clusters.md	macOS patch version	public SDK header version cited as a source
+docs/research/2026-10-01-geometry-review/geometry-compression-and-streaming.md	IPv4 address	a vendor driver version number, not a network address
+docs/research/2026-10-01-geometry-review/geometry-compression-and-streaming.md	macOS patch version	public API availability versions cited as sources
+docs/research/2026-10-01-geometry-review/luminex-geometry-readiness.md	macOS patch version	release version of the pinned public metal-cpp dependency
+docs/research/2026-10-01-geometry-review/nanite-system-integration.md	macOS patch version	a third-party engine requirement and public SDK versions cited as sources
+docs/research/2026-10-01-geometry-review/open-implementations-survey.md	hardware model name	third-party benchmark hardware from other authors slides and papers
+docs/research/2026-10-01-geometry-review/visibility-buffer-and-surface-paths.md	hardware model name	third-party benchmark hardware from another author paper

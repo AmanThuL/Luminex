@@ -138,9 +138,9 @@ validation alone does not establish that the runtime supports every valid glTF f
 Capture manifest v3 and measurement schema 5 record `sceneDocument.path` and a SHA-256 over the
 loaded JSON bytes followed by its animation buffer. The hash describes the loaded snapshot;
 unsaved live changes are not part of it. PNG frame metadata stays unchanged. Image comparison
-checks each reference document hash before rendering. The [validation record](../milestones/ux/ux3-validation.md)
+checks each reference document hash before rendering. The [validation record](https://github.com/AmanThuL/Luminex/issues/187)
 retains failed exact-image gates, the provisional lab re-baseline and GUI verification limits.
-[UX6 validation](../milestones/ux/ux6-validation.md) records saved-content migration and its limits.
+[UX6 validation](https://github.com/AmanThuL/Luminex/issues/204) records saved-content migration and its limits.
 
 ## Session review
 

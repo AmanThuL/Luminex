@@ -6,8 +6,8 @@ Use Window > Session to review external scene files, inspect the editor through 
 and approve evidence jobs. The panel stays closed until opened and never opens itself for a
 proposal. Session visibility persists in workspace schema 6; Listen, connection and tier do not.
 [App Session](../architecture/app-session.md) explains ownership; [ADR 0030](../decisions/0030-session-protocol-and-trust.md) remains Proposed. The
-[validation record](../milestones/ux/ux5-validation.md) retains failed gates and unverified gestures;
-the [review record](../milestones/ux/ux5-review-validation.md) lists what no native run has exercised.
+[validation record](https://github.com/AmanThuL/Luminex/issues/200) retains failed gates and unverified gestures;
+the [review record](https://github.com/AmanThuL/Luminex/issues/200) lists what no native run has exercised.
 
 ## Enable and connect
 
@@ -152,7 +152,7 @@ python3 Tools/Session/lmx_session.py --wait-tier plan submit plan.json
 cascades remain: GPU from CPU/Direct selects Indirect; Direct from GPU selects CPU; light-check on
 selects Clustered; CPU or visibility off clears occlusion. Unavailable operations reject without
 mutation. The original CLI-rejection gate remains failed for those resolved conflicts under the
-[scoped owner-authorized exception](../milestones/ux/ux5.md#ux52--command-bridge); this is not
+[scoped owner-authorized exception](https://github.com/AmanThuL/Luminex/issues/200); this is not
 milestone acceptance. Applied setting marks clear when the operator edits/resets the group.
 
 `debugview.set` accepts Final alone, or topic/value: temporal motion/reprojection/reprojected/
@@ -174,7 +174,7 @@ Only these requests spawn headless App with the clean loaded document, effective
 temporal off emits scale 1, rather than a dormant retained scale. Diagnostic views and dynamic
 resolution are not replayed as dormant settings. The live viewport is not read back; headless
 children omit gizmos and editor cues. `capture.gpu` captures the live editor, including UI; scene-encoder isolation
-requires separate inspection. [Gizmo validation](../milestones/ux/ux6-validation-gizmo.md) retains
+requires separate inspection. [Gizmo validation](https://github.com/AmanThuL/Luminex/issues/204) retains
 passing screenshot pairs and incomplete native drag/encoder verification, without certifying them.
 
 Save a plan as `plan.json`, then use the command above:

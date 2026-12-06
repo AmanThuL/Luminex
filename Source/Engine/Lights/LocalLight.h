@@ -1,6 +1,7 @@
 //----------------------------------------------------------------------------------------------------------------------
 /// @file LocalLight.h
-/// @brief Declares the CPU-authored point/spot light model docs/milestones/m7/m7.5.md defines.
+/// @brief Declares the CPU-authored point/spot light model the M7.5 record
+/// (`git show docs-records-final:docs/milestones/m7/m7.5.md`, issue #128) defines.
 //----------------------------------------------------------------------------------------------------------------------
 
 #pragma once

@@ -7,8 +7,8 @@
 
 The editor needs matching Light/Dark colors across ImGui, the Render Graph and custom panel
 primitives. Its pure models must stay free of UI and platform types, and theme changes must
-preserve scene/display semantics. The [UX4 record](../milestones/ux/ux4.md) defines the settled
-design; the [editor roadmap](../roadmap/editor-experience.md#ux4--design-system-and-themes) owns
+preserve scene/display semantics. The [UX4 record](https://github.com/AmanThuL/Luminex/issues/193) defines the settled
+design; the [UX4 issue](https://github.com/AmanThuL/Luminex/issues/193) owns
 its delivery gate. This ADR records the token contract for review. It does not record its own
 acceptance.
 
@@ -138,6 +138,6 @@ Current consumers of the actor roles and proposal/attention components are descr
 
 The [App companion](../architecture/app-design-system.md) and
 [operator guide](../guides/editor-workspace.md) describe current source behavior and recovery.
-The [validation record](../milestones/ux/ux4-validation.md) retains historical exact-image failures,
+The [validation record](https://github.com/AmanThuL/Luminex/issues/193) retains historical exact-image failures,
 Compact cost failure after control radius reached 0, and incomplete native verification. These
 limits remain open; this Proposed ADR does not relax the gate or imply owner acceptance.

@@ -69,7 +69,7 @@ Unavailable guards prevent adoption regardless of headline CPU work or throughpu
   to validation and argument production; wider dependency masks did not establish a fix.
   Successful individual retirements do not certify reliability. Root cause remains unresolved.
 
-Last recorded Metal environment on 2026-09-06: Apple M3 Max, macOS 26.5.2 (25F84),
+Last recorded Metal environment on 2026-09-06: the recorded machine and OS build,
 Slang 2026.14.1, metal-cpp 26.4 and clang 21.0.0. This is provenance, not certification.
 
 ## Consequences and closure
@@ -80,15 +80,16 @@ nor an RHI extension follows automatically from this experiment. Any adoption ne
 production evidence and the missing gates; frozen experimental code is not promoted.
 
 Historical documents belong to the local frozen evidence tag `m5.6-gpu-submission-evidence`:
-`docs/milestones/m5/m5.6-design.md`,
 `docs/research/2026-09-06-gpu-submission-evidence.md`, the historical executor plan and all
 per-attempt research notes, including `docs/research/2026-09-06-gpu-submission-diagnostic.md`
-and the dependency, instrumentation and argument-source diagnostics. These are frozen tag inventory,
+and the dependency, instrumentation and argument-source diagnostics. The design is kept at tag
+`docs-records-final` instead:
+`git show docs-records-final:docs/milestones/m5/m5.6-design.md`. These are frozen tag inventory,
 not live dependencies on main or claims of a published remote tag.
 
 Keep raw bundles outside the published tree. Reopening follows the closure report: localize the
 fault in an isolated session without hiding overlap, validate any proven fix and complete fresh
 collection under a new freeze. Do not replace failed attempts. Correctness, reliable retirement,
 capture visibility and honest capability coverage remain adoption prerequisites.
-[M5.6](../milestones/m5/m5.6.md) is closed under this terminal contract; experimental code stays off main.
+[M5.6](https://github.com/AmanThuL/Luminex/issues/150) is closed under this terminal contract; experimental code stays off main.
 Root-cause investigation is separate future work, not an active M5.6 plan or required closure step.

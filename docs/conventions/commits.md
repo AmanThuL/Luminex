@@ -48,7 +48,7 @@
   Explicitly choose a policy-compliant squash subject/body; GitHub's defaults use the PR title
   with an empty body. PR titles follow the commit subject convention above.
 - Preserve named validation revisions before deleting development branches: keep an immutable
-  evidence tag or a verified archived bundle and link its recovery location from the validation
-  record. Record the final squash SHA and verify its file tree against the validated branch tip;
+  evidence tag or a verified archived bundle and link its recovery location from the board item.
+  Record the final squash SHA and verify its file tree against the validated branch tip;
   rebasing or squashing does not turn failed gates or scoped exceptions into passing results.
 - A spike records its result, then a clean implementation branch carries accepted production work.

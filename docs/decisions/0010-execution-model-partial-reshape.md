@@ -2,7 +2,7 @@
 
 **Status**: Accepted (2026-08-12) · **Roadmap**: ../roadmap.md (M5.1) ·
 **Evidence**: ../research/2026-08-12-execution-model-evidence.md ·
-**Spec**: ../milestones/m5/m5.1-design.md
+**Spec**: https://github.com/AmanThuL/Luminex/issues/145
 
 ## Context
 
@@ -31,7 +31,7 @@ production code; the experiment is not promoted.
 **Disposal (frozen pre-measurement, spec section 5):** the final NoApi source is retained
 permanently at immutable tag `m5.1-noapi-evidence` as a `Frozen — non-normative` research artifact
 and removed from `main`. It accepts no feature growth and is not a supported API. Last verified
-environment: Apple M3 Max, macOS 26.5.2, Xcode 26.6, release configuration, all pipelines
+environment: the recorded machine, OS build and Xcode, release configuration, all pipelines
 runtime-MSL.
 
 ## Evidence against the frozen thresholds

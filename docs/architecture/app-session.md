@@ -4,8 +4,8 @@
 
 Session connects external file changes and a local client to operator review. The editor hosts no
 client runtime. [ADR 0030](../decisions/0030-session-protocol-and-trust.md) remains Proposed;
-[UX5](../milestones/ux/ux5.md) retains its scoped failed gate and acceptance limits; the
-[review record](../milestones/ux/ux5-review-validation.md) lists the fixes no native run has
+[UX5](https://github.com/AmanThuL/Luminex/issues/200) retains its scoped failed gate and acceptance limits; the
+[review record](https://github.com/AmanThuL/Luminex/issues/200) lists the fixes no native run has
 exercised. The [guide](../guides/agent-session.md) owns command syntax and recovery.
 
 ## Units and ownership
@@ -113,7 +113,7 @@ camera edits never move the editor camera.
 
 `applyRenderSetting` is the Rendering panel and session's shared command layer. Existing cascades
 remain; the original CLI-rejection gate fails for resolved conflicts under the
-[owner-authorized scoped exception](../milestones/ux/ux5.md#ux52--command-bridge), which is not
+[owner-authorized scoped exception](https://github.com/AmanThuL/Luminex/issues/200), which is not
 milestone acceptance. Unavailable operations reject without mutation. `settingsToArguments`
 serializes effective state: temporal off emits scale 1 rather than the retained dormant scale;
 startup lab overrides and the current light rig are included.

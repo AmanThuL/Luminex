@@ -27,9 +27,10 @@ struct WorkloadSpec {
     uint64_t blockSize = 0; ///< Dynamic per-draw block size in bytes; 0 for Static.
 };
 
-/// The five frozen cases from docs/milestones/m5/m5.2-design.md section 11, in
-/// the spec table's order. Frozen: do not add, remove, reorder, or resize without updating that
-/// spec and the milestone plan it decomposes.
+/// The five frozen cases from section 11 of the M5.2 design (`git show
+/// docs-records-final:docs/milestones/m5/m5.2-design.md`, issue #146), in the spec table's order.
+/// Frozen: do not add, remove, reorder, or resize without updating that spec and the milestone plan
+/// it decomposes.
 inline constexpr WorkloadSpec kWorkloads[] = {
     {.name = "F-FIT-512", .drawCount = 512, .kind = WorkloadKind::Dynamic, .blockSize = 64},
     {.name = "F-DYNAMIC-1024", .drawCount = 1024, .kind = WorkloadKind::Dynamic, .blockSize = 304},

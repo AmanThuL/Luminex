@@ -310,7 +310,7 @@ with about 48 bytes per splat of extra GPU memory for sorting and cached view da
 `MetalSplatter` is a Swift/Metal renderer for iOS, macOS and visionOS, pushed 2026-09-02, with
 PLY, SPZ and `.splat` loading [MetalSplatter]. Apple's open SHARP model regresses a Gaussian
 representation from a single photograph (arXiv 2512.10685; repository pushed 2026-09-11, license
-field not machine-identified) [SHARP]. M3 Max timings are not in any source I read.
+field not machine-identified) [SHARP]. Timings on the recorded machine are not in any source I read.
 
 ### 3.3 Splat LOD is the cluster-DAG recipe
 
@@ -501,8 +501,8 @@ them in a fetched source **[UNVERIFIED]**.
   conservative maximum with degenerate padding, or a CPU-chosen discrete level **[inference]**.
 - Acceleration-structure alignment "drops from 16kB to just one kilobyte" with M5-class third
   generation ray tracing, together with hardware instance transforms and hardware intersection
-  function buffer indexing [Metal-M5]. By implication earlier generations, including the M3 Max
-  development machine, pay 16 KB alignment per structure, which punishes many small BLAS
+  function buffer indexing [Metal-M5]. By implication earlier generations, including the recorded machine's
+  chip, pay 16 KB alignment per structure, which punishes many small BLAS
   **[inference]**.
 - "Support for function pointers and ray tracing in render pipelines isn't compatible with mesh
   shading" [Metal-FST]. Read literally, a render pipeline with object or mesh stages cannot
@@ -590,7 +590,7 @@ earlier notebook's objection (it presumes a ray-tracing pipeline) is joined by a
 
 ## Implications for Luminex
 
-Facts and options tied to the constraints (Metal 4 only, M3 Max development machine, solo
+Facts and options tied to the constraints (Metal 4 only, recorded development machine, solo
 developer, cluster geometry planned before ray queries). The plan decisions are the coordinator's.
 
 1. **Cluster-before-ray-queries is workable, but the cluster builder should emit complete
@@ -616,7 +616,7 @@ developer, cluster geometry planned before ray queries). The plan decisions are 
    stage; ray-query consumers would live in a compute pass or in a separate render pipeline
    without mesh stages, which also
    interacts with the visibility-buffer decision in `visibility-buffer-and-surface-paths.md`.
-3. **BLAS granularity matters more on the M3 Max than on M5.** With 16 KB alignment implied on
+3. **BLAS granularity matters more for the recorded machine's chip than on M5.** With 16 KB alignment implied on
    earlier generations, thousands of per-instance, per-frame BLAS are the wrong shape. Shared
    BLAS per discrete level, merged far-field BLAS, and CPU-visible counts fit the Metal 4 API
    **[inference]**. NVIDIA's reuse tricks (sharing, caching, merging) are the transferable part
@@ -682,7 +682,7 @@ developer, cluster geometry planned before ray queries). The plan decisions are 
   Apple states only as the value M5 improves on.
 - **DGF hardware.** No AMD source read here says which GPU, if any, decodes DGF natively today;
   the wording is "future" architectures plus a driver fallback.
-  M3 Max numbers for splat rendering, compute tessellation and many-BLAS builds do not exist in any
+  Recorded-machine numbers for splat rendering, compute tessellation and many-BLAS builds do not exist in any
   source I read; they would need local probes (see `apple-metal-geometry-constraints.md`).
 - **Blackwell and DMM hardware.** Not confirmed whether the DMM engine was removed.
 - **NVIDIA foliage.** Whether the Mega Geometry foliage system is open-sourced, and its actual LOD
@@ -728,7 +728,7 @@ and is described here, never reproduced.
 - [Metal-Tess-Archive] Primary. Metal Programming Guide, Tessellation (archived, 2016-12-12). https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/Tessellation/Tessellation.html
 - [MSL-4.1] Primary. Metal Shading Language Specification 4.1. https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf
 - [Metal-Docs] Primary. Apple developer documentation (read through its documentation data endpoints on 2026-10-01): `MTL4RenderPipelineDescriptor`, `MTL4AccelerationStructure*` descriptors, `MTL4ComputeCommandEncoder`, "Ray tracing with acceleration structures". https://developer.apple.com/documentation/metal/mtl4renderpipelinedescriptor
-- [Metal-SDK] Primary. Metal framework headers in the macOS 26.5 SDK installed with Xcode on the development machine, searched on 2026-10-01: `MTL4RenderPipeline.h`, `MTL4RenderCommandEncoder.h`, `MTL4MeshRenderPipeline.h`, `MTL4AccelerationStructure.h`, and a search of all Metal headers for tessellation, cluster and micromap.
+- [Metal-SDK] Primary. Metal framework headers in the recorded SDK installed with Xcode on the recorded machine, searched on 2026-10-01: `MTL4RenderPipeline.h`, `MTL4RenderCommandEncoder.h`, `MTL4MeshRenderPipeline.h`, `MTL4AccelerationStructure.h`, and a search of all Metal headers for tessellation, cluster and micromap.
 - [UE58-Notes] Primary, partial. Unreal Engine 5.8 release notes (page only partly rendered). https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-8-release-notes
 - [UE58-Press] Reported. UE 5.8 coverage (Mesh Terrain, PCG GPU scatter, instance culling): search listings including https://80.lv/articles/unreal-engine-5-8-is-out-today-with-big-optimization-improvements-and-mesh-terrain and https://tomlooman.com/unreal-engine-5-8-performance-highlights/
 

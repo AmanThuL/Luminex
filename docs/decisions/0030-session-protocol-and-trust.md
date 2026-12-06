@@ -6,7 +6,7 @@
 
 The editor accepts external document proposals and local commands while the operator keeps control
 of scene edits and evidence jobs. The implemented protocol needs an explicit trust contract that
-separates client requests from operator decisions. The [UX5 record](../milestones/ux/ux5.md) owns
+separates client requests from operator decisions. The [UX5 record](https://github.com/AmanThuL/Luminex/issues/200) owns
 the scope and outstanding acceptance gates; this ADR does not assert owner acceptance.
 
 ## Decision
@@ -76,5 +76,5 @@ newest 10,000 actions and reports the dropped count in `query.log` and the expor
   between the path check and `bind` in a shared temporary directory.
 - Current behavior is described in [App Session](../architecture/app-session.md) and the
   [operator/client guide](../guides/agent-session.md). Native gestures and whole-application
-  acceptance remain bounded by the [validation record](../milestones/ux/ux5-validation.md) and the
-  [review record](../milestones/ux/ux5-review-validation.md).
+  acceptance remain bounded by the [validation record](https://github.com/AmanThuL/Luminex/issues/200) and the
+  [review record](https://github.com/AmanThuL/Luminex/issues/200).

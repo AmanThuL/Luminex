@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import io
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +11,10 @@ from Tools import check_project_policy as policy
 
 
 class ProjectPolicyTests(unittest.TestCase):
+    def setUp(self) -> None:
+        policy.reset_private_deny_cache()
+        self.addCleanup(policy.reset_private_deny_cache)
+
     def test_session_actor_allowlist_applies_across_app_code_and_tests(self) -> None:
         code = (
             "enum class Actor { Operator, System, Agent };\n"
@@ -79,31 +85,400 @@ class ProjectPolicyTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("outside metadata", errors[0])
 
+    def test_machine_findings_flags(self) -> None:
+        samples = {
+            "desktop model": "tested on a Mac" + " mini",
+            "laptop model": "tested on a Mac" + "Book Pro",
+            "workstation model": "tested on a Mac" + " Studio",
+            "os patch with build": "mac" + "OS 26.7 (25" + "A123)",
+            "os build": "build 25" + "A12",
+            "drive id": "shared as 1" + "Ab3" * 10 + "Zz",
+            "local hostname": "host ci-host" + ".local",
+            "ipv4": "server 10.0.0" + ".12",
+            "hyphenated hostname": "Someones-Mac" + "-mini",
+            "hyphenated studio": "Mac" + "-Studio",
+            "hyphenated pro": "Mac" + "-Pro",
+            "model identifier": "Mac16" + ",10",
+            "mini identifier": "Macmini9" + ",1",
+            "laptop identifier": "Mac" + "BookPro18,3",
+            "sw_vers product version": "Product" + "Version: 26.7",
+            "sw_vers build version": "Build" + "Version: 25" + "A123",
+            "named os release": "mac" + "OS Tahoe 26.7.1",
+            "drive url": "https://drive." + "google.com/file/d/x",
+            "docs url": "https://docs." + "google.com/document/d/x",
+        }
+        for name, text in samples.items():
+            with self.subTest(name):
+                self.assertEqual(len(policy.machine_findings(text + "\n")), 1)
+
+    def test_machine_findings_reports_line_and_kind_without_match(self) -> None:
+        findings = policy.machine_findings("clean\nserver 10.0.0" + ".12\n")
+        self.assertEqual(findings, [(2, "IPv4 address")])
+
+    def test_local_hostname_ignores_local_file_names(self) -> None:
+        for text in ("see CLAUDE.local.md", "settings.local.json is ignored", "x.local.d"):
+            with self.subTest(text):
+                self.assertEqual(policy.machine_findings(text), [])
+        for text in ("host ci-host" + ".local.", "ssh ci-host" + ".local", "(ci-host" + ".local)"):
+            with self.subTest(text):
+                self.assertEqual(len(policy.machine_findings(text)), 1)
+
+    def test_machine_findings_allows(self) -> None:
+        for text in (
+            "macOS 26+", "Metal 4", "M5-class device", "Apple M5 Neural Accelerators",
+            "Xcode 26", "RojoRHI 1.1.0", "x1" + "a" * 32 + "y",
+        ):
+            with self.subTest(text):
+                self.assertEqual(policy.machine_findings(text), [])
+
+    def test_private_deny_tokens(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            deny = Path(directory) / "deny.txt"
+            deny.write_text("\nSecret-Account\n\n", encoding="utf-8")
+            with mock.patch.object(policy, "PRIVATE_DENY_FILE", deny):
+                self.assertEqual(
+                    policy.machine_findings("ok\nowner secret-ACCOUNT here"),
+                    [(2, "private deny token")],
+                )
+                self.assertEqual(policy.machine_findings("nothing private"), [])
+
+    def test_private_deny_token_inside_a_longer_word_is_not_flagged(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            deny = Path(directory) / "deny.txt"
+            deny.write_text("zork\n", encoding="utf-8")
+            with mock.patch.object(policy, "PRIVATE_DENY_FILE", deny):
+                for text in ("zorkful", "unzork", "a_zork", "zork9", "zorks"):
+                    with self.subTest(text):
+                        self.assertEqual(policy.machine_findings(text), [])
+
+    def test_private_deny_token_as_a_standalone_word_is_flagged(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            deny = Path(directory) / "deny.txt"
+            deny.write_text("zork\n", encoding="utf-8")
+            with mock.patch.object(policy, "PRIVATE_DENY_FILE", deny):
+                for text in ("zork", "the Zork file", "(zork)", "zork.", "zork, then", "a-zork-b"):
+                    with self.subTest(text):
+                        self.assertEqual(policy.machine_findings(text), [(1, "private deny token")])
+
+    def test_private_deny_file_is_read_once_per_run(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            deny = Path(directory) / "deny.txt"
+            deny.write_text("zork\n", encoding="utf-8")
+            with (
+                mock.patch.object(policy, "PRIVATE_DENY_FILE", deny),
+                mock.patch.object(policy, "private_deny_tokens", return_value={"zork"}) as read,
+            ):
+                policy.machine_findings("one")
+                policy.machine_findings("two")
+                self.assertEqual(read.call_count, 1)
+
+    def test_private_deny_file_is_optional(self) -> None:
+        with mock.patch.object(policy, "PRIVATE_DENY_FILE", Path("/nonexistent/deny.txt")):
+            self.assertEqual(policy.machine_findings("nothing private"), [])
+
+    def run_cli(self, files: dict[str, bytes], deny: Path | None = None) -> tuple[int, str]:
+        with tempfile.TemporaryDirectory() as directory:
+            paths = []
+            for name, data in files.items():
+                path = Path(directory) / name
+                if data is not None:
+                    path.write_bytes(data)
+                paths.append(str(path))
+            err = io.StringIO()
+            with (
+                mock.patch.object(policy, "author_identity_tokens", return_value=set()),
+                mock.patch.object(policy, "PRIVATE_DENY_FILE", deny or Path(directory) / "none.txt"),
+                mock.patch.object(sys, "argv", ["check_project_policy.py", "--public-text", *paths]),
+                mock.patch.object(sys, "stderr", err),
+                mock.patch.object(sys, "stdout", io.StringIO()),
+            ):
+                return policy.main(), err.getvalue()
+
+    def run_public_text(self, text: str) -> int:
+        return self.run_cli({"draft.md": text.encode("utf-8")})[0]
+
+    def test_public_text_cli_rejects_home_path(self) -> None:
+        self.assertEqual(self.run_public_text("see /" + "Users/someone/notes\n"), 1)
+
+    def test_public_text_cli_accepts_clean_file(self) -> None:
+        self.assertEqual(self.run_public_text("A clean draft about Metal 4.\n"), 0)
+
+    def test_public_text_cli_fails_closed_on_utf16(self) -> None:
+        data = ("see /" + "Users/someone/notes\n").encode("utf-16")
+        code, err = self.run_cli({"draft.md": data})
+        self.assertEqual(code, 2)
+        self.assertIn("not UTF-8 text", err)
+
+    def test_public_text_cli_fails_closed_on_invalid_utf8(self) -> None:
+        self.assertEqual(self.run_cli({"draft.md": b"caf\xe9 /" + b"Users/someone"})[0], 2)
+
+    def test_public_text_cli_exits_2_on_missing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            missing = str(Path(directory) / "absent.md")
+            with (
+                mock.patch.object(policy, "author_identity_tokens", return_value=set()),
+                mock.patch.object(sys, "argv", ["check_project_policy.py", "--public-text", missing]),
+                mock.patch.object(sys, "stderr", io.StringIO()),
+                mock.patch.object(sys, "stdout", io.StringIO()),
+            ):
+                self.assertEqual(policy.main(), 2)
+
+    def test_public_text_cli_scans_every_file_in_one_call(self) -> None:
+        code, err = self.run_cli({
+            "one.md": b"clean\n",
+            "two.md": ("server 10.0.0" + ".12\n").encode(),
+            "three.md": ("see /" + "Users/someone\n").encode(),
+        })
+        self.assertEqual(code, 1)
+        self.assertIn("two.md:1: IPv4 address", err)
+        self.assertIn("three.md:1: absolute home path", err)
+        self.assertNotIn("one.md", err)
+
+    def test_public_text_cli_names_only_the_path_of_a_non_utf8_deny_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            deny = Path(directory) / "deny.txt"
+            deny.write_bytes(b"sec\xffret\n")
+            code, err = self.run_cli({"draft.md": b"clean\n"}, deny=deny)
+        self.assertEqual(code, 2)
+        self.assertIn(str(deny), err)
+        self.assertNotIn("sec", err.replace(str(deny), ""))
+
+    def test_public_text_and_commits_are_mutually_exclusive(self) -> None:
+        argv = ["check_project_policy.py", "--public-text", "a.md", "--commits", "a..b"]
+        with mock.patch.object(sys, "argv", argv), mock.patch.object(sys, "stderr", io.StringIO()):
+            with self.assertRaises(SystemExit) as raised:
+                policy.parse_args()
+        self.assertEqual(raised.exception.code, 2)
+
+    def test_private_deny_path_follows_the_common_git_directory(self) -> None:
+        with (
+            mock.patch.object(policy, "PRIVATE_DENY_FILE", None),
+            mock.patch.object(policy, "git", return_value="/shared/repo/.git\n"),
+        ):
+            self.assertEqual(
+                policy.private_deny_path(), Path("/shared/repo/.git/info/lmx-private-deny.txt")
+            )
+
+    def test_machine_findings_in_a_worktree_where_dot_git_is_a_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+            with (
+                mock.patch.object(policy, "ROOT", root),
+                mock.patch.object(policy, "PRIVATE_DENY_FILE", None),
+                mock.patch.object(policy, "git", return_value=str(root / "common") + "\n"),
+            ):
+                self.assertEqual(policy.machine_findings("nothing private"), [])
+
+    def test_home_path_ignores_account_paths_inside_web_addresses(self) -> None:
+        for text in (
+            "board: https://github.com/users/Someone/projects/2",
+            "see https://example.com/users/x and http://localhost.dev:8080/home/x",
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.run_public_text(text + "\n"), 0)
+
+    def test_home_path_allows_bare_hosts_in_prose(self) -> None:
+        for text in (
+            "see github.com/users/Someone/projects/2",
+            "(github.com/users/x)",
+            '"github.com/home/x"',
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.run_public_text(text + "\n"), 0)
+
+    def test_home_path_flags_non_web_schemes(self) -> None:
+        for text in (
+            "file://nas.example.com/" + "Users/bob/x",
+            "smb://Backup.disk/" + "Users/bob",
+            "sftp://host.example.org/" + "home/bob",
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.run_public_text(text + "\n"), 1)
+
+    def test_home_path_start_boundary_is_the_start_of_the_text_only(self) -> None:
+        host = "github.com"
+        path = "/" + "Users/bob/x"
+        # Exactly at the start of the text, the bare host is a boundary.
+        self.assertEqual(self.run_public_text(host + path + "\n"), 0)
+        # After 300 characters the 255-character slice must not start inside the host.
+        self.assertEqual(self.run_public_text("x" * 300 + host + path + "\n"), 1)
+        self.assertEqual(self.run_public_text("x" * 300 + " " + host + path + "\n"), 0)
+
+    def test_home_path_flags_a_path_that_only_looks_like_a_host(self) -> None:
+        for text in (
+            "/Volumes/Backup.disk/" + "Users/someone/x",
+            "see README.md/" + "Users/someone",
+            "Source/App.cpp/" + "Users/someone",
+            "/mnt/data.disk/" + "home/someone",
+            "Build.app/" + "Users/x",
+            "notes.me/" + "Users/x",
+            "x.dev/" + "home/y",
+            "example.org/" + "home/x",
+            "smb://github.com/" + "Users/bob",
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.run_public_text(text + "\n"), 1)
+
+    def test_home_path_still_flagged_in_prose_and_code(self) -> None:
+        for text in (
+            "open /" + "Users/someone/x",
+            "`/" + "Users/someone/x`",
+            "cd /" + "home/someone",
+            "C:\\" + "Users\\someone",
+            "https://example.com then /" + "Users/someone/x",
+        ):
+            with self.subTest(text):
+                self.assertEqual(self.run_public_text(text + "\n"), 1)
+
+    def test_commit_message_allows_board_url(self) -> None:
+        errors: list[str] = []
+        with (
+            mock.patch.object(policy, "git", return_value="0123456789abcdef\0docs: link the board https://github.com/users/Someone/projects/2\0"),
+            mock.patch.object(policy, "author_identity_tokens", return_value=set()),
+        ):
+            policy.check_commit_messages("base..head", errors)
+        self.assertFalse(any("home path" in error for error in errors))
+
     def test_markdown_check_rejects_unknown_status(self) -> None:
-        path = Path("docs/milestones/r/example.md")
+        path = Path("docs/guides/example.md")
         errors: list[str] = []
         with mock.patch.object(policy, "read_text", return_value="# Example\n\n**Status**: Maybe\n"):
             policy.check_markdown([path], errors)
         self.assertTrue(any("unsupported document status" in error for error in errors))
 
-    def test_markdown_check_rejects_record_outside_series_folder(self) -> None:
-        errors: list[str] = []
-        with mock.patch.object(policy, "read_text", return_value="# X\n\n**Status**: Proposed\n"):
-            policy.check_markdown([Path("docs/milestones/r9.md")], errors)
-        self.assertTrue(any("series folder" in error for error in errors))
-
     def test_status_tables_drop_removed_folders(self) -> None:
-        self.assertNotIn("specs", policy.STATUS_DIRS)
-        self.assertNotIn("postmortems", policy.STATUS_DIRS)
-        self.assertNotIn("docs/postmortems/", policy.LINE_BUDGETS)
+        for name in ("specs", "postmortems", "milestones", "plans"):
+            with self.subTest(name):
+                self.assertNotIn(name, policy.STATUS_DIRS)
+                self.assertNotIn(f"docs/{name}/", policy.LINE_BUDGETS)
 
-    def test_line_budget_exempts_retained_designs(self) -> None:
+    def test_design_documents_are_not_budget_exempt(self) -> None:
         errors: list[str] = []
-        paths = [Path("docs/milestones/m6/m6.2-design.md"), Path("docs/milestones/m6/m6.2.md")]
+        path = Path("docs/guides/x-design.md")
+        with mock.patch.object(policy, "read_text", return_value="line\n" * 301):
+            policy.check_line_budgets([path], errors)
+        self.assertEqual(len(errors), 1)
+        tracking: list[str] = []
+        policy.check_tracking_paths([Path("docs/milestones/x-design.md")], tracking)
+        self.assertEqual(len(tracking), 1)
+
+    def test_refuses_milestones_dir(self) -> None:
+        errors: list[str] = []
+        policy.check_tracking_paths([Path("docs/milestones/m7/m7.1.md")], errors)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("project board", errors[0])
+
+    def test_refuses_plans_dir(self) -> None:
+        errors: list[str] = []
+        policy.check_tracking_paths([Path("docs/plans/2026-12-05-example.md")], errors)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("project board", errors[0])
+
+    def test_tracking_paths_accept_other_docs(self) -> None:
+        errors: list[str] = []
+        policy.check_tracking_paths(
+            [Path("docs/roadmap.md"), Path("docs/decisions/0001-x.md"), Path("docs/milestones.md")],
+            errors,
+        )
+        self.assertEqual(errors, [])
+
+    def test_line_budget_no_longer_exempts_designs_or_budgets_removed_folders(self) -> None:
+        errors: list[str] = []
+        paths = [Path("docs/guides/example-design.md"), Path("docs/plans/example.md")]
         with mock.patch.object(policy, "read_text", return_value="line\n" * 301):
             policy.check_line_budgets(paths, errors)
         self.assertEqual(len(errors), 1)
-        self.assertIn("m6.2.md", errors[0])
+        self.assertIn("example-design.md", errors[0])
+
+    def machine_tree(self, files: dict[str, str], allowlist: str | None = None):
+        """Write files under a temp root and return (root context, paths)."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding="utf-8")
+        if allowlist is not None:
+            (root / "Tools").mkdir(exist_ok=True)
+            (root / "Tools" / "public_text_allowlist.txt").write_text(allowlist, encoding="utf-8")
+        return root, [Path(name) for name in files]
+
+    def run_machine_scan(self, files: dict[str, str], allowlist: str | None = None) -> list[str]:
+        root, paths = self.machine_tree(files, allowlist)
+        errors: list[str] = []
+        with (
+            mock.patch.object(policy, "ROOT", root),
+            mock.patch.object(policy, "PRIVATE_DENY_FILE", root / "no-deny.txt"),
+        ):
+            policy.check_machine_strings(paths, errors)
+        return errors
+
+    def test_tree_scan_flags_machine_string(self) -> None:
+        errors = self.run_machine_scan({"docs/guides/notes.md": "run on a Mac" + " mini\n"})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("docs/guides/notes.md:1", errors[0])
+        self.assertIn("hardware model name", errors[0])
+        self.assertNotIn("Mac" + " mini", errors[0])
+
+    def test_tree_scan_accepts_clean_files(self) -> None:
+        self.assertEqual(self.run_machine_scan({"docs/guides/notes.md": "Metal 4, macOS 26+\n"}), [])
+
+    def test_tree_scan_skips_the_component_and_third_party_trees(self) -> None:
+        errors = self.run_machine_scan({
+            "RojoRHI/docs/notes.md": "a Mac" + " mini\n",
+            "ThirdParty/lib/notes.md": "a Mac" + " mini\n",
+        })
+        self.assertEqual(errors, [])
+
+    def test_allowlist_permits_listed_kind(self) -> None:
+        allow = "docs/guides/notes.md\thardware model name\tcitation of a vendor product page\n"
+        errors = self.run_machine_scan({"docs/guides/notes.md": "a Mac" + " mini\n"}, allow)
+        self.assertEqual(errors, [])
+
+    def test_allowlist_does_not_permit_another_kind_or_path(self) -> None:
+        allow = "docs/guides/notes.md\tIPv4 address\treason\n"
+        errors = self.run_machine_scan(
+            {"docs/guides/notes.md": "a Mac" + " mini\n", "docs/guides/other.md": "x 10.0.0" + ".12\n"}, allow
+        )
+        self.assertEqual(len(errors), 3)
+        self.assertTrue(any("notes.md:1: hardware model name" in error for error in errors))
+        self.assertTrue(any("other.md:1: IPv4 address" in error for error in errors))
+        self.assertTrue(any("stale allowlist entry" in error for error in errors))
+
+    def test_stale_allowlist_entry_fails(self) -> None:
+        allow = (
+            "# a comment\n\n"
+            "docs/guides/notes.md\thardware model name\treason\n"
+        )
+        errors = self.run_machine_scan({"docs/guides/notes.md": "clean text\n"}, allow)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("stale allowlist entry", errors[0])
+        self.assertIn("docs/guides/notes.md", errors[0])
+
+    def test_allowlist_rejects_a_malformed_line(self) -> None:
+        errors = self.run_machine_scan({"docs/guides/notes.md": "clean\n"}, "docs/guides/notes.md only two\n")
+        self.assertTrue(any("malformed allowlist entry" in error for error in errors))
+
+    def test_allowlist_rejects_a_duplicate_entry(self) -> None:
+        allow = (
+            "docs/guides/notes.md\thardware model name\tfirst\n"
+            "docs/guides/notes.md\thardware model name\tsecond\n"
+        )
+        errors = self.run_machine_scan({"docs/guides/notes.md": "a Mac" + " mini\n"}, allow)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("duplicate allowlist entry", errors[0])
+
+    def test_allowlist_requires_a_reason(self) -> None:
+        allow = "docs/guides/notes.md\thardware model name\t\n"
+        errors = self.run_machine_scan({"docs/guides/notes.md": "a Mac" + " mini\n"}, allow)
+        self.assertTrue(any("malformed allowlist entry" in error for error in errors))
+
+    def test_repository_tree_has_no_unlisted_machine_strings(self) -> None:
+        """Tree gate: every tracked text file passes the machine-string scan or is allowlisted."""
+        errors: list[str] = []
+        policy.check_machine_strings(policy.repository_files(), errors)
+        self.assertEqual(errors, [])
 
     def test_commit_policy_rejects_process_transcript_and_past_tense_subject(self) -> None:
         records = (

@@ -656,8 +656,8 @@ The SM5 error in the same notebooks is already recorded in
 
 ## Implications for Luminex
 
-Facts first, then options. Luminex is Forward+ with no G-buffer, one Metal 4 backend, an M3 Max
-as the recorded machine, and no ray tracing, mesh-shader or 64-bit-atomic surface in the RHI yet.
+Facts first, then options. Luminex is Forward+ with no G-buffer, one Metal 4 backend, a single
+recorded development machine, and no ray tracing, mesh-shader or 64-bit-atomic surface in the RHI yet.
 
 **Unreal offers no precedent for the Luminex shading path.** Nanite opaque shading is deferred
 only. The nearest precedent is the translucency path: clusters decoded in the vertex stage and
