@@ -1424,3 +1424,172 @@ TEST_CASE("shared animated placements keep independent clips and instances",
     CHECK(std::abs(scene.objects[0].position.y - 3.0f) < 1e-4f);
     gpu->waitIdle();
 }
+
+namespace {
+//======================================================================================================================
+glm::mat4 trs(glm::vec3 translation, glm::quat rotation, glm::vec3 scale) {
+    return glm::translate(glm::mat4(1), translation) * glm::mat4_cast(rotation) *
+           glm::scale(glm::mat4(1), scale);
+}
+
+//======================================================================================================================
+// A pole-like carrier: a thin, tall, Invalid root group that slides in x and turns about y, with a
+// placement whose own transform cancels the carrier's scale so the asset keeps its file size.
+asset::SceneDocument carrierDocument(const std::filesystem::path& root) {
+    asset::SceneDocument doc;
+    doc.schemaVersion = asset::kSceneDocumentSchema;
+    doc.name = "Carrier";
+    doc.cameras.emplace_back();
+    doc.nodes = {{.name = "Camera", .camera = 0},
+                 {.name = "Carrier",
+                  .children = {2},
+                  .translation = {1, 1.5f, -4},
+                  .scale = {0.05f, 3, 0.05f},
+                  .motion = asset::DocMotion::Invalid},
+                 {.name = "Visual",
+                  .translation = {0, -0.5f, 0},
+                  .scale = {20, 1.0f / 3.0f, 20},
+                  .asset = assetReference(root, "textured/quad.gltf")}};
+    doc.rootNodes = {0, 1};
+    const glm::quat quarter = glm::angleAxis(glm::half_pi<float>(), glm::vec3(0, 1, 0));
+    doc.animations = {
+        {.name = "Carrier motion",
+         .sampleRate = 60,
+         .keyCount = 3,
+         .channels = {{.node = 1,
+                       .path = asset::DocChannelPath::Translation,
+                       .values = {{1, 1.5f, -4, 0}, {2, 1.5f, -4, 0}, {3, 1.5f, -4, 0}}},
+                      {.node = 1,
+                       .path = asset::DocChannelPath::Rotation,
+                       .values = {{0, 0, 0, 1},
+                                  {quarter.x, quarter.y, quarter.z, quarter.w},
+                                  {0, 1, 0, 0}}}}}};
+    return doc;
+}
+
+//======================================================================================================================
+bool matricesClose(const glm::mat4& a, const glm::mat4& b) {
+    for (int c = 0; c < 4; ++c)
+        if (!glm::all(glm::epsilonEqual(a[c], b[c], 1e-5f)))
+            return false;
+    return true;
+}
+} // namespace
+
+//======================================================================================================================
+TEST_CASE("carrier preflight composes its keys into each placement instance",
+          "[scene-doc][instantiate][carrier]") {
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "carrier-preflight";
+    std::filesystem::create_directories(root);
+    REQUIRE(std::filesystem::exists(writeTexturedQuadGltf(root / "Assets" / "textured")));
+    const auto doc = carrierDocument(root);
+    const auto prepared = engine::prepareSceneDocument(doc, root / "Assets");
+    INFO((prepared ? "ok" : prepared.error().message));
+    REQUIRE(prepared);
+    const auto& placement = *prepared->assets[2];
+    REQUIRE(placement.carrier == 1u);
+    CHECK(placement.motion == engine::MotionClass::Invalid);
+    REQUIRE(placement.carrierTracks.size() == 1);
+    const auto& track = placement.carrierTracks[0];
+    CHECK(track.objectIndex == 0);
+    CHECK_FALSE(track.step);
+    REQUIRE(track.keys.size() == 3);
+    const auto carrier = engine::documentNodeTrack(doc, 1);
+    REQUIRE(carrier);
+    const glm::mat4 visual =
+        trs(doc.nodes[2].translation, doc.nodes[2].rotation, doc.nodes[2].scale);
+    const glm::mat4 instance = glm::translate(glm::mat4(1), glm::vec3(10, 0, 0));
+    for (size_t k = 0; k < track.keys.size(); ++k) {
+        const auto& key = carrier->keys[k];
+        const glm::mat4 expected =
+            trs(key.translation, key.rotation, key.scale) * visual * instance;
+        const auto& composed = track.keys[k];
+        INFO("key " << k);
+        CHECK(composed.time == key.time);
+        CHECK(
+            matricesClose(trs(composed.translation, composed.rotation, composed.scale), expected));
+        CHECK(glm::all(glm::epsilonEqual(composed.scale, glm::vec3(1), 1e-5f)));
+    }
+}
+
+//======================================================================================================================
+TEST_CASE("carrier preflight rejects content it cannot carry",
+          "[scene-doc][instantiate][carrier]") {
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "carrier-rejects";
+    std::filesystem::create_directories(root);
+    REQUIRE(std::filesystem::exists(writeTexturedQuadGltf(root / "Assets" / "textured")));
+    REQUIRE(std::filesystem::exists(
+        test::writeAnimatedQuadGltf(root / "Assets" / "animated", "LINEAR", true)));
+    auto doc = carrierDocument(root);
+    std::string expected;
+    SECTION("light beneath the carrier") {
+        doc.lights.push_back({.type = asset::DocLightType::Point, .range = 1});
+        doc.nodes.push_back({.name = "Light", .light = 0});
+        doc.nodes[1].children.push_back(3);
+        expected = "/animations/0/channels/0/target/node";
+    }
+    SECTION("carrier beneath a group") {
+        doc.nodes.push_back({.name = "Group", .children = {1}});
+        doc.rootNodes = {0, 3};
+        expected = "scene roots";
+    }
+    SECTION("placement with its own clips") {
+        doc.nodes[2].asset = assetReference(root, "animated/quad.gltf");
+        expected = "/nodes/2/extensions/LMX_scene/asset";
+    }
+    SECTION("pose override beneath the carrier") {
+        doc.nodes[2].overrides = {{.node = 0, .name = "", .pose = asset::ObjectPose{}}};
+        expected = "/nodes/2/extensions/LMX_scene/overrides";
+    }
+    const auto prepared = engine::prepareSceneDocument(doc, root / "Assets");
+    INFO((prepared ? "unexpected success" : prepared.error().message));
+    REQUIRE_FALSE(prepared);
+    CHECK(prepared.error().message.contains(expected));
+}
+
+//======================================================================================================================
+TEST_CASE("carried placements follow the carrier and keep exact previous transforms",
+          "[scene-doc][instantiate][carrier][device]") {
+    auto gpu = createTestGpu();
+    auto& device = gpu->device();
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "carrier-instantiate";
+    std::filesystem::create_directories(root);
+    REQUIRE(std::filesystem::exists(writeTexturedQuadGltf(root / "Assets" / "textured")));
+    const auto doc = carrierDocument(root);
+    const auto path = root / "carrier.scene.gltf";
+    REQUIRE(asset::saveSceneDocument(doc, path));
+    RestoreWorkingDirectory restore;
+    std::filesystem::current_path(root);
+    auto loaded = engine::instantiateSceneDocument(device, doc, path, {});
+    INFO((loaded ? "ok" : loaded.error().message));
+    REQUIRE(loaded);
+    auto& scene = *loaded->scene;
+    REQUIRE(scene.objects.size() == 1);
+    CHECK(scene.objects[0].motionClass == engine::MotionClass::Invalid);
+    REQUIRE(scene.animation.tracks.size() == 1);
+    CHECK(scene.animation.tracks[0].objectIndex == 0);
+    CHECK(std::abs(scene.animation.duration - 2.0 / 60.0) < 1e-12);
+    REQUIRE(loaded->binding.importedNodes.size() == 1);
+    CHECK(loaded->binding.importedNodes[0].animated);
+    CHECK(loaded->binding.nodes[1].objects.empty());
+    CHECK(loaded->binding.nodes[2].objects == std::vector<size_t>{0});
+
+    const auto carrier = engine::documentNodeTrack(doc, 1);
+    REQUIRE(carrier);
+    const glm::mat4 below =
+        trs(doc.nodes[2].translation, doc.nodes[2].rotation, doc.nodes[2].scale) *
+        glm::translate(glm::mat4(1), glm::vec3(10, 0, 0));
+    const auto expectedAt = [&](double seconds) {
+        return asset::sampleRigidTrack(*carrier, seconds) * below;
+    };
+    scene.animate(0.0);
+    scene.resetMotion();
+    CHECK(matricesClose(scene.objects[0].modelMatrix(), expectedAt(0.0)));
+    const glm::mat4 first = scene.objects[0].modelMatrix();
+    scene.commitFrame();
+    scene.animate(1.0 / 60.0);
+    CHECK(matricesClose(scene.objects[0].modelMatrix(), expectedAt(1.0 / 60.0)));
+    CHECK(scene.objects[0].previousModel == first);
+    CHECK_FALSE(matricesClose(scene.objects[0].modelMatrix(), first));
+    gpu->waitIdle();
+}

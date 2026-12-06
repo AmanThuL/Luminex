@@ -72,7 +72,7 @@ void bindAsset(SceneBinding& binding, uint32_t root, size_t objectBase,
                                      .sourceNode = n,
                                      .parent = node.parent,
                                      .name = node.name,
-                                     .animated = node.animated,
+                                     .animated = node.animated || prepared.carrier.has_value(),
                                      .enabled = prepared.enabled[n],
                                      .effective = prepared.effective[n]};
         for (uint32_t instance : node.instances)
@@ -260,6 +260,12 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
                                                   scene.name, scene.authoredBounds);
                 !result)
                 return std::unexpected(result.error());
+            for (size_t i = 0; i < imported->source.instances.size(); ++i)
+                scene.objects[objectBase + i].motionClass = imported->motion;
+            for (auto& track : imported->carrierTracks) {
+                track.objectIndex += static_cast<uint32_t>(objectBase);
+                scene.animation.tracks.push_back(std::move(track));
+            }
             bool hasPoseOverride = false;
             for (const auto& override : node.overrides) {
                 if (!override.pose)

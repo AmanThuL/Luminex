@@ -36,7 +36,7 @@ struct ImportedNodeBinding {
     uint32_t sourceNode = 0;     ///< Original glTF node index, including empty nodes.
     int32_t parent = -1;         ///< Source parent index within this asset, or -1.
     std::string name;            ///< Exact source name, used to validate saved overrides.
-    bool animated = false;       ///< Includes animated ancestry across every clip.
+    bool animated = false;       ///< Includes animated ancestry across every clip and any carrier.
     bool enabled = true;         ///< Authored own flag; unaffected by ancestor or CLI masks.
     bool effective = true;       ///< Initial AND of document and imported ancestors.
     std::vector<size_t> objects; ///< Every primitive instance of this exact source node.
@@ -94,6 +94,13 @@ struct PreparedDocumentAsset {
     glm::mat4 rootWorld{1.0f};   ///< Composed document asset transform.
     std::vector<bool> enabled;   ///< Source own flags, default true except explicit overrides.
     std::vector<bool> effective; ///< AND including document ancestry.
+    /// Invalid when this node or a document ancestor is authored Invalid; applies to every object.
+    MotionClass motion = MotionClass::Rigid;
+    /// Animated root group whose rigid track drives this placement; empty when none does.
+    std::optional<uint32_t> carrier;
+    /// One track per source instance, indexed by instance: the carrier's keys composed with the
+    /// static transforms below it, on the carrier's key grid and interpolation mode.
+    std::vector<asset::RigidTrack> carrierTracks;
 };
 
 /// Preflight inputs ready for upload; all referenced files and light conversions have passed.
@@ -127,7 +134,9 @@ asset::AssetResult<void> validateIndependentAssetClips(const asset::GltfScene& s
 /// Resolves decoded relative paths beneath assetsRoot, checks hashes, source overrides and light
 /// conversions, and decodes required content without creating any GPU object. The input hierarchy
 /// and array indices must already have passed readSceneDocument. Runtime accepts LINEAR selected-
-/// camera rails, root mesh TRS tracks with one grid/interpolation mode, and emissive tracks.
+/// camera rails, root mesh and carrier TRS tracks with one grid/interpolation mode, and emissive
+/// tracks. A carrier is a root group holding only asset placements and groups; its placements may
+/// not play their own clips or override poses, and receive its keys composed per instance.
 /// Mesh ancestors must be identity groups; ambiguous image roles, rigid scale collapse and
 /// animated scale components outside [-100, 100] fail with a field pointer. Decoded mesh content
 /// is required but is not re-read or re-hashed.

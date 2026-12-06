@@ -91,7 +91,6 @@ void appendTracks(Scene& scene, const asset::SceneDocument& doc, uint32_t nodeIn
                   uint32_t objectIndex) {
     const auto& node = doc.nodes[nodeIndex];
     const uint32_t material = doc.meshes[*node.mesh].material;
-    std::optional<asset::RigidTrack> rigid;
     std::optional<asset::EmissiveTrack> emissive;
     for (const auto& animation : doc.animations) {
         for (const auto& channel : animation.channels) {
@@ -103,27 +102,8 @@ void appendTracks(Scene& scene, const asset::SceneDocument& doc, uint32_t nodeIn
                 for (uint32_t k = 0; k < animation.keyCount; ++k)
                     emissive->keys.push_back(
                         {double(k) / animation.sampleRate, channel.values[k].x});
-            } else {
-                if (channel.node != nodeIndex)
-                    continue;
-                if (!rigid) {
-                    rigid.emplace();
-                    rigid->objectIndex = objectIndex;
-                    rigid->step = channel.step;
-                    for (uint32_t k = 0; k < animation.keyCount; ++k)
-                        rigid->keys.push_back({double(k) / animation.sampleRate, node.translation,
-                                               node.rotation, node.scale});
-                }
-                for (uint32_t k = 0; k < animation.keyCount; ++k) {
-                    const auto& value = channel.values[k];
-                    auto& key = rigid->keys[k];
-                    if (channel.path == asset::DocChannelPath::Translation)
-                        key.translation = glm::vec3(value);
-                    else if (channel.path == asset::DocChannelPath::Rotation)
-                        key.rotation = {value.w, value.x, value.y, value.z};
-                    else
-                        key.scale = glm::vec3(value);
-                }
+            } else if (channel.node != nodeIndex) {
+                continue;
             }
             if (animation.keyCount)
                 scene.animation.duration =
@@ -131,12 +111,46 @@ void appendTracks(Scene& scene, const asset::SceneDocument& doc, uint32_t nodeIn
                              double(animation.keyCount - 1) / animation.sampleRate);
         }
     }
-    if (rigid)
+    if (auto rigid = documentNodeTrack(doc, nodeIndex)) {
+        rigid->objectIndex = objectIndex;
         scene.animation.tracks.push_back(std::move(*rigid));
+    }
     if (emissive)
         scene.animation.emissiveTracks.push_back(std::move(*emissive));
 }
 } // namespace
+
+//======================================================================================================================
+std::optional<asset::RigidTrack> documentNodeTrack(const asset::SceneDocument& doc,
+                                                   uint32_t nodeIndex) {
+    const auto& node = doc.nodes[nodeIndex];
+    std::optional<asset::RigidTrack> rigid;
+    for (const auto& animation : doc.animations) {
+        for (const auto& channel : animation.channels) {
+            if (channel.path == asset::DocChannelPath::EmissiveStrength ||
+                channel.node != nodeIndex)
+                continue;
+            if (!rigid) {
+                rigid.emplace();
+                rigid->step = channel.step;
+                for (uint32_t k = 0; k < animation.keyCount; ++k)
+                    rigid->keys.push_back({double(k) / animation.sampleRate, node.translation,
+                                           node.rotation, node.scale});
+            }
+            for (uint32_t k = 0; k < animation.keyCount; ++k) {
+                const auto& value = channel.values[k];
+                auto& key = rigid->keys[k];
+                if (channel.path == asset::DocChannelPath::Translation)
+                    key.translation = glm::vec3(value);
+                else if (channel.path == asset::DocChannelPath::Rotation)
+                    key.rotation = {value.w, value.x, value.y, value.z};
+                else
+                    key.scale = glm::vec3(value);
+            }
+        }
+    }
+    return rigid;
+}
 
 //======================================================================================================================
 asset::AssetResult<void> appendDocumentContent(rojoRHI::Device& device, Scene& scene,
