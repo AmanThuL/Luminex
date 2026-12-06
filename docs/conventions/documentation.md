@@ -23,6 +23,7 @@ silently override an accepted higher-precedence decision.
    owns G1–G3, which replaced the retired M9; Codebase Refactoring owns
    the R-series structural milestones, R1 in its first file, R2–R4 in its after-M7 file and R5 in its RojoRHI-port file;
    Editor Experience owns UX1 and its placement before M7.1, and UX2–UX6 and their placement before N1;
+   Scene Content owns C1 and its placement before N1;
    Neural and Learned Rendering owns N1–N4, the post-M7 delivery order and the learned-technique
    and hardware policies.
    Define each boundary once and link to its owner from summaries and dependency tables.

@@ -62,6 +62,11 @@ the keyboard: one home per control, scenes as saved documents, one design system
 and system-following themes, reviewable proposals from automated sessions, and lab objects authored
 in the scene document and moved with a viewport gizmo.
 
+**Scene content** ([page](roadmap/scene-content.md); epic
+[C1](https://github.com/AmanThuL/Luminex/issues/252)). The lab scenes as authored sets that show
+the shipped image quality while keeping every probe the gates use, with generated assets fetched
+at setup from pinned packs under a checked contract. It adds no rendering scope.
+
 **Neural and learned rendering** ([page](roadmap/neural-rendering.md); epics
 [N1](https://github.com/AmanThuL/Luminex/issues/208), [N2](https://github.com/AmanThuL/Luminex/issues/213), [N3](https://github.com/AmanThuL/Luminex/issues/214), [N4](https://github.com/AmanThuL/Luminex/issues/215)). Learned techniques as bounded
 experimental studies with an oracle, a fallback, a hardware gate and an adopt, retain or defer
@@ -79,7 +84,7 @@ geometry milestone, [M9](https://github.com/AmanThuL/Luminex/issues/199), after 
 The cross-track delivery order, from the foundations onward:
 
 M6.5 → R1 → interface gate B → UX1 → M7 → R2 → R3 → R4 → UX2 → UX3 → UX4 → UX5 → UX6 → R5 →
-**N1 → G1 → G2 → M8 → G3 → M10 → M11**
+**C1 → N1 → G1 → G2 → M8 → G3 → M10 → M11**
 
 The board's *Execution order* view shows the same sequence with each item's state. A step enters
 after the preceding steps are accepted unless its track page names an earlier technical
@@ -96,6 +101,9 @@ Only one implementation plan is active at a time, and independent entry never st
   M7 and N1 so new rendering and learned-pass code lands in the restructured tree, scenes are saved
   documents before the inference lab starts, and N1's surfaces are designed once in the new design
   system. They add no technical prerequisite to N1 and no rendering scope.
+- **Scene sets before new rendering work.** C1 is placed first by priority, with no technical
+  dependency in either direction: later milestones then build their fixtures and evidence on the
+  sets and re-capture nothing because of an art change.
 - **Cluster geometry before shadows.** Every shadow view multiplies the cluster candidates a
   frame must test, so G1 and G2 precede M8's cascades and atlas, and shadow views draw cluster
   geometry through G1.3's view records. G3 follows M8 by placement, not by prerequisite:
@@ -104,8 +112,8 @@ Only one implementation plan is active at a time, and independent entry never st
 - **Query and reference before real-time rays.** M10's scene-query and transport work needs only
   M7; real-time reflections follow it and M8's screen-space fallback. M11's residency work needs
   only M7 identity and measured content pressure, and its geometry pages need G1.2's hierarchy.
-- **Learned rendering enters once.** N1 needs no M-slice, so it is first after the structural and
-  editor work; N2 to N4 enter when their own prerequisites exist.
+- **Learned rendering enters once.** N1 needs no M-slice, so it is the first study after the
+  structural, editor and content work; N2 to N4 enter when their own prerequisites exist.
 
 ### Interleaving
 
@@ -133,6 +141,7 @@ Rows that enter when their own prerequisites exist, without a fixed step:
 | G3 | G1 and the G1.1 probes (after M8 in the order) | Geometry, GPU-driven |
 | M10 | M7 scene and light data; G1.2 proxies for baked meshes; M8 fallback for reflections | GPU-driven, Geometry |
 | M11 | M10 for GI; M7 and G1.2 for residency | GPU-driven, Geometry |
+| C1 | Scene documents (UX3, UX6); M7 generators | Editor, GPU-driven |
 | N1 | Gate B only | Foundations, Neural |
 | N2, N3, N4 | N1; M6.4 adapter pattern; M10 for the denoiser and transport oracle | Neural, GPU-driven |
 | Any RHI addition | A named consumer slice and a conformance case, as a `rojo-rhi` change | Refactoring |
