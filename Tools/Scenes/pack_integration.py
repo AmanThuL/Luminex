@@ -80,15 +80,88 @@ def asset_reference(uri: str) -> dict:
     return {"uri": uri, "sha256": digest}
 
 
-def asset_node(name: str, uri: str, translation, scale=None) -> dict:
-    """Returns an enabled asset-placement node, omitting a zero translation as the writer does."""
+def asset_node(name: str, uri: str, translation, scale=None, rotation=None) -> dict:
+    """Returns an enabled asset-placement node, omitting identity components as the writer does."""
     node = {"name": name}
     if any(float(v) != 0.0 for v in translation):
         node["translation"] = [cj.float32(v) for v in translation]
+    if rotation is not None and [float(v) for v in rotation] != [0.0, 0.0, 0.0, 1.0]:
+        node["rotation"] = [cj.float32(v) for v in rotation]
     if scale is not None:
         node["scale"] = [cj.float32(v) for v in scale]
     node["extensions"] = {"LMX_scene": {"enabled": True, "asset": asset_reference(uri)}}
     return node
+
+
+def node_trs(node: dict):
+    """Returns a document node's translation, rotation quaternion (xyzw) and scale as floats."""
+    t = [float(v) for v in node.get("translation", [0, 0, 0])]
+    r = [float(v) for v in node.get("rotation", [0, 0, 0, 1])]
+    s = [float(v) for v in node.get("scale", [1, 1, 1])]
+    return t, r, s
+
+
+def quat_rotate(q, v):
+    x, y, z, w = q
+    tx, ty, tz = 2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])
+    return (v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx)
+
+
+def attach(doc: dict, carrier_index: int, name: str, uri: str, origin: list[float]) -> None:
+    """Turns a saved node into a carrier of `uri`, whose origin lands at the world point `origin`.
+
+    The carrier keeps its name, pose and extensions but loses its mesh; a child scale cancels the
+    carrier's scale so the model keeps its file size.
+    """
+    carrier = doc["nodes"][carrier_index]
+    t, r, s = node_trs(carrier)
+    if r != [0.0, 0.0, 0.0, 1.0]:
+        raise SystemExit(f"{carrier['name']}: carriers must rest unrotated")
+    local = [(origin[k] - t[k]) / s[k] for k in range(3)]
+    inverse = None if s == [1.0, 1.0, 1.0] else [1.0 / v for v in s]
+    doc["nodes"].append(asset_node(name, uri, local, inverse))
+    rebuilt = {"name": carrier["name"], "children": [cj.Number(str(len(doc["nodes"]) - 1))]}
+    for key, value in carrier.items():
+        if key not in ("name", "mesh", "children"):
+            rebuilt[key] = value
+    doc["nodes"][carrier_index] = rebuilt
+
+
+def write_geometry(doc: dict, geometries: list[tuple[bytes, bytes, list, list]]) -> bytes:
+    """Replaces the document's saved geometry with `geometries`, in the writer's layout.
+
+    Animation views and accessors (buffer 0) are kept first; each geometry becomes a 48-byte
+    vertex view, a 32-bit index view and five accessors. Returns the new geometry buffer bytes.
+    """
+    animation_views = [v for v in doc["bufferViews"] if int(v["buffer"]) == 0]
+    animation_accessors = [a for a in doc["accessors"] if int(doc["bufferViews"][int(a["bufferView"])]["buffer"]) == 0]
+    if animation_views != doc["bufferViews"][: len(animation_views)]:
+        raise SystemExit("animation buffer views must precede geometry views")
+    views, accessors, content = list(animation_views), list(animation_accessors), b""
+    for vertices, indices, minimum, maximum in geometries:
+        first = len(views)
+        views.append({"buffer": 1, "byteOffset": len(content), "byteLength": len(vertices), "byteStride": 48, "target": 34962})
+        content += vertices
+        views.append({"buffer": 1, "byteOffset": len(content), "byteLength": len(indices), "target": 34963})
+        content += indices
+        count = len(vertices) // 48
+        for offset, kind in ((0, "VEC3"), (12, "VEC3"), (24, "VEC4"), (40, "VEC2")):
+            accessor = {"bufferView": first, "byteOffset": offset, "componentType": 5126, "count": count, "type": kind}
+            if offset == 0:
+                accessor["min"] = [cj.float32(v) for v in minimum]
+                accessor["max"] = [cj.float32(v) for v in maximum]
+            accessors.append(accessor)
+        accessors.append({"bufferView": first + 1, "byteOffset": 0, "componentType": 5125, "count": len(indices) // 4, "type": "SCALAR"})
+    doc["bufferViews"], doc["accessors"] = views, accessors
+    doc["buffers"][1]["byteLength"] = len(content)
+    return content
+
+
+def mesh_json(name: str, first_accessor: int, material: int) -> dict:
+    """Returns a one-primitive mesh over the five accessors `write_geometry` emits per geometry."""
+    return {"name": name, "primitives": [{
+        "attributes": {"POSITION": first_accessor, "NORMAL": first_accessor + 1, "TANGENT": first_accessor + 2, "TEXCOORD_0": first_accessor + 3},
+        "indices": first_accessor + 4, "material": material}]}
 
 
 def carries_set(doc: dict, staged: str) -> bool:

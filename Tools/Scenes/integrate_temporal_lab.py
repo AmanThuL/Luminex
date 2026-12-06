@@ -51,28 +51,15 @@ def staged_model(model: str) -> Path:
     return ROOT / "Assets" / pack.staged_uri(STEM, model)
 
 
-def quat_rotate(q, v):
-    x, y, z, w = q
-    tx, ty, tz = 2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])
-    return (v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx)
-
-
-def node_trs(node: dict):
-    t = [float(v) for v in node.get("translation", [0, 0, 0])]
-    r = [float(v) for v in node.get("rotation", [0, 0, 0, 1])]
-    s = [float(v) for v in node.get("scale", [1, 1, 1])]
-    return t, r, s
-
-
 def probe_bottom(doc: dict, node: dict) -> list[float]:
     """World-space bottom centre of a saved probe at its rest pose."""
-    t, r, s = node_trs(node)
+    t, r, s = pack.node_trs(node)
     accessor = doc["accessors"][int(doc["meshes"][int(node["mesh"])]["primitives"][0]["attributes"]["POSITION"])]
     lo, hi = [float(v) for v in accessor["min"]], [float(v) for v in accessor["max"]]
     corners = []
     for corner in range(8):
         local = [(hi if corner >> k & 1 else lo)[k] * s[k] for k in range(3)]
-        rotated = quat_rotate(r, local)
+        rotated = pack.quat_rotate(r, local)
         corners.append([rotated[k] + t[k] for k in range(3)])
     minimum = [min(c[k] for c in corners) for k in range(3)]
     maximum = [max(c[k] for c in corners) for k in range(3)]
@@ -83,23 +70,6 @@ def visual_origin(doc: dict, node: dict, entry: dict) -> list[float]:
     """World position of the visual's origin: the probe's bottom centre plus the pack offset."""
     bottom = probe_bottom(doc, node)
     return [bottom[k] + entry["translation_gltf_m"][k] for k in range(3)]
-
-
-def attach(doc: dict, carrier_index: int, name: str, model: str, origin: list[float]) -> None:
-    """Attaches `model` beneath a carrier so its origin lands at the world position `origin`."""
-    carrier = doc["nodes"][carrier_index]
-    t, r, s = node_trs(carrier)
-    if r != [0.0, 0.0, 0.0, 1.0]:
-        raise SystemExit(f"{carrier['name']}: carriers must rest unrotated")
-    local = [(origin[k] - t[k]) / s[k] for k in range(3)]
-    inverse = None if s == [1.0, 1.0, 1.0] else [1.0 / v for v in s]
-    child = pack.asset_node(name, pack.staged_uri(STEM, model), local, inverse)
-    doc["nodes"].append(child)
-    rebuilt = {"name": carrier["name"], "children": [cj.Number(str(len(doc["nodes"]) - 1))]}
-    for key, value in carrier.items():
-        if key not in ("name", "mesh", "children"):
-            rebuilt[key] = value
-    doc["nodes"][carrier_index] = rebuilt
 
 
 def srgb_to_linear(value: float) -> float:
@@ -166,46 +136,14 @@ def sign_geometry(doc: dict, sign: dict, entry: dict):
     glow = primitives[names.index(GLOW_MATERIAL)]
     bracket = primitives[1 - names.index(GLOW_MATERIAL)]
     origin = visual_origin(doc, sign, entry)
-    t, r, _ = node_trs(sign)
+    t, r, _ = pack.node_trs(sign)
     inverse = [-r[0], -r[1], -r[2], r[3]]
 
     def place(position, normal, tangent):
         world = [position[k] + origin[k] - t[k] for k in range(3)]
-        return quat_rotate(inverse, world), quat_rotate(inverse, normal), quat_rotate(inverse, tangent)
+        return pack.quat_rotate(inverse, world), pack.quat_rotate(inverse, normal), pack.quat_rotate(inverse, tangent)
 
     return tube, binary, glow, bracket, place
-
-
-def write_geometry(doc: dict, geometries: list[tuple[bytes, bytes, list, list]]) -> bytes:
-    """Replaces the document's saved geometry with `geometries`, in the writer's layout."""
-    animation_views = [v for v in doc["bufferViews"] if int(v["buffer"]) == 0]
-    animation_accessors = [a for a in doc["accessors"] if int(doc["bufferViews"][int(a["bufferView"])]["buffer"]) == 0]
-    if animation_views != doc["bufferViews"][: len(animation_views)]:
-        raise SystemExit("animation buffer views must precede geometry views")
-    views, accessors, content = list(animation_views), list(animation_accessors), b""
-    for vertices, indices, minimum, maximum in geometries:
-        first = len(views)
-        views.append({"buffer": 1, "byteOffset": len(content), "byteLength": len(vertices), "byteStride": 48, "target": 34962})
-        content += vertices
-        views.append({"buffer": 1, "byteOffset": len(content), "byteLength": len(indices), "target": 34963})
-        content += indices
-        count = len(vertices) // 48
-        for offset, kind in ((0, "VEC3"), (12, "VEC3"), (24, "VEC4"), (40, "VEC2")):
-            accessor = {"bufferView": first, "byteOffset": offset, "componentType": 5126, "count": count, "type": kind}
-            if offset == 0:
-                accessor["min"] = [cj.float32(v) for v in minimum]
-                accessor["max"] = [cj.float32(v) for v in maximum]
-            accessors.append(accessor)
-        accessors.append({"bufferView": first + 1, "byteOffset": 0, "componentType": 5125, "count": len(indices) // 4, "type": "SCALAR"})
-    doc["bufferViews"], doc["accessors"] = views, accessors
-    doc["buffers"][1]["byteLength"] = len(content)
-    return content
-
-
-def mesh_json(name: str, first_accessor: int, material: int) -> dict:
-    return {"name": name, "primitives": [{
-        "attributes": {"POSITION": first_accessor, "NORMAL": first_accessor + 1, "TANGENT": first_accessor + 2, "TEXCOORD_0": first_accessor + 3},
-        "indices": first_accessor + 4, "material": material}]}
 
 
 def main() -> int:
@@ -228,7 +166,7 @@ def main() -> int:
     tube, binary, glow, bracket, place = sign_geometry(doc, sign, placements["workshop-tube"])
     for probe, model in CARRIERS:
         title = model.replace("-", " ").capitalize()
-        attach(doc, by_name[probe], f"{probe} · {title}", model, origins[probe])
+        pack.attach(doc, by_name[probe], f"{probe} · {title}", pack.staged_uri(STEM, model), origins[probe])
 
     glow_values = tube["materials"][glow["material"]]
     old = doc["materials"][old_material]
@@ -240,10 +178,10 @@ def main() -> int:
                       float(old["extensions"]["KHR_materials_emissive_strength"]["emissiveStrength"]), True),
         material_json("Tube brackets", [*base, 1.0], metallic, roughness, [0, 0, 0], 1, True),
     ]
-    geometry = write_geometry(doc, [pack.pack_primitive(tube, binary, glow, place),
+    geometry = pack.write_geometry(doc, [pack.pack_primitive(tube, binary, glow, place),
                                     pack.pack_primitive(tube, binary, bracket, place)])
     first = len(doc["accessors"]) - 10
-    doc["meshes"] = [mesh_json(SIGN, first, 0), mesh_json(f"{SIGN} brackets", first + 5, 1)]
+    doc["meshes"] = [pack.mesh_json(SIGN, first, 0), pack.mesh_json(f"{SIGN} brackets", first + 5, 1)]
     sign["mesh"] = cj.Number("0")
     brackets = copy.deepcopy(sign)
     brackets["name"] = f"{SIGN} brackets"
