@@ -389,6 +389,9 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
         }
     }
     scene.setRigLightIds(std::move(rigIds));
+    // Asset clips loop on their own durations, so a document that animates keeps its own clock.
+    if (std::ranges::any_of(doc.animations, [](const auto& a) { return a.keyCount > 0; }))
+        scene.animation.duration = 0.0;
     applyDocumentCamera(scene, doc);
     binding.nodes[doc.camera].camera = true;
     scene.animation.loop = doc.loop;

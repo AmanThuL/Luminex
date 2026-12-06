@@ -1273,11 +1273,15 @@ TEST_CASE("saved mesh mobility stays aligned with instantiated object order",
 }
 
 namespace {
-//======================================================================================================================
 struct RestoreWorkingDirectory {
     std::filesystem::path original = std::filesystem::current_path();
-    ~RestoreWorkingDirectory() { std::filesystem::current_path(original); }
+    ~RestoreWorkingDirectory();
 };
+
+//======================================================================================================================
+RestoreWorkingDirectory::~RestoreWorkingDirectory() {
+    std::filesystem::current_path(original);
+}
 
 //======================================================================================================================
 // A static quad with one base-color texture, so shared placements can be checked for one texture.
@@ -1591,5 +1595,40 @@ TEST_CASE("carried placements follow the carrier and keep exact previous transfo
     CHECK(matricesClose(scene.objects[0].modelMatrix(), expectedAt(1.0 / 60.0)));
     CHECK(scene.objects[0].previousModel == first);
     CHECK_FALSE(matricesClose(scene.objects[0].modelMatrix(), first));
+    gpu->waitIdle();
+}
+
+//======================================================================================================================
+TEST_CASE("a document clock ignores longer asset clips, which loop on their own",
+          "[scene-doc][instantiate][device]") {
+    auto gpu = createTestGpu();
+    auto& device = gpu->device();
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "document-clock";
+    std::filesystem::create_directories(root);
+    REQUIRE(std::filesystem::exists(
+        test::writeAnimatedQuadGltf(root / "Assets" / "animated", "LINEAR", true)));
+    asset::SceneDocument doc;
+    doc.schemaVersion = asset::kSceneDocumentSchema;
+    doc.name = "Document clock";
+    doc.cameras.emplace_back();
+    doc.nodes = {{.name = "Camera", .camera = 0},
+                 {.name = "Animated", .asset = assetReference(root, "animated/quad.gltf")}};
+    doc.rootNodes = {0, 1};
+    doc.animations = {{.name = "Rail",
+                       .sampleRate = 60,
+                       .keyCount = 31,
+                       .channels = {{.node = 0,
+                                     .path = asset::DocChannelPath::Translation,
+                                     .values = std::vector<glm::vec4>(31, glm::vec4(0))}}}};
+    const auto path = root / "clock.scene.gltf";
+    REQUIRE(asset::saveSceneDocument(doc, path));
+    RestoreWorkingDirectory restore;
+    std::filesystem::current_path(root);
+    auto loaded = engine::instantiateSceneDocument(device, doc, path, {});
+    INFO((loaded ? "ok" : loaded.error().message));
+    REQUIRE(loaded);
+    CHECK(loaded->scene->animation.duration == 0.5);
+    REQUIRE(loaded->scene->assetAnimations.size() == 1);
+    CHECK(loaded->scene->assetAnimations[0].clips[0].duration == 1.0);
     gpu->waitIdle();
 }
