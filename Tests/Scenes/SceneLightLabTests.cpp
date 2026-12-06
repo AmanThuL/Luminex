@@ -15,9 +15,11 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <tuple>
 
 using namespace lmx;
 using Catch::Approx;
@@ -82,6 +84,51 @@ TEST_CASE("lightLabLights and lightLabTracks are identical across two builds",
     REQUIRE(firstTracks.size() == secondTracks.size());
     REQUIRE(std::memcmp(firstTracks.data(), secondTracks.data(),
                         firstTracks.size() * sizeof(asset::LightOrbitTrack)) == 0);
+}
+
+//======================================================================================================================
+// FNV-1a over every packed light row, then every track field, in generator order.
+uint64_t lightLabDigest(uint32_t n, uint32_t pile) {
+    uint64_t hash = 0xcbf29ce484222325ull;
+    const auto mix = [&hash](const void* data, size_t size) {
+        for (size_t i = 0; i < size; ++i) {
+            hash ^= static_cast<const unsigned char*>(data)[i];
+            hash *= 0x100000001b3ull;
+        }
+    };
+    for (const engine::LocalLight& light : scenes::lightLabLights(n, pile)) {
+        const auto row = engine::makeLightRow(light);
+        REQUIRE(row);
+        mix(&*row, sizeof(engine::LightRow));
+    }
+    for (const asset::LightOrbitTrack& track : scenes::lightLabTracks(n, pile)) {
+        mix(&track.light, sizeof(track.light));
+        mix(&track.centre, sizeof(track.centre));
+        mix(&track.axis, sizeof(track.axis));
+        mix(&track.radius, sizeof(track.radius));
+        mix(&track.phase, sizeof(track.phase));
+        mix(&track.period, sizeof(track.period));
+    }
+    return hash;
+}
+
+//======================================================================================================================
+TEST_CASE("lightLabLights and lightLabTracks keep the pre-lantern generator's output",
+          "[scene][light-lab]") {
+    // Digests recorded from the generator before it emitted lantern instances; the lights, their
+    // IDs, ranges and orbits must not change when the generator adds visible sources.
+    const std::array<std::tuple<uint32_t, uint32_t, uint64_t>, 6> expected{{
+        {1, 0, 0xac46e37b668b7fedull},
+        {16, 0, 0x13d7c24fdd6017d4ull},
+        {256, 0, 0xa94a294039375554ull},
+        {4096, 0, 0x4402c3e4d720d7bbull},
+        {256, 64, 0x8f11ce2e7e942cf4ull},
+        {64, 4032, 0xaea574834fd0829full},
+    }};
+    for (const auto& [n, pile, digest] : expected) {
+        CAPTURE(n, pile);
+        REQUIRE(lightLabDigest(n, pile) == digest);
+    }
 }
 
 //======================================================================================================================
