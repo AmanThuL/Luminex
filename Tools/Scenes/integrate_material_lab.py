@@ -12,57 +12,31 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import canonical_json as cj  # noqa: E402
+import pack_integration as pack  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = pack.ROOT
 STEM = "material-lab"
 STAGED = f"Fetched/C1/{STEM}"
 SKIPPED_KINDS = {"future", "probe replacement"}
-COMPONENTS = {"VEC2": 2, "VEC3": 3, "VEC4": 4, "SCALAR": 1}
-INDEX_FORMATS = {5121: "B", 5123: "H", 5125: "I"}
-
-
-def read_glb(path: Path) -> tuple[dict, bytes]:
-    data = path.read_bytes()
-    length = struct.unpack_from("<I", data, 12)[0]
-    return json.loads(data[20 : 20 + length]), data[28 + length :]
-
-
-def accessor_values(doc: dict, binary: bytes, index: int) -> list[tuple]:
-    accessor = doc["accessors"][index]
-    view = doc["bufferViews"][accessor["bufferView"]]
-    width = COMPONENTS[accessor["type"]]
-    code = INDEX_FORMATS.get(accessor["componentType"], "f")
-    size = struct.calcsize(code) * width
-    stride = view.get("byteStride", size)
-    start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
-    return [struct.unpack_from(f"<{width}{code}", binary, start + i * stride) for i in range(accessor["count"])]
 
 
 def ball_geometry(chart: Path, offset: tuple[float, float, float]) -> tuple[bytes, bytes, list, list]:
     """Returns the first chart ball as interleaved 48-byte vertices in the sphere node's space."""
-    doc, binary = read_glb(chart)
+    doc, binary = pack.read_glb(chart)
     node = doc["nodes"][0]
     if node["name"] != "material-lab sphere r0c0":
         raise SystemExit(f"{chart.name}: first node is {node['name']}, expected the r0c0 ball")
     primitive = doc["meshes"][node["mesh"]]["primitives"][0]
-    attributes = primitive["attributes"]
-    positions = accessor_values(doc, binary, attributes["POSITION"])
-    normals = accessor_values(doc, binary, attributes["NORMAL"])
-    tangents = accessor_values(doc, binary, attributes["TANGENT"])
-    uvs = accessor_values(doc, binary, attributes["TEXCOORD_0"])
-    local = [tuple(p[i] + offset[i] for i in range(3)) for p in positions]
-    vertices = b"".join(struct.pack("<12f", *local[i], *normals[i], *tangents[i], *uvs[i]) for i in range(len(local)))
-    indices = [value[0] for value in accessor_values(doc, binary, primitive["indices"])]
-    packed = [struct.unpack_from("<3f", vertices, i * 48) for i in range(len(local))]
-    minimum = [min(p[i] for p in packed) for i in range(3)]
-    maximum = [max(p[i] for p in packed) for i in range(3)]
-    return vertices, struct.pack(f"<{len(indices)}I", *indices), minimum, maximum
+
+    def place(position, normal, tangent):
+        return tuple(position[i] + offset[i] for i in range(3)), normal, tangent
+
+    return pack.pack_primitive(doc, binary, primitive, place)
 
 
 def replace_first_geometry(doc: dict, old: bytes, vertices: bytes, indices: bytes, minimum, maximum) -> bytes:
@@ -90,16 +64,6 @@ def replace_first_geometry(doc: dict, old: bytes, vertices: bytes, indices: byte
     return content
 
 
-def asset_node(name: str, file_stem: str, translation) -> dict:
-    uri = f"{STAGED}/{file_stem}/{file_stem}.glb"
-    digest = hashlib.sha256((ROOT / "Assets" / uri).read_bytes()).hexdigest()
-    return {
-        "name": name,
-        "translation": [cj.float32(v) for v in translation],
-        "extensions": {"LMX_scene": {"enabled": True, "asset": {"uri": uri, "sha256": digest}}},
-    }
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("pack", type=Path, help="the material-lab pack directory")
@@ -107,8 +71,7 @@ def main() -> int:
     scenes = ROOT / "Assets/Scenes"
     path = scenes / f"{STEM}.scene.gltf"
     doc = cj.loads(path.read_text(encoding="utf-8"))
-    if any("asset" in n["extensions"]["LMX_scene"] and STAGED in n["extensions"]["LMX_scene"]["asset"]["uri"]
-           for n in doc["nodes"]):
+    if pack.carries_set(doc, STAGED):
         raise SystemExit("the document already carries the studio set")
     placements = json.loads((args.pack / "placements.json").read_text())
     chart = placements["factor-chart"]
@@ -125,7 +88,7 @@ def main() -> int:
         if entry["kind"] in SKIPPED_KINDS:
             continue
         title = "Studio" if entry["kind"] == "static" else name.replace("-", " ").title()
-        doc["nodes"].append(asset_node(title, name, entry["translation_gltf_m"]))
+        doc["nodes"].append(pack.asset_node(title, pack.staged_uri(STEM, name), entry["translation_gltf_m"]))
         roots.append(len(doc["nodes"]) - 1)
     path.write_text(cj.dumps(doc), encoding="utf-8")
     print(f"{path.name}: {len(vertices) // 48} ball vertices, {len(roots)} root nodes")
