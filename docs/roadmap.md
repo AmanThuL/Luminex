@@ -166,13 +166,8 @@ State, order, dates and evidence are on the
 [Luminex Roadmap board](https://github.com/users/AmanThuL/projects/2), with these views:
 
 - *Execution order*: epics in delivery order with their state.
-- *Timeline*: start to close dates.
-- *Status board*: items by status column.
-- *By track*: items grouped by the six tracks above.
-- *Gate outcomes*: items grouped by the result of their gates.
-- *What's next*: the item marked Next.
-- *Candidates*: ideas not yet scheduled.
-- *Active*: everything In progress or In review.
+- *Timeline*: epics and slices from start to close.
+- *Status board*: epics and slices in status columns, from Backlog through Next to Done.
 
 Each milestone's issue holds its outcome, deliverables, exit gate, deferrals and the evidence
 recorded for it. Conventions for the board and its issues are in
