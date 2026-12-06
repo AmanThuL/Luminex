@@ -2,7 +2,7 @@
 
 **Status**: Implemented
 
-This walkthrough covers the frame the Renderer builds on [RojoRHI](rojorhi.md#component-boundary): CPU or GPU visibility and clustered light lists → shadow → scene/sky/IBL with local lights → exposure → native or vendor temporal reconstruction → bloom → display → light diagnostics → HZB build → UI. Native TAA, CPU culling, indirect submission and Clustered local lighting are the retained defaults; vendor reconstruction shares temporal inputs. The [local-light default decision](../milestones/m7/m7.5-validation.md#default-decision) follows the passed lossless-list and scoped exact-image gates; Direct remains the reference.
+This walkthrough covers the frame the Renderer builds on [RojoRHI](rojorhi.md#component-boundary): CPU or GPU visibility and clustered light lists → shadow → scene/sky/IBL with local lights → exposure → native or vendor temporal reconstruction → bloom → display → light diagnostics → HZB build → UI. Native TAA, CPU culling, indirect submission and Clustered local lighting are the retained defaults; vendor reconstruction shares temporal inputs. The [local-light default decision](https://github.com/AmanThuL/Luminex/issues/128) follows the passed lossless-list and scoped exact-image gates; Direct remains the reference.
 ## The frame at a glance
 
 A fresh `RenderGraph` imports targets, five geometry/material scene buffers (plus lights when live), two submission buffers, persistent histogram/exposure buffers and the drawable. Renderer composes the stages below; graph compilation
@@ -248,7 +248,7 @@ The core value API lives in `RojoRHI/Include/rojoRHI/RHI.h`; `RojoRHIImGui` owns
 - **GGX metallic-roughness** (`Lighting.slang`): Trowbridge-Reitz D, height-correlated Smith
   visibility, Schlick F (`F0 = mix(0.04, baseColor, metallic)`) and energy-conserving Lambert diffuse.
   Perceptual roughness floors at 0.045 before squaring. Split-sum IBL uses Fdez-Agüera multiple-scattering compensation; occlusion attenuates image-based terms only.
-- **Local lights**: relative intensity × linear colour uses finite-range inverse-square attenuation, a 0.01 m distance floor and squared spot-cone response. Exact range/cone/back-face early-outs precede the shared GGX core. The punctual accumulator applies Tokuyoshi/Kaplanyan 2021 Eq.13 normal-footprint specular filtering before divergent light traversal; authored roughness, directional lighting and IBL stay unchanged. See [follow-up](../milestones/m7/m7.5-followup.md); local shadows and glTF light import are absent.
+- **Local lights**: relative intensity × linear colour uses finite-range inverse-square attenuation, a 0.01 m distance floor and squared spot-cone response. Exact range/cone/back-face early-outs precede the shared GGX core. The punctual accumulator applies Tokuyoshi/Kaplanyan 2021 Eq.13 normal-footprint specular filtering before divergent light traversal; authored roughness, directional lighting and IBL stay unchanged. See [follow-up](https://github.com/AmanThuL/Luminex/issues/128); local shadows and glTF light import are absent.
 - **Exposure/display**: fragments pre-expose linear radiance before the scene target. Manual
   exposure is `exp2(EV)`; auto uses the persistent `{applied, previous}` pair with bounded histogram
   adaptation. Temporal history is corrected by `applied / previous` before clipping/blending.
@@ -295,4 +295,4 @@ Cross-references: [render graph](../decisions/0005-render-graph.md), [scene-line
 [vendor reconstruction](../decisions/0017-vendor-reconstruction-capability.md); `Shaders/Passes/<family>/` holds entries,
 `Shaders/Common/` shared math and `Shaders/Tests/` oracles; runtime shader basenames stay unchanged.
 
-UI zoom applies before NewFrame; resize preserves camera, scale and layouts. Gizmos add only UI drawing, absent from scene-only captures. Native scene-encoder verification remains limited; see [gizmo evidence](../milestones/ux/ux6-validation-gizmo.md).
+UI zoom applies before NewFrame; resize preserves camera, scale and layouts. Gizmos add only UI drawing, absent from scene-only captures. Native scene-encoder verification remains limited; see [gizmo evidence](https://github.com/AmanThuL/Luminex/issues/204).

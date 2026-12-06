@@ -48,7 +48,7 @@ comments. Unreal, Unreal Engine and Nanite are trademarks of Epic Games, Inc.
   The headline result being tested is that rasterized work stays roughly constant as source
   complexity grows (Nanite: about 25 M rasterized triangles per frame against a billion-plus
   nominal), so a benchmark must sweep source complexity.
-- On this machine (Apple M3 Max, macOS 26.7) the public Metal counter API exposes only a
+- On the recorded machine the public Metal counter API exposes only a
   timestamp counter set and stage-boundary sampling. Every cluster count must therefore be written
   by the culling shaders themselves, as Luminex's visibility counters already are.
 
@@ -611,8 +611,7 @@ are:
 
 ### 4.5 What the Metal API can report on this machine
 
-A small probe run on the recorded development machine (Apple M3 Max, 40 GPU cores, macOS 26.7, Xcode
-26.6, `supportsFamily(.metal4)` true) enumerated `MTLDevice.counterSets`: only the timestamp set
+A small probe run on the recorded development machine (`supportsFamily(.metal4)` true) enumerated `MTLDevice.counterSets`: only the timestamp set
 (`GPUTimestamp`). Sampling support: `atStageBoundary` true; `atDrawBoundary`, `atDispatchBoundary`,
 `atTileDispatchBoundary`, `atBlitBoundary` all false. The SDK header declares statistic counters
 (`ClipperInvocations`, `ClipperPrimitivesOut`, `FragmentInvocations`, `FragmentsPassed`,
@@ -741,7 +740,7 @@ out of published images.
 - Which license governs a given Megascans asset depends on how and when it was acquired; I read
   the Fab EULA and the Epic Content License Agreement but did not test an account or a purchase.
 - Zorah's MIT license is a repository claim; the textured 70 GB version was not inspected.
-- Whether Xcode GPU counters expose rasterized primitive or fragment counts on M3 Max.
+- Whether Xcode GPU counters expose rasterized primitive or fragment counts on the recorded machine.
 - Poly Haven appears to replace files under the same URL: the `pine_tree_01` `.bin` carries an upload
   timestamp of 2025-05-28, almost two years after the asset's 2023-06-23 publication date
   (**inference** from the storage header; I did not see the earlier bytes). The API publishes an

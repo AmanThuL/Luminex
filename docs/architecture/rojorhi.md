@@ -28,7 +28,7 @@ diagnostics → HZB → UI, with GPU classification, the HZB pyramid and the ind
 reference, and Off, Direct and Clustered local lights with their checked lists and diagnostics.
 FrameDataBench delivers its per-draw blocks as frame data addressed through pushed roots. The
 [frame walkthrough](frame-pipeline.md) describes every stage; screenshots and measurement join each
-frame's retired lighting status. [R5](../milestones/r/r5.md) records the parity gate this frame
+frame's retired lighting status. [R5](https://github.com/AmanThuL/Luminex/issues/129) records the parity gate this frame
 passed against the last v1 build.
 
 ## Public interface
@@ -153,7 +153,7 @@ through FullscreenSample into a persistent exported offscreen target, without pr
 
 RojoRHI's own suites run in its repository; its T1 `[conformance]` cases are the backend acceptance
 gate that replaced checkpoint A ([ADR 0033](../decisions/0033-rojorhi-conformance-replaces-checkpoint-a.md)).
-The [test ledger](../milestones/r/r5-tests.md) maps every v1 case to its current form and explains
+The [test ledger](https://github.com/AmanThuL/Luminex/issues/129) maps every v1 case to its current form and explains
 each Release skip.
 
 Tracker observations come from RHI commands and truthful per-command shader resource declarations,

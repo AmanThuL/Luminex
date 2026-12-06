@@ -13,8 +13,8 @@ bit when the manual shader carried a never-taken exposure branch. R4 tested whet
 module with thin entry files could replace the mirrored files without changing compiled layouts or
 rendered output.
 
-[R4.1](../milestones/r/r4.1.md) measured two candidates on `exp/` branches against an unchanged
-parent, and a [parent-calibrated follow-up](../milestones/r/r4.1-followup.md) re-measured the first.
+[R4.1](https://github.com/AmanThuL/Luminex/issues/180) measured two candidates on `exp/` branches against an unchanged
+parent, and a [parent-calibrated follow-up](https://github.com/AmanThuL/Luminex/issues/180) re-measured the first.
 
 - **Interface generics (candidate A).** Reflected layouts and entry-point bindings equal the
   parent's, the suites equal the parent's counts, and every policy checker passes. Rendered output
@@ -32,7 +32,7 @@ Every A failure falls in Native TAA captures. The parent's Native TAA output var
 some cases and depends on run conditions: `san-miguel-manual-taa-1` repeated in 8 H-only runs and
 gave 4 and 8 hashes when builds alternated. In `sponza-auto-taa-1` the parent repeated in all 24 of
 its captures, and whether A's single outlier there is a rare parent variant or a change of A's own
-is not established. The [M6.5 investigation](../milestones/m6/m6.5.md#open-parity-investigation)
+is not established. The [M6.5 investigation](https://github.com/AmanThuL/Luminex/issues/157)
 localized a reproduced native-TAA drift to the scene pass's diffuse/gradient path; whether that
 explains these cases is not established.
 
@@ -70,5 +70,5 @@ adopted.
 Scene-shading edits in M8 and M9 are mirrored across four files by hand, as the convention already
 requires. The harness, both candidates, the follow-up evaluator and their evidence stay reachable
 through the `r4.1-*` tags and the evidence custody named in the R4.1 records. The evidence is
-bounded: one device (Apple M3 Max), R4.1's 696 captures and the follow-up's 928, and a single-capture
+bounded: one device (the recorded machine), R4.1's 696 captures and the follow-up's 928, and a single-capture
 outlier whose cause and rate are unknown.

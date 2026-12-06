@@ -213,7 +213,7 @@ There is one shadow map, fitted to the whole scene's bounding sphere (`fitShadow
 | Oracle | 32-bit instance ID in `RGBA8Unorm`, per-instance pixel counts | (instance, cluster) identity; fits in two `RGBA8Unorm` targets today, or one integer target after an RHI addition |
 | Submission | One CPU-issued command per instance or run; five textures bound per run | Either clusters-as-instances inside existing per-material runs, a GPU-compacted index buffer per run, or a new RHI multi-draw/ICB path |
 
-Recorded cost context (M7.3 validation, M3 Max, 1280x720, Native TAA): GPU classification added
+Recorded cost context (M7.3 validation, recorded machine, 1280x720, Native TAA): GPU classification added
 cost in 11 of 12 cells and removed no CPU encoding; CPU encode at 65,536 instances was 43 ms
 indirect and 13 ms batched. The per-instance CPU loops (`Scene::prepareFrame`,
 `Scene::fillDrawItems`, `buildVisibilityTables`, `encodeDrawRuns`) are the scaling limit in
@@ -537,8 +537,8 @@ What a geometry bake would differ in:
 
 | Scene | Triangles | Meshes (primitives) | Instances | Materials | Source of the numbers |
 |---|---:|---:|---:|---:|---|
-| Sponza | 262,267 | 25 | 25 | 25 (0 masked) | Triangles: `docs/milestones/m7/m7.5-followup.md` ("262267 asset triangles"). 25 primitives under one source node: `docs/guides/scene-documents.md`. Materials, masked count, 184,406 vertices, largest primitive 31,436 triangles: counted from the fetched `Sponza.gltf` accessors on 2026-10-01, not a recorded measurement |
-| San Miguel | 5,617,451 | 281 | 281 | 281 (97 masked, 54 with normal maps) | `docs/milestones/m6/m6.4.md` ("5,617,451 triangles ... 281 material-grouped draws, 265 images, 97 masked materials and 54 materials using normal maps"). 5,861,789 vertices and largest primitive 806,992 triangles: counted from the fetched file, not recorded |
+| Sponza | 262,267 | 25 | 25 | 25 (0 masked) | Triangles: [M7.5](https://github.com/AmanThuL/Luminex/issues/128) ("262267 asset triangles"). 25 primitives under one source node: `docs/guides/scene-documents.md`. Materials, masked count, 184,406 vertices, largest primitive 31,436 triangles: counted from the fetched `Sponza.gltf` accessors on 2026-10-01, not a recorded measurement |
+| San Miguel | 5,617,451 | 281 | 281 | 281 (97 masked, 54 with normal maps) | [M6.4](https://github.com/AmanThuL/Luminex/issues/156) ("5,617,451 triangles ... 281 material-grouped draws, 265 images, 97 masked materials and 54 materials using normal maps"). 5,861,789 vertices and largest primitive 806,992 triangles: counted from the fetched file, not recorded |
 | Damaged Helmet (inside MaterialLab) | 15,452 | 1 | 1 | 1 | Counted from the fetched GLB; not recorded in a milestone |
 | Milk Truck (inside TemporalLab) | 2,856 | 4 | 5 | 4 | Counted from the fetched GLB; not recorded |
 | VisibilityLab | about 46 per instance on average (12 or 80) | 2 | 4,096 default, 1 to 1,048,576 | 4 (+2 with occluders) | Code: `Source/Scenes/VisibilityLab.cpp`, `Generators.cpp`. Totals per configuration are not recorded |
@@ -550,7 +550,7 @@ Every scene adds one sky-sphere mesh (20x20) to its pool. Derived sizes, from th
 San Miguel's pool is about 281 MB of vertices (48 B each) and 67 MB of indices; Sponza's is about
 8.9 MB and 3.1 MB.
 
-Recorded frame cost for scale (M7.3 validation, M3 Max, 1280x720, Native TAA, timed-pass sum):
+Recorded frame cost for scale (M7.3 validation, recorded machine, 1280x720, Native TAA, timed-pass sum):
 Sponza about 0.8 ms, San Miguel about 4.4 to 4.7 ms, VisibilityLab at 65,536 instances about 4.8
 to 22 ms depending on submission. **No catalog scene is geometry-bound at the 60 Hz planning
 target.** San Miguel's 281 draws are material groups spanning the courtyard, so per-instance
@@ -569,7 +569,7 @@ From `docs/roadmap.md`, "Project direction and delivery":
 - "Only one implementation plan is active at a time; independent entry does not start another
   plan." Starting a milestone needs an `In progress` plan under `docs/plans/` "that decomposes the
   accepted boundary without expanding it". `docs/conventions/documentation.md` allows at most one
-  `In progress` file there. Today `docs/plans/2026-10-01-ux5-session.md` is `Proposed`; UX5 and N1
+  `In progress` file there. Then `docs/plans/2026-10-01-ux5-session.md` was `Proposed` (kept at tag `ux5-review-gates`); UX5 and N1
   precede M9 in the execution sequence.
 - Every rendering slice includes "a diagnostic fixture, relevant intermediate views,
   deterministic seeds/camera tracks and declared temporal warmup, plus raw/reference and final

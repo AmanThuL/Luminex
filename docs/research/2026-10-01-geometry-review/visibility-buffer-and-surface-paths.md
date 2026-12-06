@@ -183,7 +183,7 @@ is no material graph to differentiate.
 One cost is platform-dependent and unverified for Apple. Aaltonen states that on mainstream mobile
 GPUs explicit-gradient sampling is slow, "⅛ rate or even slower", and that dynamic buffer loads are
 slow, "over 20 non-uniform memory loads in the pixel shader" for a visibility-buffer resolve
-(Aaltonen 2023). He was describing phone-class Android GPUs, not an M3 Max. **[UNVERIFIED]** for
+(Aaltonen 2023). He was describing phone-class Android GPUs, not the recorded machine. **[UNVERIFIED]** for
 Apple GPUs in either direction.
 
 ### 2.4 Vertex re-transformation and caches
@@ -430,7 +430,7 @@ tile-based GPUs: slow dynamic buffer loads, slow explicit-gradient sampling, no 
 "no current mobile GPU supports framebuffer compression for compute shader writes", so a compute
 material pass "wastes a lot of bandwidth". Arm adds that moving work to compute reduces the overlap
 of fragment and non-fragment work that a tile-based GPU otherwise gets. Each point is about phone
-hardware; an M3 Max (Apple9) has 64-bit atomic minimum and maximum, the one operation a software
+hardware; the recorded machine's Mac-class Apple9 GPU has 64-bit atomic minimum and maximum, the one operation a software
 rasterizer needs (feature tables, footnote 7; the Apple notebook's probe found no other 64-bit
 atomic in MSL), and far more bandwidth, and nobody has published how the rest transfers.
 
@@ -618,7 +618,7 @@ through a measured result, not planned.
   half or more of all fragment lanes: ordinary content already pays, and (c) moves ahead of (b).
 - Stage 1 shows the alpha-only control recovers most of San Miguel's masked cost: foliage is not an
   argument for a visibility buffer here.
-- Explicit-gradient sampling or per-pixel vertex loads prove slow on the M3 Max: the resolve's fixed
+- Explicit-gradient sampling or per-pixel vertex loads prove slow on the recorded machine: the resolve's fixed
   overhead (Hable measured 0.34 ms on an RTX 3070, via fetch summary) is larger here, and the
   crossover moves toward smaller triangles.
 - A compute rasterizer enters scope: a visibility buffer becomes mandatory for whatever it draws.

@@ -1,7 +1,7 @@
 # ADR 0032: Vendor ImGuizmo for viewport transform handles
 
-**Status**: Proposed · **Roadmap**: [UX6](../roadmap/editor-experience.md#ux6--scene-authoring) ·
-**Record**: [Scene authoring](../milestones/ux/ux6.md)
+**Status**: Proposed · **Roadmap**: [UX6](https://github.com/AmanThuL/Luminex/issues/204) ·
+**Record**: [Scene authoring](https://github.com/AmanThuL/Luminex/issues/204)
 
 ## Context
 

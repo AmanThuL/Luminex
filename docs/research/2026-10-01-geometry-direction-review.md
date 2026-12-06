@@ -26,8 +26,8 @@ proposal for that document, not a decision.
   source is copyright Epic Games, Inc.; Unreal, Unreal Engine and Nanite are its trademarks. What
   this review and its notebooks know about Nanite's current design comes from that source and
   from Epic's talks and documentation.
-- **Local probes.** Three sets of measurements ran on the recorded machine (Apple M3 Max, macOS
-  26.7, Xcode 26.6): a cluster-hierarchy build over the repository's Sponza and San Miguel, Metal
+- **Local probes.** Three sets of measurements ran on the recorded machine (recorded chip, OS build
+  and Xcode): a cluster-hierarchy build over the repository's Sponza and San Miguel, Metal
   and Slang capability probes, and a synthetic raster micro-probe. Each is labeled a local probe
   where it is quoted. None is a renderer benchmark.
 - **Checking.** Every notebook was fact-checked against its sources by a second pass after it was

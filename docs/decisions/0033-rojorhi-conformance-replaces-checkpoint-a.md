@@ -1,7 +1,7 @@
 # ADR 0033: RojoRHI's conformance suite replaces portability checkpoint A
 
-**Status**: Accepted (2026-11-08) · **Roadmap**: [R5](../roadmap/codebase-rojorhi-port.md#r5--luminex-runs-on-the-rojorhi-v2-interface) ·
-**Record**: [RojoRHI v2 port](../milestones/r/r5.md)
+**Status**: Accepted (2026-11-08) · **Roadmap**: [R5](https://github.com/AmanThuL/Luminex/issues/129) ·
+**Record**: [RojoRHI v2 port](https://github.com/AmanThuL/Luminex/issues/129)
 
 ## Context
 
@@ -9,7 +9,7 @@
 `[checkpoint-a]` tag: upload and layout, resource views, sRGB, reversed-Z, storage hazards,
 load/store behavior, indirect arguments and frame-slot retirement. A future backend is accepted only
 when it passes every GPU case of that set unchanged.
-[R2](../roadmap/codebase-restructuring.md#r2--rhi-becomes-rojorhi) split the set under
+[R2](https://github.com/AmanThuL/Luminex/issues/166) split the set under
 [ADR 0024](0024-rhi-relocation-to-rojorhi.md): 16 RHI cases now live in RojoRHI's frozen v1 tests,
 3 transient and graph cases stay in Luminex, and `Tools/check_checkpoint_a.py` checks that the union
 of both filters equals `Tests/checkpoint-a.inventory` by case name.

@@ -111,8 +111,9 @@ must not include RenderGraph.h directly or transitively; graph observers use Com
 whose behaviour it asserts, not the fixtures it builds, and a file sits in its subject's folder. In
 a file whose cases assert several subjects, a subject group of three or more cases splits into its
 own file; smaller groups stay in the file of the largest group, and ties go to the group of the
-file's first case. The [R3.7 record](../milestones/r/r3.7.md#cases-outside-their-subjects-folder)
-lists the cases that stay outside their subject's folder. A GPU case that renders a full frame
+file's first case. The [R3.7 issue](https://github.com/AmanThuL/Luminex/issues/178)
+counts the cases that stay outside their subject's folder; the list is in
+`git show docs-records-final:docs/milestones/r/r3.7.md`. A GPU case that renders a full frame
 belongs to the pass family whose output it asserts; `Render/Renderer/` holds only cases about
 `Renderer`'s own composition, not about a pass family it composes. A case whose subject is RojoRHI
 stays beside its Luminex consumer, since a Luminex commit cannot move a case into `rojo-rhi`.

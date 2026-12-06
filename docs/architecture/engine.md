@@ -165,7 +165,7 @@ Runtime document animation accepts saved mesh LINEAR/STEP TRS, material emissive
 `KHR_animation_pointer` channels and LINEAR translation/rotation of the selected camera.
 Referenced asset clips loop on retained local hierarchy/channels; generators own their other motion. Unsupported document channels and transformed generator roots
 fail preflight. STEP scale keys are validated, and an indecomposable sampled pose holds the previous pose with one
-warning. The [validation record](../milestones/ux/ux3-validation.md#parity-root-cause) retains the
+warning. The [validation record](https://github.com/AmanThuL/Luminex/issues/187) retains the
 failed migration image gates and their cause.
 
 Geometry and images use separate immutable companions from the mutable animation buffer.
@@ -174,7 +174,7 @@ regeneration. Save installs absent files, refuses conflicting hashes and include
 in ordinary rollback. Save As copies content under a new stem and refuses active aliases.
 Loaded-document provenance hashes raw JSON then animation only; JSON `contentHashes` covers
 geometry/images. [Proposed ADR 0031](../decisions/0031-scene-document-content-and-mobility.md)
-amends still-Proposed ADR 0028; [UX6 validation](../milestones/ux/ux6-validation.md) retains failures.
+amends still-Proposed ADR 0028; [UX6 validation](https://github.com/AmanThuL/Luminex/issues/204) retains failures.
 
 ## Authored enabled state
 

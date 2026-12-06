@@ -8,7 +8,7 @@
 The user explicitly approved closing M5.6 as **reliability failure / DEFER / no accepted
 performance conclusion**. [ADR 0012](../decisions/0012-gpu-submission-defer.md) and the
 [roadmap](../roadmap.md) own this accepted terminal exception. The
-[milestone record](../milestones/m5/m5.6.md) records closure, not successful original acceptance.
+[milestone record](https://github.com/AmanThuL/Luminex/issues/150) records closure, not successful original acceptance.
 Production retains its existing renderer/RHI and gains no experimental implementation.
 
 The exception permits stopping without the full 1,920-pair matrix. It does not turn incomplete
@@ -37,10 +37,9 @@ ICB remains unresolved for the pinned Slang route; GPU-span/stage instrumentatio
 captured post-dispatch arguments were not established by initial-state trace decoding. Missing
 gates remain missing. Native results are not production-renderer speedups.
 
-Last verified GPU environment: Apple M3 Max (40 GPU cores, 16 CPU cores, 64 GB), Mac15,9,
-macOS 26.5.2 (25F84), Darwin 25.5.0; Apple clang 21.0.0 (clang-2100.1.1.101), Slang 2026.14.1,
+Last verified GPU environment: the recorded machine and OS build; Apple clang 21.0.0, Slang 2026.14.1,
 metal-cpp 26.4. Runtime MSL compilation was used without the optional offline Metal toolchain.
-The last diagnostic reset was recorded at 22:36:24.322 Asia/Shanghai on 2026-09-06.
+The last diagnostic reset was recorded on 2026-09-06.
 
 ## Source and artifact custody
 
@@ -72,7 +71,7 @@ Inspect retained sources without restarting the failed workload:
 
 ```sh
 git show m5.6-gpu-submission-evidence:Experiments/GpuSubmission/README.md
-git show m5.6-gpu-submission-evidence:docs/milestones/m5/m5.6-design.md
+git show docs-records-final:docs/milestones/m5/m5.6-design.md
 git show m5.6-gpu-submission-evidence:docs/plans/2026-09-06-m5.6-gpu-work-submission.md
 ```
 

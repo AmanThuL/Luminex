@@ -163,7 +163,7 @@ Apple GPU.
 
 Reading the table:
 
-- At Luminex's current scale the flat test is free. Even if an M3 Max were ten times slower per
+- At Luminex's current scale the flat test is free. Even if the recorded machine were ten times slower per
   test than an RTX 3080, San Miguel would cost about 65 µs. The rows below San Miguel assume
   full clusters and a factor of two, so they are lower bounds; the two measured scenes run 2.4
   to 2.9 times T/128.
@@ -242,7 +242,7 @@ occlusion culling without saying which frame's HZB it tests or whether a second 
 
 ### What Luminex must change, and whether clusters force it
 
-[M7.4](../../milestones/m7/m7.4.md) projects each instance's current world box with the previous
+[M7.4](https://github.com/AmanThuL/Luminex/issues/127) projects each instance's current world box with the previous
 frame's view-projection and tests it against the previous frame's pyramid, invalidating all
 history whenever any occluder moves; that is Nanite's phase-one formulation apart from the
 per-instance previous transform. Moving to two phases needs:
@@ -321,7 +321,7 @@ per second at 64/126, against 1.36 billion for one ordinary indexed draw, but th
 draw, and the command buffer falls behind the loop above about 200 triangles per draw. No M1
 figure exists for the compaction or instancing forms below; Tellusim's emulation table covers a
 Radeon Vega 56 under Metal only. Luminex's own record is that Metal needs one CPU-issued command
-per candidate slot without an indirect command buffer ([M7.3](../../milestones/m7/m7.3.md)) and
+per candidate slot without an indirect command buffer ([M7.3](https://github.com/AmanThuL/Luminex/issues/126)) and
 that the indirect command buffer spike passed runtime execution, texture sampling and 900-frame
 reliability but failed its labelled-capture gate, so no adapter was authorized
 ([spike record](../2026-09-15-m7.3-icb-runtime-spike.md)). Per-cluster draws multiply slot count
@@ -591,7 +591,7 @@ rasterizer. Keep mesh shaders optional. The evidence does not support promising 
 them on Apple hardware.
 
 **Numbers worth publishing.** Public native-Metal figures consist of one 2021 vendor blog on an
-M1 and one forum thread. A Luminex table on the frozen M3 Max would be new for each of these:
+M1 and one forum thread. A Luminex table on the frozen recorded machine would be new for each of these:
 
 - cluster tests per second for the flat kernel, and the fixed cost of one indirect compute
   dispatch with its barriers (the per-level tax of a hierarchy);

@@ -104,7 +104,7 @@ python3 Tools/Screenshots/parity.py --app build/macosx/arm64/release/App \
 
 The output directory must be new or empty. Every capture enables Metal API validation and retains
 its log; `parity.json` records commands, binary/shader hashes and every result. Any mismatch or
-capture failure returns nonzero. The reference records Apple M3 Max, macOS 26.5.2, Xcode 26.6 and
+capture failure returns nonzero. The reference records the machine as "recorded machine" and
 a release build. These initial hashes precede the later masked-material extension, whose evidence
 records within-version drift on Sponza and Damaged Helmet. Failed hashes stay failed and require
 investigation; the runner does not replace references or apply a pixel tolerance.

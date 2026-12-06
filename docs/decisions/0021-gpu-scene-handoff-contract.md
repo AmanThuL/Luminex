@@ -4,9 +4,9 @@
 
 ## Context
 
-[Interface gate B](../roadmap/rendering-foundations.md#m6--temporal-and-display-foundation)
+[Interface gate B](https://github.com/AmanThuL/Luminex/issues/164)
 reviews the restructured M6.5/R1 baseline before the first shared GPU-scene consumer.
-[M7.1](../roadmap/gpu-driven-hybrid-rendering.md#m71--gpu-scene-foundation) introduces stable
+[M7.1](https://github.com/AmanThuL/Luminex/issues/124) introduces stable
 instance/mesh/material/texture identities and GPU tables through the retained CPU draw path.
 Today, `Scene::view` builds a borrowed, frame-local `DrawItem` span containing resource pointers,
 copied materials and current/previous transforms. That span is not a persistent scene database.
@@ -14,7 +14,7 @@ copied materials and current/previous transforms. That span is not a persistent 
 The review finds the existing frame-data, temporal, synchronization and capability contracts
 suitable for that migration. What needs an explicit decision is the meaning and lifetime of
 identities and table updates, without prematurely choosing a universal scene layout or RHI.
-The [gate record](../milestones/m6/interface-gate-b.md) owns the evidence and admission result.
+The [gate record](https://github.com/AmanThuL/Luminex/issues/164) owns the evidence and admission result.
 
 ## Decision
 

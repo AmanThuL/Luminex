@@ -860,7 +860,7 @@ records README claims at one line each. Corrections found by reading the code:
 
 ## 6. Implications for Luminex
 
-Facts first, then options. The recorded device is an M3 Max (Apple9 family).
+Facts first, then options. The recorded device is an Apple9-family GPU.
 
 ### 6.1 Apple facts that bound the stage choices
 
@@ -870,7 +870,7 @@ Facts first, then options. The recorded device is an M3 Max (Apple9 family).
   "GPU devices in the Apple8 family support 64-bit atomic minimum and maximum using ulong, on both
   buffers and textures, only on macOS. The full set of 64-bit atomic operations is supported on all
   platforms starting with Apple9." The phrase "the full set" must not be read as add, exchange or
-  compare-exchange: the Apple-constraints notebook compiled probes on an Apple9 machine (M3 Max) and
+  compare-exchange: the Apple-constraints notebook compiled probes on an Apple9 machine (the recorded machine) and
   found that the Metal Shading Language defines only minimum and maximum for 64-bit atomics on
   every family, so what Apple9 adds over Apple8 is the same two operations on all platforms instead
   of macOS only. `RG32Uint` can be a `ulong` atomic texture only on

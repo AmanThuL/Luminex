@@ -101,7 +101,7 @@ projection. It routes object TRS, point position and spot position/direction thr
 Scale is local TRS; Combined uses `SCALEU` to retain requested Move/Rotate space. Focus, tool,
 selection, playback/measurement and viewport lifecycle changes terminate interaction; no Undo
 history or renderer/schema change is added. [Tool behavior](../guides/editor-workspace.md#transform-tools)
-and [gizmo validation](../milestones/ux/ux6-validation-gizmo.md) retain native verification limits.
+and [gizmo validation](https://github.com/AmanThuL/Luminex/issues/204) retain native verification limits.
 
 ### Graph
 
@@ -270,7 +270,7 @@ icon after window creation. Before SDL video initialization it also sets the pro
 the same name, the applied icon and the README's opening description to the standard panel, with
 no version. Only `runWindowed` calls either; headless paths skip them. A missing PNG logs
 one warning and keeps the system icon. The supplied FACET B2.2 artwork remains provisional, with
-owner approval pending; [validation](../milestones/ux/ux3-editor-validation.md#application-icon)
+owner approval pending; [validation](https://github.com/AmanThuL/Luminex/issues/187)
 records the unverified Dock/switcher appearance. The product remains a bare executable.
 
 `EditorFont` loads Geist Sans Regular/Medium and Geist Mono Regular; setup pins Geist 1.7.2
