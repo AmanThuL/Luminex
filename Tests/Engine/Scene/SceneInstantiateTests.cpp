@@ -2,6 +2,7 @@
 #include "Core/Math/Sphere.h"
 #include "Core/Util/Sha256.h"
 #include "Engine/Asset/Document/Orientation.h"
+#include "Engine/Asset/Image/PngImage.h"
 #include "Engine/Asset/Texture/TextureBake.h"
 #include "Engine/Scene/SceneDocumentContent.h"
 #include "Engine/Scene/SceneInstantiate.h"
@@ -1269,4 +1270,157 @@ TEST_CASE("saved mesh mobility stays aligned with instantiated object order",
           std::vector<asset::DocMobility>{asset::DocMobility::Movable, asset::DocMobility::Static});
     CHECK(loaded->lightMobility.empty());
     CHECK(loaded->binding.objectNode == std::vector<uint32_t>{1, 2});
+}
+
+namespace {
+//======================================================================================================================
+struct RestoreWorkingDirectory {
+    std::filesystem::path original = std::filesystem::current_path();
+    ~RestoreWorkingDirectory() { std::filesystem::current_path(original); }
+};
+
+//======================================================================================================================
+// A static quad with one base-color texture, so shared placements can be checked for one texture.
+std::filesystem::path writeTexturedQuadGltf(const std::filesystem::path& dir) {
+    const auto path = test::writeAnimatedQuadGltf(dir, "LINEAR", false);
+    std::ifstream in(path);
+    std::string json((std::istreambuf_iterator<char>(in)), {});
+    in.close();
+    const auto animations = json.find("  \"animations\":");
+    const auto buffers = json.find("  \"buffers\":", animations);
+    REQUIRE(animations != std::string::npos);
+    REQUIRE(buffers != std::string::npos);
+    json.erase(animations, buffers - animations);
+    const std::string material =
+        R"("materials": [{"pbrMetallicRoughness": {"baseColorFactor": [1.0, 1.0, 1.0, 1.0]}}],)";
+    const auto at = json.find(material);
+    REQUIRE(at != std::string::npos);
+    json.replace(at, material.size(),
+                 R"("materials": [{"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}}}],
+  "textures": [{"source": 0}],
+  "images": [{"uri": "albedo.png"}],)");
+    std::ofstream out(path, std::ios::trunc);
+    out << json;
+    out.close();
+    const std::array<uint8_t, 16> pixels{255, 0, 0,   255, 0,   255, 0,   255,
+                                         0,   0, 255, 255, 255, 255, 255, 255};
+    REQUIRE(asset::writePng(dir / "albedo.png", pixels, 2, 2));
+    return path;
+}
+
+//======================================================================================================================
+asset::DocAsset assetReference(const std::filesystem::path& root, const std::string& uri) {
+    const auto bytes = readWholeFile(root / "Assets" / uri);
+    REQUIRE(bytes);
+    return {uri, sha256Hex(*bytes)};
+}
+
+//======================================================================================================================
+// One camera plus `placements` copies of the textured quad, the third one carrying a pose override,
+// and two placements of the animated quad.
+engine::LoadedScene loadPlacements(rojoRHI::Device& device, const std::filesystem::path& root,
+                                   uint32_t placements, bool animated) {
+    asset::SceneDocument doc;
+    doc.schemaVersion = asset::kSceneDocumentSchema;
+    doc.name = "Shared placements";
+    doc.cameras.emplace_back();
+    doc.nodes.push_back({.name = "Camera", .camera = 0});
+    doc.rootNodes = {0};
+    const auto textured = assetReference(root, "textured/quad.gltf");
+    for (uint32_t i = 0; i < placements; ++i) {
+        asset::DocNode node{.name = "Textured " + std::to_string(i),
+                            .translation = {5.0f * static_cast<float>(i), 0.0f, 0.0f},
+                            .asset = textured};
+        if (i == 2)
+            node.overrides = {{.node = 0,
+                               .name = "",
+                               .pose = asset::ObjectPose{{0, 7, 0}, {0, 90, 0}, {2, 2, 2}}}};
+        doc.rootNodes.push_back(static_cast<uint32_t>(doc.nodes.size()));
+        doc.nodes.push_back(std::move(node));
+    }
+    if (animated) {
+        const auto clip = assetReference(root, "animated/quad.gltf");
+        for (float x : {0.0f, 40.0f}) {
+            doc.rootNodes.push_back(static_cast<uint32_t>(doc.nodes.size()));
+            doc.nodes.push_back({.name = "Animated", .translation = {x, 0, 0}, .asset = clip});
+        }
+    }
+    const auto path = root / ("placements-" + std::to_string(placements) + ".scene.gltf");
+    REQUIRE(asset::saveSceneDocument(doc, path));
+    RestoreWorkingDirectory restore;
+    std::filesystem::current_path(root);
+    auto loaded = engine::instantiateSceneDocument(device, doc, path, {});
+    INFO((loaded ? "ok" : loaded.error().message));
+    REQUIRE(loaded);
+    return std::move(*loaded);
+}
+} // namespace
+
+//======================================================================================================================
+TEST_CASE("placements of one asset file share decoded content and GPU resources",
+          "[scene-doc][instantiate][device]") {
+    auto gpu = createTestGpu();
+    auto& device = gpu->device();
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "shared-placements";
+    std::filesystem::create_directories(root);
+    REQUIRE(std::filesystem::exists(writeTexturedQuadGltf(root / "Assets" / "textured")));
+    REQUIRE(std::filesystem::exists(
+        test::writeAnimatedQuadGltf(root / "Assets" / "animated", "LINEAR", true)));
+
+    const auto single = loadPlacements(device, root, 1, false);
+    const auto shared = loadPlacements(device, root, 4, false);
+    const auto singleStats = single.scene->tableStats();
+    const auto sharedStats = shared.scene->tableStats();
+    CHECK(sharedStats.meshCount == singleStats.meshCount);
+    CHECK(sharedStats.materialCount == singleStats.materialCount);
+    CHECK(sharedStats.vertexBytes == singleStats.vertexBytes);
+    REQUIRE(single.scene->objects.size() == 1);
+    REQUIRE(shared.scene->objects.size() == 4);
+    const auto& first = shared.scene->objects[0];
+    const auto texture = shared.scene->material(first.material).diffuse;
+    REQUIRE(texture);
+    for (size_t i = 1; i < shared.scene->objects.size(); ++i) {
+        const auto& object = shared.scene->objects[i];
+        CHECK(object.mesh == first.mesh);
+        CHECK(object.material == first.material);
+        CHECK(object.id != first.id);
+        CHECK(shared.binding.objectNode[i] == i + 1);
+    }
+
+    // Each placement keeps its own document transform and source-node override.
+    CHECK(sameContentBits(single.scene->objects[0].position, glm::vec3(10.0f, 0.0f, 0.0f)));
+    CHECK(sameContentBits(shared.scene->objects[1].position, glm::vec3(15.0f, 0.0f, 0.0f)));
+    CHECK(sameContentBits(shared.scene->objects[2].position, glm::vec3(0.0f, 7.0f, 0.0f)));
+    CHECK(sameContentBits(shared.scene->objects[2].scale, glm::vec3(2.0f)));
+    CHECK(sameContentBits(shared.scene->objects[3].position, glm::vec3(25.0f, 0.0f, 0.0f)));
+    CHECK(shared.binding.importedNodes.size() == 4);
+    CHECK(shared.binding.assets.size() == 4);
+    gpu->waitIdle();
+}
+
+//======================================================================================================================
+TEST_CASE("shared animated placements keep independent clips and instances",
+          "[scene-doc][instantiate][device]") {
+    auto gpu = createTestGpu();
+    auto& device = gpu->device();
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "shared-clips";
+    std::filesystem::create_directories(root);
+    REQUIRE(std::filesystem::exists(writeTexturedQuadGltf(root / "Assets" / "textured")));
+    REQUIRE(std::filesystem::exists(
+        test::writeAnimatedQuadGltf(root / "Assets" / "animated", "LINEAR", true)));
+
+    auto loaded = loadPlacements(device, root, 0, true);
+    auto& scene = *loaded.scene;
+    REQUIRE(scene.objects.size() == 2);
+    CHECK(scene.objects[0].mesh == scene.objects[1].mesh);
+    REQUIRE(scene.assetAnimations.size() == 2);
+    CHECK(scene.assetAnimations[0].instances != scene.assetAnimations[1].instances);
+    REQUIRE(scene.animation.tracks.size() == 2);
+    CHECK(scene.animation.tracks[0].objectIndex == 0);
+    CHECK(scene.animation.tracks[1].objectIndex == 1);
+    scene.animate(0.5);
+    const glm::vec3 offset = scene.objects[1].position - scene.objects[0].position;
+    CHECK(glm::all(glm::epsilonEqual(offset, glm::vec3(40.0f, 0.0f, 0.0f), 1e-4f)));
+    CHECK(std::abs(scene.objects[0].position.y - 3.0f) < 1e-4f);
+    gpu->waitIdle();
 }

@@ -16,7 +16,9 @@
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <limits>
+#include <map>
 #include <optional>
+#include <string>
 #include <utility>
 
 namespace lmx::engine {
@@ -271,6 +273,16 @@ asset::AssetResult<void> prepareDocumentAnimations(const asset::SceneDocument& d
     return {};
 }
 //======================================================================================================================
+asset::GltfScene placementTables(const asset::GltfScene& source) {
+    asset::GltfScene tables;
+    tables.nodes = source.nodes;
+    tables.clips = source.clips;
+    tables.instances = source.instances;
+    tables.tracks = source.tracks;
+    tables.animationDuration = source.animationDuration;
+    return tables;
+}
+//======================================================================================================================
 asset::AssetResult<void> prepareLights(const asset::SceneDocument& document,
                                        PreparedSceneDocument& prepared) {
     for (size_t i = 0; i < document.nodes.size(); ++i) {
@@ -514,19 +526,33 @@ prepareSceneDocument(const asset::SceneDocument& document,
                         "/scale: generator roots and ancestors must have identity transforms"});
         }
     }
+    // Placements naming the same file decode it once. Later placements copy only the per-placement
+    // source tables, taken before the first placement composes its document transform into them.
+    std::map<std::pair<std::string, std::string>, std::pair<uint32_t, asset::GltfScene>> decoded;
     for (size_t i = 0; i < count; ++i) {
         const auto& node = document.nodes[i];
         if (!node.asset)
             continue;
         const std::string pointer = "/nodes/" + std::to_string(i) + "/extensions/LMX_scene";
-        auto path =
-            checkedReference(assetsRoot, node.asset->uri, node.asset->sha256, pointer + "/asset");
-        if (!path)
-            return std::unexpected(path.error());
-        auto source = asset::loadGltf(path->string());
-        if (!source)
-            return std::unexpected(malformed(pointer + "/asset/uri", source.error().message));
-        PreparedDocumentAsset asset{.path = *path, .source = std::move(*source)};
+        PreparedDocumentAsset asset;
+        const auto key = std::pair{node.asset->uri, node.asset->sha256};
+        if (const auto found = decoded.find(key); found != decoded.end()) {
+            asset.path = prepared.assets[found->second.first]->path;
+            asset.source = found->second.second;
+            asset.sharedWith = found->second.first;
+        } else {
+            auto path = checkedReference(assetsRoot, node.asset->uri, node.asset->sha256,
+                                         pointer + "/asset");
+            if (!path)
+                return std::unexpected(path.error());
+            auto source = asset::loadGltf(path->string());
+            if (!source)
+                return std::unexpected(malformed(pointer + "/asset/uri", source.error().message));
+            asset.path = *path;
+            asset.source = std::move(*source);
+            decoded.emplace(key,
+                            std::pair{static_cast<uint32_t>(i), placementTables(asset.source)});
+        }
         asset.enabled.assign(asset.source.nodes.size(), true);
         asset.effective.resize(asset.enabled.size());
         for (size_t o = 0; o < node.overrides.size(); ++o) {

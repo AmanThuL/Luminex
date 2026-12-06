@@ -225,6 +225,7 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
         return result;
     };
     DocumentContentBinding contentBinding;
+    std::vector<std::optional<GltfUpload>> uploads(doc.nodes.size());
     for (uint32_t n = 0; n < doc.nodes.size(); ++n) {
         const auto& node = doc.nodes[n];
         if (node.mesh) {
@@ -246,8 +247,17 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
         if (auto& imported = prepared->assets[n]) {
             const size_t objectBase = scene.objects.size();
             const Aabb boundsBefore = scene.authoredBounds;
-            if (auto result = appendGltfScene(device, scene, imported->source, imported->path,
-                                              scene.name, scene.authoredBounds);
+            const uint32_t owner = imported->sharedWith.value_or(n);
+            if (!uploads[owner]) {
+                auto upload = uploadGltfResources(device, scene, imported->source, imported->path,
+                                                  scene.name);
+                if (!upload)
+                    return std::unexpected(upload.error());
+                uploads[owner] = std::move(*upload);
+            }
+            const std::span<const asset::GeoData> meshes = prepared->assets[owner]->source.meshes;
+            if (auto result = appendGltfInstances(scene, imported->source, meshes, *uploads[owner],
+                                                  scene.name, scene.authoredBounds);
                 !result)
                 return std::unexpected(result.error());
             bool hasPoseOverride = false;
@@ -266,8 +276,7 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
                 scene.authoredBounds = boundsBefore;
                 for (size_t i = 0; i < imported->source.instances.size(); ++i) {
                     const auto model = scene.objects[objectBase + i].modelMatrix();
-                    const auto& mesh =
-                        imported->source.meshes[imported->source.instances[i].meshIndex];
+                    const auto& mesh = meshes[imported->source.instances[i].meshIndex];
                     for (const auto& vertex : mesh.vertices)
                         expand(scene.authoredBounds,
                                glm::vec3(model * glm::vec4(vertex.px, vertex.py, vertex.pz, 1)));

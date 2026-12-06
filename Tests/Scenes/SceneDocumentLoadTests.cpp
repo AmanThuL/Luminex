@@ -105,7 +105,7 @@ TEST_CASE("document reload failure preserves activation and success invalidates 
 }
 
 //======================================================================================================================
-TEST_CASE("document assets append with distinct handles, source nodes, clips and combined bounds",
+TEST_CASE("document assets share uploads but keep distinct objects, source nodes, clips and bounds",
           "[gpu][scene-doc]") {
     using namespace lmx;
     auto gpu = createTestGpu();
@@ -136,7 +136,8 @@ TEST_CASE("document assets append with distinct handles, source nodes, clips and
     const auto secondBase = binding.assets[1].objectBase;
     REQUIRE(count > 0);
     REQUIRE(loaded->scene->objects.size() == firstBase + count * 2);
-    REQUIRE(loaded->scene->objects[firstBase].mesh != loaded->scene->objects[secondBase].mesh);
+    REQUIRE(loaded->scene->objects[firstBase].mesh == loaded->scene->objects[secondBase].mesh);
+    REQUIRE(loaded->scene->objects[firstBase].id != loaded->scene->objects[secondBase].id);
     REQUIRE(binding.objectNode[firstBase] == firstIndex);
     REQUIRE(binding.objectNode[secondBase] == secondIndex);
     REQUIRE(binding.objectImportedNode[firstBase] != binding.objectImportedNode[secondBase]);

@@ -12,7 +12,10 @@
 
 #include <filesystem>
 #include <functional>
+#include <optional>
+#include <span>
 #include <unordered_map>
+#include <vector>
 
 namespace lmx::engine {
 
@@ -81,8 +84,13 @@ struct LoadedScene {
 
 /// GPU-free decoded asset and separately retained own/effective source-node flags.
 struct PreparedDocumentAsset {
-    std::filesystem::path path;  ///< Resolved path under the discovered Assets root.
-    asset::GltfScene source;     ///< Decoded geometry, source nodes and every clip.
+    std::filesystem::path path; ///< Resolved path under the discovered Assets root.
+    /// Decoded geometry, source nodes and every clip. A shared placement holds only its nodes,
+    /// instances, tracks and clips; geometry, materials and images stay with `sharedWith`.
+    asset::GltfScene source;
+    /// Earlier document node naming the same URI and hash, whose decoded content and uploaded
+    /// resources this placement reuses; empty for the first placement of a file.
+    std::optional<uint32_t> sharedWith;
     glm::mat4 rootWorld{1.0f};   ///< Composed document asset transform.
     std::vector<bool> enabled;   ///< Source own flags, default true except explicit overrides.
     std::vector<bool> effective; ///< AND including document ancestry.
@@ -125,6 +133,23 @@ asset::AssetResult<void> validateIndependentAssetClips(const asset::GltfScene& s
 /// is required but is not re-read or re-hashed.
 asset::AssetResult<PreparedSceneDocument>
 prepareSceneDocument(const asset::SceneDocument& document, const std::filesystem::path& assetsRoot);
+/// Scene handles for one decoded asset's uploaded materials and meshes, indexed like its source.
+struct GltfUpload {
+    std::vector<MaterialId> materials; ///< One material per decoded source material.
+    std::vector<MeshId> meshes;        ///< One immutable mesh per decoded source primitive.
+};
+/// Uploads a decoded asset's referenced textures, materials and meshes once, then releases its
+/// decoded images. Placements of the same file share the result through appendGltfInstances.
+asset::AssetResult<GltfUpload> uploadGltfResources(rojoRHI::Device& device, Scene& scene,
+                                                   asset::GltfScene& source,
+                                                   const std::filesystem::path& path,
+                                                   std::string_view label);
+/// Appends one placement's instances over previously uploaded resources and rebases its tracks.
+/// `meshes` is the decoded geometry the upload was made from and supplies exact posed bounds.
+asset::AssetResult<void> appendGltfInstances(Scene& scene, asset::GltfScene& placement,
+                                             std::span<const asset::GeoData> meshes,
+                                             const GltfUpload& upload, std::string_view label,
+                                             Aabb& bounds);
 /// Appends decoded asset content with asset-local mesh handles and rebased tracks, accumulating
 /// exact posed vertex bounds; caller attaches the environment and finalizes the shared scene once.
 asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& scene,

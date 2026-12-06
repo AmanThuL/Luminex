@@ -5,6 +5,7 @@
 
 #include "Engine/Scene/SceneInstantiate.h"
 
+#include "Core/Diagnostics/Assert.h"
 #include "Core/Diagnostics/Log.h"
 #include "Core/Diagnostics/Result.h"
 #include "Core/Math/Aabb.h"
@@ -54,12 +55,11 @@ std::filesystem::path bakedDdsPath(const std::filesystem::path& gltfPath, size_t
 } // namespace
 
 //======================================================================================================================
-asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
-                                         asset::GltfScene& gltfScene,
-                                         const std::filesystem::path& path,
-                                         std::string_view sceneName, Aabb& aabb) {
+asset::AssetResult<GltfUpload> uploadGltfResources(rojoRHI::Device& device, Scene& target,
+                                                   asset::GltfScene& gltfScene,
+                                                   const std::filesystem::path& path,
+                                                   std::string_view sceneName) {
     Scene* scene = &target;
-    const size_t objectBase = scene->objects.size();
 
     // Materials share an uploaded texture only when both source image and color space match.
     // Metal texture formats carry the sRGB decode, so one image used in color and data slots
@@ -208,12 +208,24 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
         meshIds.push_back(scene->addMesh(engine::fromGeo(gltfScene.meshes[i]),
                                          std::string(sceneName) + ".mesh" + std::to_string(i)));
     }
+    return GltfUpload{.materials = std::move(materialIds), .meshes = std::move(meshIds)};
+}
+
+//======================================================================================================================
+asset::AssetResult<void> appendGltfInstances(Scene& target, asset::GltfScene& gltfScene,
+                                             std::span<const asset::GeoData> meshes,
+                                             const GltfUpload& upload, std::string_view sceneName,
+                                             Aabb& aabb) {
+    Scene* scene = &target;
+    const size_t objectBase = scene->objects.size();
+    const std::vector<MaterialId>& materialIds = upload.materials;
+    const std::vector<MeshId>& meshIds = upload.meshes;
+    LMX_ASSERT(meshIds.size() == meshes.size(), "uploaded meshes must match the decoded meshes");
 
     scene->objects.reserve(objectBase + gltfScene.instances.size());
     for (size_t i = 0; i < gltfScene.instances.size(); ++i) {
         const asset::GltfInstance& instance = gltfScene.instances[i];
-        if (instance.meshIndex >= gltfScene.meshes.size() ||
-            instance.materialIndex >= materialIds.size()) {
+        if (instance.meshIndex >= meshes.size() || instance.materialIndex >= materialIds.size()) {
             return std::unexpected(asset::AssetError{asset::AssetErrorCode::Malformed,
                                                      std::string(sceneName) +
                                                          " scene: instance index is out of range"});
@@ -262,7 +274,7 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
     for (size_t i = 0; i < gltfScene.instances.size(); ++i) {
         const SceneObject& object = scene->objects[objectBase + i];
         const glm::mat4 model = object.modelMatrix();
-        const asset::GeoData& mesh = gltfScene.meshes[gltfScene.instances[i].meshIndex];
+        const asset::GeoData& mesh = meshes[gltfScene.instances[i].meshIndex];
         for (const asset::VertexPNTU& v : mesh.vertices) {
             const glm::vec3 world = glm::vec3(model * glm::vec4(v.px, v.py, v.pz, 1.0f));
             expand(aabb, world);
@@ -277,6 +289,18 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
     scene->boundingSphere = toVec4(boundingSphere(aabb));
 
     return {};
+}
+
+//======================================================================================================================
+asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& scene,
+                                         asset::GltfScene& gltfScene,
+                                         const std::filesystem::path& path,
+                                         std::string_view sceneName, Aabb& aabb) {
+    auto upload = uploadGltfResources(device, scene, gltfScene, path, sceneName);
+    if (!upload) {
+        return std::unexpected(upload.error());
+    }
+    return appendGltfInstances(scene, gltfScene, gltfScene.meshes, *upload, sceneName, aabb);
 }
 
 //======================================================================================================================
