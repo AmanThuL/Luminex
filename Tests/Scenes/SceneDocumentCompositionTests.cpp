@@ -6,6 +6,7 @@
 #include "Support/SceneDocumentTestSupport.h"
 #include "Support/TestGpu.h"
 #include <array>
+#include <cstring>
 
 //======================================================================================================================
 TEST_CASE("retired lab generators name the schema 2 retirement in both schemas",
@@ -292,11 +293,11 @@ TEST_CASE("LightLab append preserves the saved material field and its bounds",
     const auto objects = scene.objects;
     std::vector<const engine::GpuTexture*> textures;
     std::vector<engine::MaterialRecord> materials;
-    std::vector<const engine::MeshRow*> meshes;
+    std::vector<engine::MeshRow> meshes; // Copies: lantern meshes may move the row storage.
     for (const auto& object : objects) {
         const auto& material = scene.material(object.material);
         materials.push_back(material);
-        meshes.push_back(scene.tryMesh(object.mesh));
+        meshes.push_back(*scene.tryMesh(object.mesh));
         for (const auto texture : {material.diffuse, material.normalMap, material.metallicRoughness,
                                    material.occlusion, material.emissiveMap})
             if (texture)
@@ -313,15 +314,17 @@ TEST_CASE("LightLab append preserves the saved material field and its bounds",
         });
     REQUIRE(result);
     REQUIRE(environmentCalled);
-    REQUIRE(scene.objects.size() == objects.size());
-    REQUIRE(scene.objects.size() == 1);
+    // The saved fixture keeps its slot; eight grid lanterns and the pile lantern follow it.
+    REQUIRE(scene.objects.size() == objects.size() + 9);
+    REQUIRE(objects.size() == 1);
     size_t textureIndex = 0;
     for (size_t i = 0; i < objects.size(); ++i) {
         REQUIRE(scene.objects[i].name == objects[i].name);
         REQUIRE(scene.objects[i].position == objects[i].position);
         REQUIRE(scene.objects[i].mesh == objects[i].mesh);
         REQUIRE(scene.objects[i].material == objects[i].material);
-        REQUIRE(scene.tryMesh(objects[i].mesh) == meshes[i]);
+        REQUIRE(std::memcmp(scene.tryMesh(objects[i].mesh), &meshes[i], sizeof(engine::MeshRow)) ==
+                0);
         const auto& material = scene.material(objects[i].material);
         REQUIRE(material.albedo == materials[i].albedo);
         REQUIRE(material.roughness == materials[i].roughness);
@@ -342,8 +345,8 @@ TEST_CASE("LightLab append preserves the saved material field and its bounds",
             if (texture)
                 REQUIRE(scene.tryTexture(*texture) == textures[textureIndex++]);
     }
-    REQUIRE(scene.tableStats().materialCount == tables.materialCount);
-    REQUIRE(scene.tableStats().meshCount == tables.meshCount);
+    REQUIRE(scene.tableStats().materialCount == tables.materialCount + 4);
+    REQUIRE(scene.tableStats().meshCount == tables.meshCount + 1);
     REQUIRE(scene.authoredBounds.minimum == bounds.minimum);
     REQUIRE(scene.authoredBounds.maximum == bounds.maximum);
     REQUIRE(scene.boundingSphere == sphere);

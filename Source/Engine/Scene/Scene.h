@@ -93,6 +93,12 @@ struct LightLabPopulation {
     uint32_t documentNode = UINT32_MAX;
     std::vector<LightId> grid; ///< Generated grid identities, never treated as pile by position.
     std::vector<LightId> pile; ///< This generator's initial and subsequent session pile identities.
+    /// One emissive lantern per grid light, aligned with `grid`; empty when none were generated.
+    std::vector<InstanceId> gridLanterns;
+    /// One lantern standing for the whole stacked pile, shown while any pile light is enabled, so
+    /// session pile changes after finalize need no new instance.
+    std::optional<InstanceId> pileLantern;
+    float lanternScalePerRange = 0.0f; ///< Lantern object scale per metre of its light's range.
 };
 
 /// Owns renderable scene resources, instances, lighting, and initial view state.
@@ -238,6 +244,14 @@ public:
     /// sampled pose is indecomposable.
     std::optional<DecomposedTransform> authoredAssetPose(InstanceId id, double seconds) const;
 
+    /// Places every LightLab lantern at its light's current position, scaled by the light's range,
+    /// and hides a lantern whose light is disabled or removed without changing the lantern's own
+    /// enabled flag. `animate()` and `prepareFrame()` call it, so orbits and session light edits
+    /// carry their lanterns; calling it again without a light change has no effect.
+    void followLightLabLanterns();
+    /// Whether `followLightLabLanterns()` last hid this lantern because of its light.
+    bool lanternHidden(InstanceId id) const;
+
     /// Samples the nonempty camera track at `animationTime` and assigns position, yaw, and pitch.
     /// Lens state remains owned by the caller and is unchanged.
     void followCameraTrack(engine::Camera& camera) const;
@@ -251,6 +265,7 @@ public:
 private:
     std::vector<LightId> m_rigLightIds;
     std::unordered_set<uint64_t> m_indecomposableWarned; ///< Instances already warned about.
+    std::unordered_set<uint32_t> m_hiddenLanterns; ///< Lantern instance slots with no lit light.
     void validateObjects() const;
     struct Storage;
     std::unique_ptr<Storage> m_storage;

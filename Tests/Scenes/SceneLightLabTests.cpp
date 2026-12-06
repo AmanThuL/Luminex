@@ -4,12 +4,15 @@
 //----------------------------------------------------------------------------------------------------------------------
 
 #include "App/Model/Scene/SceneSession.h"
+#include "Scenes/CatalogScenes.h"
 #include "Scenes/LightLab.h"
 #include "Scenes/SceneLibrary.h"
 #include "Support/SceneDocumentTestSupport.h"
 #include "Support/TestGpu.h"
 
 #include "Engine/Lights/LocalLightMath.h"
+
+#include <glm/gtc/epsilon.hpp>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -19,6 +22,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <map>
 #include <tuple>
 
 using namespace lmx;
@@ -129,6 +133,128 @@ TEST_CASE("lightLabLights and lightLabTracks keep the pre-lantern generator's ou
         CAPTURE(n, pile);
         REQUIRE(lightLabDigest(n, pile) == digest);
     }
+}
+
+//======================================================================================================================
+TEST_CASE("LightLab lantern is a closed, outward-wound body within the lantern budget",
+          "[scene][light-lab]") {
+    const auto mesh = scenes::makeLightLabLantern();
+    REQUIRE(mesh.indices.size() == scenes::kLightLabLanternTriangles * 3);
+    REQUIRE(scenes::kLightLabLanternTriangles <= 120);
+    REQUIRE(mesh.vertices.size() <= 100);
+    glm::vec3 low(1e9f), high(-1e9f);
+    for (const auto& vertex : mesh.vertices) {
+        low = glm::min(low, glm::vec3(vertex.px, vertex.py, vertex.pz));
+        high = glm::max(high, glm::vec3(vertex.px, vertex.py, vertex.pz));
+    }
+    REQUIRE(high.y - low.y == Approx(0.161f));
+    REQUIRE(high.y + low.y == Approx(0.0f).margin(1e-6));
+    REQUIRE(high.x - low.x <= 0.14f + 1e-5f);
+    // Every face points away from the centre, where the light sits.
+    std::map<std::pair<uint32_t, uint32_t>, int> edges;
+    for (size_t i = 0; i < mesh.indices.size(); i += 3) {
+        const auto at = [&](size_t k) {
+            const auto& v = mesh.vertices[mesh.indices[i + k]];
+            return glm::vec3(v.px, v.py, v.pz);
+        };
+        const glm::vec3 normal = glm::cross(at(1) - at(0), at(2) - at(0));
+        CAPTURE(i / 3);
+        REQUIRE(glm::dot(normal, (at(0) + at(1) + at(2)) / 3.0f) > 0.0f);
+        for (size_t k = 0; k < 3; ++k) {
+            const auto a = at(k), b = at((k + 1) % 3);
+            const auto key = [](glm::vec3 p) {
+                return static_cast<uint32_t>(std::lround((p.x + 1) * 1e4)) * 7919u ^
+                       static_cast<uint32_t>(std::lround((p.y + 1) * 1e4)) * 104729u ^
+                       static_cast<uint32_t>(std::lround((p.z + 1) * 1e4));
+            };
+            ++edges[{key(a), key(b)}];
+        }
+    }
+    // Closed: every directed edge has exactly one opposite twin.
+    for (const auto& [edge, count] : edges) {
+        REQUIRE(count == 1);
+        REQUIRE(edges.contains({edge.second, edge.first}));
+    }
+}
+
+//======================================================================================================================
+TEST_CASE("LightLab adds one palette-coloured lantern per grid light and one for the pile",
+          "[scene][light-lab]") {
+    constexpr uint32_t n = 16;
+    constexpr uint32_t pile = 3;
+    engine::Scene scene;
+    REQUIRE(scenes::appendLightLab(scene, n, pile,
+                                   [](engine::Scene&) -> asset::AssetResult<void> { return {}; }));
+    REQUIRE(scene.localLights().size() == n + pile);
+    REQUIRE(scene.objects.size() == n + 1);
+    REQUIRE(scene.tableStats().materialCount == 4);
+    REQUIRE(scene.tableStats().meshCount == 1);
+    const auto& population = scene.lightLabPopulations.front();
+    REQUIRE(population.gridLanterns.size() == n);
+    REQUIRE(population.pileLantern);
+    for (uint32_t i = 0; i < n; ++i) {
+        const auto* lantern = scene.tryObject(population.gridLanterns[i]);
+        const auto* light = scene.light(population.grid[i]);
+        REQUIRE(lantern);
+        REQUIRE(light);
+        CAPTURE(i);
+        REQUIRE(lantern->name == "Lantern " + std::to_string(i));
+        REQUIRE(lantern->position == light->position);
+        REQUIRE(lantern->scale == glm::vec3(light->range / scenes::kLightLabReferenceRange));
+        REQUIRE(lantern->material == scene.objects[i % 4].material);
+        const auto& material = scene.material(lantern->material);
+        REQUIRE(glm::all(glm::epsilonEqual(glm::normalize(material.emissive),
+                                           glm::normalize(light->colour), 1e-5f)));
+    }
+    const auto* pileLantern = scene.tryObject(*population.pileLantern);
+    REQUIRE(pileLantern->position == scenes::lightLabPilePosition());
+    REQUIRE_FALSE(scene.lanternHidden(*population.pileLantern));
+}
+
+//======================================================================================================================
+TEST_CASE("LightLab lanterns follow orbits, edits and the enabled flag of their lights",
+          "[scene][light-lab]") {
+    engine::Scene scene;
+    REQUIRE(scenes::appendLightLab(scene, 16, 0,
+                                   [](engine::Scene&) -> asset::AssetResult<void> { return {}; }));
+    const auto population = scene.lightLabPopulations.front();
+    REQUIRE(population.pileLantern);
+    REQUIRE(scene.lanternHidden(*population.pileLantern)); // No pile light to show.
+    // Light 2 orbits.
+    scene.animate(1.5);
+    REQUIRE(scene.tryObject(population.gridLanterns[2])->position ==
+            scene.light(population.grid[2])->position);
+    // A session edit moves and resizes the lantern at the next follow.
+    auto edited = *scene.light(population.grid[0]);
+    edited.position += glm::vec3(1, 0, 0);
+    edited.range = 2.5f;
+    REQUIRE(scene.updateLight(population.grid[0], edited));
+    scene.followLightLabLanterns();
+    REQUIRE(scene.tryObject(population.gridLanterns[0])->position == edited.position);
+    REQUIRE(scene.tryObject(population.gridLanterns[0])->scale == glm::vec3(0.5f));
+    // A disabled light hides its lantern without touching the lantern's own flag.
+    edited.enabled = false;
+    REQUIRE(scene.updateLight(population.grid[0], edited));
+    scene.followLightLabLanterns();
+    REQUIRE(scene.lanternHidden(population.gridLanterns[0]));
+    REQUIRE(scene.tryObject(population.gridLanterns[0])->enabled);
+    REQUIRE_FALSE(scene.lanternHidden(population.gridLanterns[1]));
+    edited.enabled = true;
+    REQUIRE(scene.updateLight(population.grid[0], edited));
+    scene.followLightLabLanterns();
+    REQUIRE_FALSE(scene.lanternHidden(population.gridLanterns[0]));
+    // A removed light hides its lantern.
+    REQUIRE(scene.removeLight(population.grid[3]));
+    scene.followLightLabLanterns();
+    REQUIRE(scene.lanternHidden(population.gridLanterns[3]));
+    // The pile lantern shows while any pile light, including a later one, is enabled.
+    auto& live = scene.lightLabPopulations.front();
+    const auto added = scene.addLight(scenes::lightLabLights(1, 1)[1]);
+    REQUIRE(added);
+    live.pile.push_back(*added);
+    scene.followLightLabLanterns();
+    REQUIRE_FALSE(scene.lanternHidden(*population.pileLantern));
+    REQUIRE(scene.tryObject(*population.pileLantern)->position == scenes::lightLabPilePosition());
 }
 
 //======================================================================================================================
@@ -266,7 +392,8 @@ TEST_CASE("LightLab loads from the catalog with its requested population",
     REQUIRE(result);
     auto& loaded = **result;
     REQUIRE(loaded.name == "LightLab");
-    REQUIRE(loaded.objects.size() == 17);
+    constexpr size_t kSaved = 17;
+    REQUIRE(loaded.objects.size() == kSaved + 128 + 1); // Saved objects, then lanterns.
     REQUIRE(loaded.objects[0].name == "Floor");
     const auto* document = library.loaded(*id);
     REQUIRE(document != nullptr);
@@ -275,6 +402,10 @@ TEST_CASE("LightLab loads from the catalog with its requested population",
         REQUIRE(loaded.objects[2 + column * 2].name == "Sphere " + std::to_string(column));
     }
     for (size_t object = 0; object < loaded.objects.size(); ++object) {
+        if (object >= kSaved) {
+            REQUIRE(document->binding.objectNode[object] == engine::kGeneratedNode);
+            continue;
+        }
         REQUIRE(document->binding.objectNode[object] != engine::kGeneratedNode);
         REQUIRE(document->document.nodes[document->binding.objectNode[object]].mesh.has_value());
     }
@@ -345,7 +476,7 @@ TEST_CASE("LightLab document keeps seventeen saved objects at every CLI populati
         CAPTURE(lights, pile);
         auto loaded = lmx::test::loadCatalogScene(*device, "light-lab", lights, pile);
         REQUIRE(loaded);
-        REQUIRE((*loaded)->objects.size() == 17);
+        REQUIRE((*loaded)->objects.size() == 17 + lights + 1); // Saved, grid and pile lanterns.
         REQUIRE((*loaded)->localLights().size() == lights + pile);
         REQUIRE((*loaded)->lightLabPopulations.size() == 1);
         REQUIRE((*loaded)->lightLabPopulations[0].grid.size() == lights);

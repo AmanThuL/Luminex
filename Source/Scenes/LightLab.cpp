@@ -13,6 +13,7 @@
 
 #include <glm/gtc/constants.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -50,6 +51,18 @@ constexpr float kOrbitRadiusFraction = 0.3f; // Of the grid spacing at the reque
 constexpr float kOrbitPhaseStep = 0.73f;
 constexpr float kPileRange = 18.0f; // Large enough that every pile light shares its froxels.
 constexpr float kLightSurfaceClearance = 0.25f;
+
+// Lanterns. The body matches the pack's paper lantern at the reference range: 0.161 m tall, at
+// most 0.14 m wide, with narrower ends. Paper albedo is a dim tint of the light's colour; the
+// emission makes the light's colour visible at night without driving every lantern into bloom.
+constexpr uint32_t kLanternSides = 8;
+constexpr std::array<float, 6> kLanternRings{0.0f, 0.12f, 0.3f, 0.6f, 0.86f, 1.0f};
+constexpr float kLanternHeight = 0.161f;
+constexpr float kLanternEndRadius = 0.04f;
+constexpr float kLanternWaistRadius = 0.07f;
+constexpr float kLanternAlbedo = 0.35f;
+constexpr float kLanternRoughness = 0.8f;
+constexpr float kLanternEmission = 4.0f;
 
 //======================================================================================================================
 // Keep each entire horizontal orbit outside the material field. A punctual emitter crossing a
@@ -108,7 +121,96 @@ std::array<glm::vec3, 4> lightPalette() {
         srgbToLinear(glm::vec3(1.00f, 0.55f, 0.35f)), srgbToLinear(glm::vec3(0.72f, 0.48f, 1.00f))};
 }
 
+//======================================================================================================================
+float lanternRadius(float t) {
+    return kLanternEndRadius +
+           (kLanternWaistRadius - kLanternEndRadius) * std::sin(glm::pi<float>() * t);
+}
+
+//======================================================================================================================
+// Adds one lantern per grid light and one for the pile, sharing one mesh and one material per
+// palette colour. Lanterns follow their lights through Scene::followLightLabLanterns.
+void appendLanterns(engine::Scene& scene, engine::LightLabPopulation& population) {
+    const engine::MeshId mesh = scene.addMesh(makeLightLabLantern(), "LightLab.lantern");
+    const std::array<glm::vec3, 4> palette = lightPalette();
+    std::array<engine::MaterialId, 4> materials;
+    for (size_t i = 0; i < palette.size(); ++i) {
+        engine::MaterialRecord material;
+        material.albedo = glm::vec4(palette[i] * kLanternAlbedo, 1.0f);
+        material.roughness = kLanternRoughness;
+        material.emissive = palette[i] * kLanternEmission;
+        materials[i] = scene.addMaterial(material);
+    }
+    population.lanternScalePerRange = 1.0f / kLightLabReferenceRange;
+    population.gridLanterns.reserve(population.grid.size());
+    for (size_t i = 0; i < population.grid.size(); ++i) {
+        population.gridLanterns.push_back(
+            scene.addObject({.name = "Lantern " + std::to_string(i),
+                             .mesh = mesh,
+                             .material = materials[i % materials.size()]}));
+    }
+    population.pileLantern =
+        scene.addObject({.name = "Pile lantern", .mesh = mesh, .material = materials[0]});
+}
+
 } // namespace
+
+//======================================================================================================================
+engine::MeshData makeLightLabLantern() {
+    engine::MeshData mesh;
+    const auto ringY = [](size_t ring) { return (kLanternRings[ring] - 0.5f) * kLanternHeight; };
+    // Smooth body: each ring's normal is perpendicular to the profile through its neighbours.
+    for (size_t ring = 0; ring < kLanternRings.size(); ++ring) {
+        const size_t below = ring == 0 ? 0 : ring - 1;
+        const size_t above = std::min(ring + 1, kLanternRings.size() - 1);
+        const float dr = lanternRadius(kLanternRings[above]) - lanternRadius(kLanternRings[below]);
+        const float dy = ringY(above) - ringY(below);
+        const glm::vec2 profile = glm::normalize(glm::vec2(dy, -dr));
+        const float radius = lanternRadius(kLanternRings[ring]);
+        for (uint32_t side = 0; side < kLanternSides; ++side) {
+            const float angle = glm::two_pi<float>() * float(side) / float(kLanternSides);
+            const glm::vec3 radial(std::cos(angle), 0.0f, std::sin(angle));
+            const glm::vec3 normal =
+                glm::normalize(radial * profile.x + glm::vec3(0, profile.y, 0));
+            mesh.vertices.push_back({radial.x * radius, ringY(ring), radial.z * radius, normal.x,
+                                     normal.y, normal.z, -radial.z, 0.0f, radial.x, 1.0f,
+                                     float(side) / float(kLanternSides), kLanternRings[ring]});
+        }
+    }
+    for (uint32_t ring = 0; ring + 1 < kLanternRings.size(); ++ring) {
+        for (uint32_t side = 0; side < kLanternSides; ++side) {
+            const uint32_t next = (side + 1) % kLanternSides;
+            const uint32_t a = ring * kLanternSides + side;
+            const uint32_t b = ring * kLanternSides + next;
+            const uint32_t c = a + kLanternSides;
+            const uint32_t d = b + kLanternSides;
+            mesh.indices.insert(mesh.indices.end(), {a, c, b, b, c, d});
+        }
+    }
+    // Flat caps close the body, so its inside is never visible.
+    for (const size_t ring : {size_t{0}, kLanternRings.size() - 1}) {
+        const bool top = ring != 0;
+        const float radius = lanternRadius(kLanternRings[ring]);
+        const auto first = static_cast<uint32_t>(mesh.vertices.size());
+        for (uint32_t side = 0; side < kLanternSides; ++side) {
+            const float angle = glm::two_pi<float>() * float(side) / float(kLanternSides);
+            const float x = std::cos(angle) * radius;
+            const float z = std::sin(angle) * radius;
+            mesh.vertices.push_back({x, ringY(ring), z, 0.0f, top ? 1.0f : -1.0f, 0.0f, 1.0f, 0.0f,
+                                     0.0f, 1.0f, 0.5f + x, 0.5f + z});
+        }
+        for (uint32_t side = 1; side + 1 < kLanternSides; ++side) {
+            if (top) {
+                mesh.indices.insert(mesh.indices.end(), {first, first + side + 1, first + side});
+            } else {
+                mesh.indices.insert(mesh.indices.end(), {first, first + side, first + side + 1});
+            }
+        }
+    }
+    LMX_ASSERT(mesh.indices.size() == kLightLabLanternTriangles * 3,
+               "lantern triangle count must match its declared budget");
+    return mesh;
+}
 
 //======================================================================================================================
 glm::vec3 lightLabPilePosition() {
@@ -233,6 +335,7 @@ asset::AssetResult<void> appendLightLab(engine::Scene& target, uint32_t lightCou
         auto& identities = population.grid.size() < lightCount ? population.grid : population.pile;
         identities.push_back(*added);
     }
+    appendLanterns(*scene, population);
     scene->lightLabPopulations.push_back(std::move(population));
     auto tracks = lightLabTracks(lightCount, pileCount);
     for (auto& track : tracks)
