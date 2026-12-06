@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Bake every base-color/normal image a glTF or GLB file references into a sibling Baked/*.dds.
+"""Bake every material image a glTF or GLB file references into a sibling Baked/*.dds.
 
 Usage: bake_gltf_textures.py <gltf-or-glb-path> <TextureBake-binary>
 
 Reads the file's own "materials"/"textures"/"images" arrays (no external glTF library) to find which
-image indices are bound as a baseColorTexture (--srgb) or a normalTexture (--normal-map) -- the only
-two slots Engine/Scene/Scene.cpp's ensureUploaded consumes today. Every other image (occlusion,
-metallic-roughness, emissive, ...) is left unbaked; it has no reader yet. Each selected image is
-handed to the TextureBake binary, which writes "<gltfDir>/Baked/image<N>.dds" plus its manifest --
-"image<N>" rather than the source filename because a GLB's images are embedded with no filename at
-all, and Engine/Scene/Scene.cpp's bakedDdsPath looks up by the same glTF/GLB image-array index this
-script uses. Re-running with unchanged inputs is a no-op: a bake is skipped whenever the existing
+image indices are bound to the five slots Engine/Scene/GltfScene.cpp's ensureUploaded consumes:
+baseColorTexture and emissiveTexture (--srgb), normalTexture (--normal-map), and
+metallicRoughnessTexture and occlusionTexture (--linear). An image bound to several slots takes the
+first of normal map, color, data, because the engine loads one bake per image index. Each selected
+image is handed to the TextureBake binary, which writes "<gltfDir>/Baked/image<N>.dds" plus its
+manifest -- "image<N>" rather than the source filename because a GLB's images are embedded with no
+filename at all, and GltfScene.cpp's bakedDdsPath looks up by the same glTF/GLB image-array index
+this script uses. Re-running with unchanged inputs is a no-op: a bake is skipped whenever the existing
 manifest's source hash, role-specific filter, and tool version all match.
 """
 
@@ -39,8 +40,11 @@ MIME_EXTENSION = {
 TEXTURE_BAKE_TOOL_VERSION = "1"
 ROLE_FILTER = {
     "srgb": "box-linear",
+    "linear": "box-raw",
     "normal-map": "box-normal",
 }
+# When one image is bound to several slots, the earlier role here wins.
+ROLE_PRIORITY = ("normal-map", "srgb", "linear")
 
 
 def read_glb(data: bytes) -> tuple[dict, bytes | None]:
@@ -66,27 +70,30 @@ def read_glb(data: bytes) -> tuple[dict, bytes | None]:
 
 
 def image_roles(gltf: dict) -> dict[int, str]:
-    """Maps image index -> "srgb" or "normal-map" from every used material's texture bindings."""
+    """Maps image index -> "srgb", "linear" or "normal-map" from every material's bindings."""
     textures = gltf.get("textures", [])
     roles: dict[int, str] = {}
 
-    def source_of(texture_index: int) -> int | None:
+    def bind(binding: dict | None, role: str) -> None:
+        if binding is None:
+            return
+        texture_index = binding["index"]
         if texture_index < 0 or texture_index >= len(textures):
-            return None
-        return textures[texture_index].get("source")
+            return
+        source = textures[texture_index].get("source")
+        if source is None:
+            return
+        current = roles.get(source)
+        if current is None or ROLE_PRIORITY.index(role) < ROLE_PRIORITY.index(current):
+            roles[source] = role
 
     for material in gltf.get("materials", []):
         pbr = material.get("pbrMetallicRoughness", {})
-        base_color = pbr.get("baseColorTexture")
-        if base_color is not None:
-            source = source_of(base_color["index"])
-            if source is not None:
-                roles[source] = "srgb"
-        normal = material.get("normalTexture")
-        if normal is not None:
-            source = source_of(normal["index"])
-            if source is not None:
-                roles[source] = "normal-map"
+        bind(pbr.get("baseColorTexture"), "srgb")
+        bind(material.get("emissiveTexture"), "srgb")
+        bind(material.get("normalTexture"), "normal-map")
+        bind(pbr.get("metallicRoughnessTexture"), "linear")
+        bind(material.get("occlusionTexture"), "linear")
     return roles
 
 
@@ -151,7 +158,7 @@ def texture_bake_args(texture_bake: str, gltf_path: Path, image: dict, source_na
 
 
 def bake_gltf_textures(gltf_path: Path, texture_bake: str) -> tuple[int, int]:
-    """Bakes every base-color/normal image `gltf_path` references. Returns (baked, skipped)."""
+    """Bakes every material image `gltf_path` references. Returns (baked, skipped)."""
     gltf_path = gltf_path.resolve()
     data = gltf_path.read_bytes()
     bin_chunk: bytes | None = None
@@ -177,7 +184,7 @@ def bake_gltf_textures(gltf_path: Path, texture_bake: str) -> tuple[int, int]:
             skipped_count += 1
             continue
 
-        mode_flag = "--srgb" if role == "srgb" else "--normal-map"
+        mode_flag = f"--{role}"
         if "uri" in image:
             # An external file: hand TextureBake the real path directly, no temp file needed.
             in_path = gltf_path.parent / image["uri"]

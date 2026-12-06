@@ -25,8 +25,8 @@ Status, order and per-milestone records live on the public board <https://github
   slang, Dear ImGui docking-branch commit, imgui-node-editor, pinned MIT ImGuizmo, Geist 1.7.2 (SIL OFL 1.1) and Codicons 0.0.46-24 fonts/licenses), Damaged Helmet, the CC0 Studio
   Small 09 HDRI, and the official ~78 MB Crytek Sponza OBJ+PNG archive into gitignored
   `Assets/Fetched/`, with upstream provenance/license metadata.
-  Setup deterministically converts Sponza to uncompressed core glTF, then bakes every base-color
-  and normal image referenced by Sponza and Damaged Helmet into a deterministic offline mip chain
+  Setup deterministically converts Sponza to uncompressed core glTF, then bakes every material
+  image referenced by Sponza, Damaged Helmet and the Milk Truck into a deterministic offline mip chain
   (`Tools/TextureBake`, DDS + manifest) that scene loading prefers over its in-process fallback;
   pins and hashes are in `xmake/setup.lua`. Setup re-applies the maintained ThirdParty patches
   idempotently: a tree already carrying the current patch is left alone, and one carrying an older

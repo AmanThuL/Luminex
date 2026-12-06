@@ -93,6 +93,28 @@ class BakeGltfTexturesTests(unittest.TestCase):
             self.assertNotIn(str(root), source_name)
             self.assertNotEqual(source_name, args[1])
 
+    def test_every_slot_the_engine_uploads_gets_a_bake_role(self) -> None:
+        gltf = {
+            "materials": [
+                {
+                    "pbrMetallicRoughness": {
+                        "baseColorTexture": {"index": 0},
+                        "metallicRoughnessTexture": {"index": 1},
+                    },
+                    "normalTexture": {"index": 2},
+                    "occlusionTexture": {"index": 3},
+                    "emissiveTexture": {"index": 4},
+                },
+                # A data image reused as a normal map keeps the normal-map filter.
+                {"normalTexture": {"index": 3}},
+            ],
+            "textures": [{"source": index} for index in range(5)],
+        }
+        self.assertEqual(
+            bake.image_roles(gltf),
+            {0: "srgb", 1: "linear", 2: "normal-map", 3: "normal-map", 4: "srgb"},
+        )
+
     def test_manifest_is_current_requires_source_filter_and_tool_version(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
