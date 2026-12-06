@@ -22,7 +22,7 @@
   "evidenceLimit": "All fifteen hashes were captured on the same device, release build and fixed 1280x720/32-frame BMP settings: ten lab hashes after fixture integration, five Sponza hashes re-captured from the integrated head on 2026-09-29 after two identical rounds, because no current build, including the parent, reproduced the historical schema-1 values. The re-baseline and the normalized directional rig were authorized by the owner on 2026-09-29. Original schema-1 reference and eight documents remain frozen for explicit-path replay; neither historical failures nor tolerances are erased.",
   "documents": {
     "sponza": "a5d680c622431f52022e68ceb3995f7db030cda7f52789d132e99865503647f9",
-    "material-lab": "b605c28c247f29cdae6eac55aa6ec28336a65a5857e73f30872488abc85cdbc3",
+    "material-lab": "fa3d6efcd9c84cfd76173fc58f17689917728c73668da4654516c833def864de",
     "temporal-lab": "80e6e41517c7697331c573fb89ef7e199471ab508be8299ac4689f9168a21dfa"
   },
   "images": [
@@ -66,35 +66,35 @@
       "scene": "material-lab",
       "temporal": "off",
       "renderScale": 1,
-      "sha256": "94ef7be272f935edc5f1422b43972c05381ff6421aa63822a5edf06e59ab80ce"
+      "sha256": "25c242acbbee79ea4184657aa777083de53e4196cdc65f8d25f0d44bc4c2060f"
     },
     {
       "name": "material-lab-taa-1",
       "scene": "material-lab",
       "temporal": "taa",
       "renderScale": 1,
-      "sha256": "eb88439dee8df5547503ae066b5f356e98c2c8412d1d50e862ffbb97562078a0"
+      "sha256": "5783d4f33bca145b09a8f78f27e5a779aad7748e8d794d20627f07fd89b9ce4d"
     },
     {
       "name": "material-lab-taa-0.5",
       "scene": "material-lab",
       "temporal": "taa",
       "renderScale": 0.5,
-      "sha256": "bfb0ecd30f63176e38522fe7426d030c665f62095da32ece2f90ccc681bbc68f"
+      "sha256": "a1dc1199408420080a9cb2d8d3e5c3fea02c185ec5325ccb12f7758324dda7e3"
     },
     {
       "name": "material-lab-vendor-1",
       "scene": "material-lab",
       "temporal": "metalfx",
       "renderScale": 1,
-      "sha256": "04b51903a3b73b6fa669bffb03d0a5ce68ac7cf43ca7fa33055dac972a169bbd"
+      "sha256": "99ade7e168fa7bb2a7d63fc3b4bc666c8e35236bc07cc3356f57655f3cf0d085"
     },
     {
       "name": "material-lab-vendor-0.5",
       "scene": "material-lab",
       "temporal": "metalfx",
       "renderScale": 0.5,
-      "sha256": "6f64e56c35cb04411aab1014cab13307ef30bf9a04e6fe143311d84876e42f2f"
+      "sha256": "4cb5415c6de81d695b7718584ebfc5720a8991a56850e5f49251ac02133c27f2"
     },
     {
       "name": "temporal-lab-off",
@@ -139,5 +139,15 @@
     "previousReferenceSha256": "b37bb9b89919b35a354c99945e0603547d6240a260823f707862b6296d2fe20e",
     "scope": "Five MaterialLab image hashes and three loaded-document pins only; Sponza and TemporalLab image hashes unchanged.",
     "retainedFailure": "Original standing gate10/15; Sponza MetalFX1 paired39/40 total Sponza, one parent-only second hash; no tolerance added."
+  },
+  "c1MaterialLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the studio look; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.2/parity-round1/parity.json",
+    "previousReference": "../Luminex-evidence/c1/c1.2/previous-reference.json",
+    "previousReferenceSha256": "c85fc35aabac58cb6f73676d34750aeed78f141b6eafa2ef7fdf96402c141686",
+    "scope": "Five MaterialLab image hashes and the MaterialLab document pin only; Sponza and TemporalLab rows unchanged.",
+    "repeatability": "Four complete rounds produced identical hashes for all fifteen cases, two before and two after baking the catalog assets' data and emissive images.",
+    "retainedFailure": "On the capturing machine the unchanged Sponza and TemporalLab TAA and MetalFX rows (eight cases) do not reproduce their recorded hashes with main's code; Off rows do. The drift is repeatable and predates this update; no hash or tolerance was changed for it. The parent MaterialLab document still reproduces its recorded Off and TAA hashes on the same machine."
   }
 }

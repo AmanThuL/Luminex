@@ -7,7 +7,7 @@
   "scenes": [
     {
       "name": "MaterialLab",
-      "nodes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 41, 42]
+      "nodes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54]
     }
   ],
   "nodes": [
@@ -460,6 +460,162 @@
           "enabled": true
         }
       }
+    },
+    {
+      "name": "Studio",
+      "translation": [16.516684, -3.8865, -10.736144],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/studio-set/studio-set.glb",
+            "sha256": "cc294abc5b7003860c165623a64973659e92947b0b9cc5418b751745e2318328"
+          }
+        }
+      }
+    },
+    {
+      "name": "Sector Dial",
+      "translation": [-3.37, -3.025, 2.2],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/sector-dial/sector-dial.glb",
+            "sha256": "fa4b9cd57a27ca55d958eef0bd965a56caa1dec70563b3b37da6bb31dadd64ee"
+          }
+        }
+      }
+    },
+    {
+      "name": "Bench Telescope",
+      "translation": [-1.2, -3.395, 3.1],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/bench-telescope/bench-telescope.glb",
+            "sha256": "8bd50d660df61c84abade3cf7073ba9d7a438cd84a81d7aabce9191f8dffd4a8"
+          }
+        }
+      }
+    },
+    {
+      "name": "Brass Sextant",
+      "translation": [0.1, -3.235, 2.75],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/brass-sextant/brass-sextant.glb",
+            "sha256": "f959acf3583df2144cbe40e9e239235d63c3490e3b55899af392d2f93ca5601f"
+          }
+        }
+      }
+    },
+    {
+      "name": "Marble Bust",
+      "translation": [1.6, -3.255, 2.96],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/marble-bust/marble-bust.glb",
+            "sha256": "4dcc8398dc4b875bb1e886435264678da8375426c05ca380554b340790e6f049"
+          }
+        }
+      }
+    },
+    {
+      "name": "Crackle Vase",
+      "translation": [3.3, -3.025, 2.5],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/crackle-vase/crackle-vase.glb",
+            "sha256": "a66f5358c11338d163470d117f00967c27f0fdf781463669df4e9ef3aa63a4a1"
+          }
+        }
+      }
+    },
+    {
+      "name": "Leather Satchel",
+      "translation": [-4.31, -2.383, -1.5],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/leather-satchel/leather-satchel.glb",
+            "sha256": "a19fb477cf23ba66818eeb149a58a1a45298a1754ed0a7b70c88c7368432cf01"
+          }
+        }
+      }
+    },
+    {
+      "name": "Cast Iron Vise",
+      "translation": [-4.27, -2.383, -2.57],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/cast-iron-vise/cast-iron-vise.glb",
+            "sha256": "4c33f4fef6f534dcb504fedc4c03bf0b7e45cd44c067434420f78270aecc844a"
+          }
+        }
+      }
+    },
+    {
+      "name": "Gilt Wood Mask",
+      "translation": [4.78, -2.383, -0.2],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/gilt-wood-mask/gilt-wood-mask.glb",
+            "sha256": "9f563613a8ab05ab3fbbc7a0f16fd60a14cdff4b3d20a11b052ad71838879fd5"
+          }
+        }
+      }
+    },
+    {
+      "name": "Rope Basket",
+      "translation": [-4.3, -2.383, -0.49],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/rope-basket/rope-basket.glb",
+            "sha256": "400992fcef4080dac36393b312d80d00cc5287fc7808511d9e882477abe5ad78"
+          }
+        }
+      }
+    },
+    {
+      "name": "Valve Radio",
+      "translation": [4.88, -2.383, -2.34],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/valve-radio/valve-radio.glb",
+            "sha256": "f446310937df4d66b36aca16871f651d87a1dc7d7f40b5de5bc17058e8b5a6cd"
+          }
+        }
+      }
+    },
+    {
+      "name": "Potted Fern",
+      "translation": [-4.28, -2.383, 1.57],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/material-lab/potted-fern/potted-fern.glb",
+            "sha256": "f1c1516b4edebc95cff5d007332bd74459ef86b8fcb9f6f9957af731255c271d"
+          }
+        }
+      }
     }
   ],
   "cameras": [
@@ -476,59 +632,59 @@
   "buffers": [
     {
       "uri": "material-lab.scene.geometry.bin",
-      "byteLength": 74736
+      "byteLength": 79824
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 49200,
+      "byteLength": 53136,
       "byteStride": 48,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 49200,
-      "byteLength": 23808,
+      "byteOffset": 53136,
+      "byteLength": 24960,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteOffset": 73008,
+      "byteOffset": 78096,
       "byteLength": 192,
       "byteStride": 48,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 73200,
+      "byteOffset": 78288,
       "byteLength": 24,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteOffset": 73224,
+      "byteOffset": 78312,
       "byteLength": 192,
       "byteStride": 48,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 73416,
+      "byteOffset": 78504,
       "byteLength": 24,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteOffset": 73440,
+      "byteOffset": 78528,
       "byteLength": 1152,
       "byteStride": 48,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 74592,
+      "byteOffset": 79680,
       "byteLength": 144,
       "target": 34963
     }
@@ -538,37 +694,37 @@
       "bufferView": 0,
       "byteOffset": 0,
       "componentType": 5126,
-      "count": 1025,
+      "count": 1107,
       "type": "VEC3",
       "min": [-0.5, -0.5, -0.5],
-      "max": [0.5, 0.5, 0.5]
+      "max": [0.5, 0.5, 0.468]
     },
     {
       "bufferView": 0,
       "byteOffset": 12,
       "componentType": 5126,
-      "count": 1025,
+      "count": 1107,
       "type": "VEC3"
     },
     {
       "bufferView": 0,
       "byteOffset": 24,
       "componentType": 5126,
-      "count": 1025,
+      "count": 1107,
       "type": "VEC4"
     },
     {
       "bufferView": 0,
       "byteOffset": 40,
       "componentType": 5126,
-      "count": 1025,
+      "count": 1107,
       "type": "VEC2"
     },
     {
       "bufferView": 1,
       "byteOffset": 0,
       "componentType": 5125,
-      "count": 5952,
+      "count": 6240,
       "type": "SCALAR"
     },
     {
@@ -2001,7 +2157,7 @@
         "max": [35.25, 3.5, 27]
       },
       "contentHashes": {
-        "material-lab.scene.geometry.bin": "a7e039fde1cf7d11fba435521005604c90ab8adbf48e31daf821a4709bea924a",
+        "material-lab.scene.geometry.bin": "378515ca713e3d502af458ac610d3d83a12cca1c44636acda15cad510f2e4ee9",
         "material-lab.scene.textures/ramp.png": "2394039a325859dc6dbe53feb91d9b6218d3be6c4b71e837795654df0c33df81",
         "material-lab.scene.textures/normal.png": "17d8daf4e7369abc7aee326c2fb94e53fa8e73144d6ae88091dc9e51a2dec4bb",
         "material-lab.scene.textures/checker.png": "2b0f7c7943ad08b901d45dd4ae986a566003eb7e8a20955603a29bb1e3ee976d"
