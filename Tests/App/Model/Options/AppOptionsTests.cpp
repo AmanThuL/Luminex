@@ -148,6 +148,7 @@ TEST_CASE("app options reject unknown arguments", "[app][options]") {
             "[--visibility <cull|off>] [--classify <cpu|gpu>] [--classify-check] "
             "[--submission <direct|indirect|batched>] "
             "[--lab-instances <1..1048576>] [--lab-occluders <0..1024>] "
+            "[--lab-layout <ground|lattice>] "
             "[--lab-lights <1..4096>] [--lab-light-pile <0..4096>] "
             "[--light-check] [--light-view <off|count|overflow|missed>] [--local-lights "
             "<off|direct|clustered>] [--local-light-rig <on|off>] "

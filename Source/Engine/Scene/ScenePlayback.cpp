@@ -10,11 +10,13 @@
 #include "Engine/Asset/Model/SceneAnimation.h"
 #include "Engine/Lights/LocalLight.h"
 #include "Engine/Scene/DrawItem.h"
+#include "Engine/Scene/SceneStorage.h"
 #include "Engine/View/Camera.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <optional>
@@ -215,6 +217,59 @@ void Scene::animate(double seconds, double assetSeconds) {
             object->scale = pose->scale;
         });
     }
+    followLightLabLanterns();
+}
+
+//======================================================================================================================
+void Scene::followLightLabLanterns() {
+    m_hiddenLanterns.clear();
+    if (std::ranges::none_of(lightLabPopulations, [](const LightLabPopulation& population) {
+            return !population.gridLanterns.empty() || population.pileLantern;
+        })) {
+        return;
+    }
+    // One slot index per call keeps thousands of lanterns linear; tryObject searches the list.
+    std::vector<SceneObject*> bySlot(m_storage->instances.size(), nullptr);
+    for (SceneObject& object : objects) {
+        bySlot[object.id.slot] = &object;
+    }
+    const auto place = [&](InstanceId lantern, const LocalLight* source, float scalePerRange) {
+        SceneObject* object = lantern.slot < bySlot.size() ? bySlot[lantern.slot] : nullptr;
+        if (!object || object->id != lantern) {
+            return;
+        }
+        if (!source || !source->enabled) {
+            m_hiddenLanterns.insert(lantern.slot);
+            return;
+        }
+        object->position = source->position;
+        object->scale = glm::vec3(source->range * scalePerRange);
+    };
+    for (const LightLabPopulation& population : lightLabPopulations) {
+        LMX_ASSERT(population.gridLanterns.empty() ||
+                       population.gridLanterns.size() == population.grid.size(),
+                   "grid lanterns must align with grid lights");
+        for (size_t i = 0; i < population.gridLanterns.size(); ++i) {
+            place(population.gridLanterns[i], light(population.grid[i]),
+                  population.lanternScalePerRange);
+        }
+        if (population.pileLantern) {
+            const LocalLight* lit = nullptr;
+            for (const LightId id : population.pile) {
+                const LocalLight* candidate = light(id);
+                if (candidate && candidate->enabled) {
+                    lit = candidate;
+                    break;
+                }
+            }
+            place(*population.pileLantern, lit, population.lanternScalePerRange);
+        }
+    }
+}
+
+//======================================================================================================================
+bool Scene::lanternHidden(InstanceId id) const {
+    return tryObject(id) && m_hiddenLanterns.contains(id.slot);
 }
 
 //======================================================================================================================

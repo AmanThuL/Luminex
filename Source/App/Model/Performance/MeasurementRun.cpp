@@ -25,8 +25,12 @@ bool validTime(double value) {
 //======================================================================================================================
 MeasurementPopulation measurementPopulation(const engine::Scene& scene) {
     return {.objects = static_cast<uint32_t>(scene.objects.size()),
-            .enabledObjects = static_cast<uint32_t>(std::ranges::count_if(
-                scene.objects, [](const auto& object) { return object.enabled; })),
+            // A lantern whose LightLab light is disabled or absent declares as disabled.
+            .enabledObjects = static_cast<uint32_t>(
+                std::ranges::count_if(scene.objects,
+                                      [&scene](const auto& object) {
+                                          return object.enabled && !scene.lanternHidden(object.id);
+                                      })),
             .localLights = static_cast<uint32_t>(scene.localLights().size()),
             .enabledLocalLights = scene.enabledLightCount(),
             .directionalLights = static_cast<uint32_t>(std::size(scene.lights)),

@@ -207,7 +207,7 @@ TEST_CASE("document instantiation applies initial object effective flags before 
             if (node.asset || node.generator)
                 node.enabled = false;
             if (node.generator)
-                node.generator->params = {{"instances", 3}, {"occluders", 0}};
+                node.generator->params = {{"instances", 3.0}, {"occluders", 0.0}};
         }
         const auto path = std::filesystem::current_path() / "SceneDocumentsGpu" /
                           (std::string(id) + "-disabled.scene.gltf");

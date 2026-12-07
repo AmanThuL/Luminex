@@ -47,13 +47,25 @@ TEST_CASE("Occlusion options preserve defaults and enforce coherent GPU diagnost
         {"--classify", "gpu", "--occlusion", "on", "--hzb-level", "0", "--temporal-view", "motion"},
         {"--lab-occluders", "1"},
         {"--scene", "visibility-lab", "--lab-occluders", "1025"},
-        {"--scene", "visibility-lab", "--lab-occluders", "-1"}};
+        {"--scene", "visibility-lab", "--lab-occluders", "-1"},
+        {"--lab-layout", "lattice"},
+        {"--scene", "visibility-lab", "--lab-layout"},
+        {"--scene", "visibility-lab", "--lab-layout", "cube"}};
     for (const auto& args : invalid) {
         CAPTURE(args);
         REQUIRE_FALSE(app::parseAppOptions(args));
     }
     const std::array<std::string_view, 2> off{"--occlusion", "off"};
     REQUIRE(app::parseAppOptions(off));
+    REQUIRE_FALSE(defaults->generatorOverrides.layout);
+    for (const auto [word, layout] : {std::pair{"ground", scenes::VisibilityLabLayout::Ground},
+                                      std::pair{"lattice", scenes::VisibilityLabLayout::Lattice}}) {
+        const std::array<std::string_view, 4> args{"--scene", "visibility-lab", "--lab-layout",
+                                                   word};
+        const auto chosen = app::parseAppOptions(args);
+        REQUIRE(chosen);
+        REQUIRE(chosen->generatorOverrides.layout == layout);
+    }
 }
 
 //======================================================================================================================

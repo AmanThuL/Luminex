@@ -308,7 +308,7 @@ TEST_CASE("Instantiation captures generated own flags before an off ancestor mas
     auto device = gpu->device();
     const engine::SceneGenerator generator =
         [](engine::Scene& scene, const asset::DocGenerator&,
-           const engine::EnvironmentHook&) -> asset::AssetResult<void> {
+           engine::GeneratorContext&) -> asset::AssetResult<void> {
         const auto mesh = scene.addMesh(engine::makeCube(), "lmx.test.enabled.cube");
         const auto material = scene.addMaterial({});
         for (bool enabled : {true, false}) {

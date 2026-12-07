@@ -139,9 +139,7 @@ int runMeasurement(const AppOptions& options) {
     plan.lightCheck = options.lightCheck;
     plan.lightDebugView = lightDebugViewName(options.lightDebugView);
     MeasurementRun run;
-    scenes::SceneLibrary library(
-        gpu, options.generatorOverrides.instances, options.generatorOverrides.occluders,
-        options.generatorOverrides.lights, options.generatorOverrides.pile);
+    scenes::SceneLibrary library(gpu, options.generatorOverrides);
     auto loaded = library.get(options.initialScene);
     if (!loaded) {
         run.start(plan, collectMeasurementProvenance(gpu.device()));

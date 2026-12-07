@@ -7,6 +7,7 @@
 
 #include "Engine/Scene/SceneInstantiate.h"
 
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -28,6 +29,12 @@ private:
                                                           std::span<const uint32_t>,
                                                           DocumentContentBinding&);
 };
+
+/// Builds the rigid track a document node's TRS channels describe on their shared key grid, holding
+/// unanimated components at the node's authored TRS; empty for a node without TRS channels. The
+/// document must have passed prepareSceneDocument. The returned objectIndex is zero.
+std::optional<asset::RigidTrack> documentNodeTrack(const asset::SceneDocument& document,
+                                                   uint32_t node);
 
 /// Uploads each geometry, image and material once, then appends meshNodes in the supplied order.
 /// The document must have passed reader validation and prepareSceneDocument; binding is retained

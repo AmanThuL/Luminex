@@ -140,8 +140,10 @@ all animation clips. The [document guide](../guides/scene-documents.md) describe
 overrides, cameras, lights and required HDRI content before GPU creation, then constructs a replacement `LoadedScene`. It carries the scene,
 loaded document, path/hash and `SceneBinding`. Bindings distinguish document nodes, imported
 source nodes (including empty ancestors), primitive instances and generated subjects. Imported
-node pose/enabled edits fan out to every primitive of that source node. Resource creation retains
-asset order, the generator's environment attachment point and document light order. Engine calls
+node pose/enabled edits fan out to every primitive of that source node. Placements of one URI
+and hash decode once and share uploaded meshes, materials and textures, with per-placement
+instances, bindings, tracks and clips. Preflight composes an animated root carrier group's keys
+into rigid tracks for the placements beneath it. Resource creation retains asset order, the generator's environment attachment point and document light order. Engine calls
 an injected generator lookup; it names no Scenes symbol.
 
 `Source/Scenes` owns `SceneLibrary`, the generator registry and six catalog documents under
@@ -150,8 +152,12 @@ an injected generator lookup; it names no Scenes symbol.
 `xmake setup --san-miguel`; its document owns the 12-second rail. Sponza's document owns sixteen
 local lights and its 120-second tour. MaterialLab references Damaged Helmet, and TemporalLab
 references Milk Truck; their former standalone catalog IDs have retired. MaterialLab, TemporalLab and LightLab save
-object meshes/materials/images in schema 2 documents. VisibilityLab retains generated geometry,
-and LightLab retains generated lights and closed-form orbits in Scenes. CLI generator parameters and
+object meshes/materials/images in schema 2 documents. VisibilityLab retains generated geometry: a ground or lattice layout drawn from palette files the
+generator's parameters name (decoded once in preflight, sharing identical textures scene-wide),
+falling back to primitives when those optional files are absent,
+and LightLab retains generated lights, closed-form orbits and one lantern instance per grid light
+plus one for the pile in Scenes; `Scene` places each lantern at its light's position and range and
+hides it while the light is disabled or removed, without changing the lantern's own flag. CLI generator parameters and
 `--local-light-rig` apply session overrides without changing authored document values.
 
 `SessionDocumentState` retains own flags, the immutable imported-pose baseline and an explicitly

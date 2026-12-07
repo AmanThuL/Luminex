@@ -261,6 +261,10 @@ std::vector<std::string> settingsToArguments(const EditorRenderSettings& setting
         add("--lab-instances", std::to_string(*startup.generatorOverrides.instances));
     if (startup.generatorOverrides.occluders)
         add("--lab-occluders", std::to_string(*startup.generatorOverrides.occluders));
+    if (startup.generatorOverrides.layout)
+        add("--lab-layout",
+            *startup.generatorOverrides.layout == scenes::VisibilityLabLayout::Lattice ? "lattice"
+                                                                                       : "ground");
     if (startup.generatorOverrides.lights)
         add("--lab-lights", std::to_string(*startup.generatorOverrides.lights));
     if (startup.generatorOverrides.pile)

@@ -6,18 +6,23 @@
 #include "Engine/Scene/SceneInstantiate.h"
 
 #include "Core/Diagnostics/Assert.h"
+#include "Core/Diagnostics/Log.h"
 #include "Core/IO/File.h"
 #include "Core/Util/Sha256.h"
 #include "Engine/Asset/Document/Orientation.h"
 #include "Engine/Asset/Image/HdrEnvironment.h"
 #include "Engine/Lights/LocalLightMath.h"
+#include "Engine/Scene/SceneDocumentContent.h"
 
 #include <algorithm>
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <limits>
+#include <map>
 #include <optional>
+#include <string>
 #include <utility>
+#include <variant>
 
 namespace lmx::engine {
 namespace {
@@ -48,6 +53,15 @@ asset::AssetResult<std::filesystem::path> checkedReference(const std::filesystem
         return std::unexpected(
             malformed(pointer + "/sha256", "content hash differs for '" + path.string() + "'"));
     return path;
+}
+//======================================================================================================================
+// An optional reference whose file cannot be read is absent rather than an error; any other
+// failure, including a hash mismatch on a file that is present, still fails preflight.
+bool absentOptional(const asset::AssetError& error, bool optional, const std::string& uri) {
+    if (!optional || error.code != asset::AssetErrorCode::NotFound)
+        return false;
+    LMX_LOG_WARN("optional scene asset '{}' is absent; continuing without it", uri);
+    return true;
 }
 //======================================================================================================================
 std::vector<int32_t> parents(const asset::SceneDocument& document) {
@@ -98,6 +112,29 @@ bool collapsedScale(glm::vec3 start, glm::vec3 end) {
         }
     }
     return false;
+}
+//======================================================================================================================
+// A carrier is a plain group whose descendants are asset placements and groups only, so its rigid
+// track can be composed into those placements' instance tracks.
+std::optional<std::string> carrierProblem(const asset::SceneDocument& doc, uint32_t node) {
+    const auto& carrier = doc.nodes[node];
+    if (carrier.mesh || carrier.camera || carrier.light || carrier.generator || carrier.asset)
+        return "runtime document animation supports only the selected camera, mesh nodes or "
+               "carrier groups of asset placements";
+    bool placements = false;
+    std::vector<uint32_t> pending(carrier.children.begin(), carrier.children.end());
+    while (!pending.empty()) {
+        const auto& value = doc.nodes[pending.back()];
+        pending.pop_back();
+        if (value.mesh || value.camera || value.light || value.generator)
+            return "carrier groups may contain only asset placements and groups";
+        placements = placements || value.asset.has_value();
+        pending.insert(pending.end(), value.children.begin(), value.children.end());
+    }
+    if (!placements)
+        return "runtime document animation supports only the selected camera, mesh nodes or "
+               "carrier groups of asset placements";
+    return std::nullopt;
 }
 //======================================================================================================================
 asset::AssetResult<void> prepareMeshContent(const asset::SceneDocument& doc,
@@ -194,11 +231,14 @@ asset::AssetResult<void> prepareDocumentAnimations(const asset::SceneDocument& d
                 emissive[*channel.material] = true;
                 continue;
             }
-            if (doc.nodes[channel.node].mesh) {
+            const bool carrier = channel.node != doc.camera && !doc.nodes[channel.node].mesh &&
+                                 !carrierProblem(doc, channel.node);
+            if (doc.nodes[channel.node].mesh || carrier) {
                 if (parent[channel.node] >= 0)
                     return std::unexpected(asset::AssetError{
                         asset::AssetErrorCode::Unsupported,
-                        pointer + "/target/node: animated mesh nodes must be scene roots"});
+                        pointer + "/target/node: animated mesh and carrier nodes must be scene "
+                                  "roots"});
                 auto& clock = clocks[channel.node];
                 if (clock && (clock->sampleRate != animation.sampleRate ||
                               clock->keyCount != animation.keyCount || clock->step != channel.step))
@@ -223,10 +263,9 @@ asset::AssetResult<void> prepareDocumentAnimations(const asset::SceneDocument& d
                 continue;
             }
             if (channel.node != doc.camera)
-                return std::unexpected(
-                    asset::AssetError{asset::AssetErrorCode::Unsupported,
-                                      pointer + "/target/node: runtime document animation supports "
-                                                "only the selected camera or mesh nodes"});
+                return std::unexpected(asset::AssetError{
+                    asset::AssetErrorCode::Unsupported,
+                    pointer + "/target/node: " + *carrierProblem(doc, channel.node)});
             if (channel.path == asset::DocChannelPath::Scale)
                 return std::unexpected(asset::AssetError{
                     asset::AssetErrorCode::Unsupported,
@@ -269,6 +308,16 @@ asset::AssetResult<void> prepareDocumentAnimations(const asset::SceneDocument& d
                 clock->pointer + ": rigid scale keys or interpolation can collapse two axes"});
     }
     return {};
+}
+//======================================================================================================================
+asset::GltfScene placementTables(const asset::GltfScene& source) {
+    asset::GltfScene tables;
+    tables.nodes = source.nodes;
+    tables.clips = source.clips;
+    tables.instances = source.instances;
+    tables.tracks = source.tracks;
+    tables.animationDuration = source.animationDuration;
+    return tables;
 }
 //======================================================================================================================
 asset::AssetResult<void> prepareLights(const asset::SceneDocument& document,
@@ -514,19 +563,41 @@ prepareSceneDocument(const asset::SceneDocument& document,
                         "/scale: generator roots and ancestors must have identity transforms"});
         }
     }
+    std::vector<bool> carried(count, false);
+    for (const auto& animation : document.animations)
+        for (const auto& channel : animation.channels)
+            if (channel.path != asset::DocChannelPath::EmissiveStrength &&
+                channel.node != document.camera && !document.nodes[channel.node].mesh)
+                carried[channel.node] = true;
+    // Placements naming the same file decode it once. Later placements copy only the per-placement
+    // source tables, taken before the first placement composes its document transform into them.
+    std::map<std::pair<std::string, std::string>, std::pair<uint32_t, asset::GltfScene>> decoded;
     for (size_t i = 0; i < count; ++i) {
         const auto& node = document.nodes[i];
         if (!node.asset)
             continue;
         const std::string pointer = "/nodes/" + std::to_string(i) + "/extensions/LMX_scene";
-        auto path =
-            checkedReference(assetsRoot, node.asset->uri, node.asset->sha256, pointer + "/asset");
-        if (!path)
-            return std::unexpected(path.error());
-        auto source = asset::loadGltf(path->string());
-        if (!source)
-            return std::unexpected(malformed(pointer + "/asset/uri", source.error().message));
-        PreparedDocumentAsset asset{.path = *path, .source = std::move(*source)};
+        PreparedDocumentAsset asset;
+        const auto key = std::pair{node.asset->uri, node.asset->sha256};
+        if (const auto found = decoded.find(key); found != decoded.end()) {
+            asset.path = prepared.assets[found->second.first]->path;
+            asset.source = found->second.second;
+            asset.sharedWith = found->second.first;
+        } else {
+            auto path = checkedReference(assetsRoot, node.asset->uri, node.asset->sha256,
+                                         pointer + "/asset");
+            if (!path && absentOptional(path.error(), node.asset->optional, node.asset->uri))
+                continue;
+            if (!path)
+                return std::unexpected(path.error());
+            auto source = asset::loadGltf(path->string());
+            if (!source)
+                return std::unexpected(malformed(pointer + "/asset/uri", source.error().message));
+            asset.path = *path;
+            asset.source = std::move(*source);
+            decoded.emplace(key,
+                            std::pair{static_cast<uint32_t>(i), placementTables(asset.source)});
+        }
         asset.enabled.assign(asset.source.nodes.size(), true);
         asset.effective.resize(asset.enabled.size());
         for (size_t o = 0; o < node.overrides.size(); ++o) {
@@ -564,11 +635,51 @@ prepareSceneDocument(const asset::SceneDocument& document,
         std::vector<size_t> chain;
         for (int32_t p = static_cast<int32_t>(i); p >= 0; p = parent[static_cast<size_t>(p)])
             chain.push_back(static_cast<size_t>(p));
+        glm::mat4 belowCarrier(1.0f);
         for (auto p = chain.rbegin(); p != chain.rend(); ++p) {
             const auto& transform = document.nodes[*p];
-            asset.rootWorld *= glm::translate(glm::mat4(1), transform.translation) *
-                               glm::mat4_cast(transform.rotation) *
-                               glm::scale(glm::mat4(1), transform.scale);
+            const glm::mat4 local = glm::translate(glm::mat4(1), transform.translation) *
+                                    glm::mat4_cast(transform.rotation) *
+                                    glm::scale(glm::mat4(1), transform.scale);
+            asset.rootWorld *= local;
+            if (p != chain.rbegin())
+                belowCarrier *= local;
+            if (transform.motion == asset::DocMotion::Invalid)
+                asset.motion = MotionClass::Invalid;
+        }
+        if (carried[chain.back()]) {
+            asset.carrier = static_cast<uint32_t>(chain.back());
+            if (!asset.source.clips.empty())
+                return std::unexpected(asset::AssetError{
+                    asset::AssetErrorCode::Unsupported,
+                    pointer + "/asset: a placement beneath an animated carrier cannot also play "
+                              "its own clips"});
+            if (std::ranges::any_of(node.overrides,
+                                    [](const auto& o) { return o.pose.has_value(); }))
+                return std::unexpected(asset::AssetError{
+                    asset::AssetErrorCode::Unsupported,
+                    pointer + "/overrides: the animated carrier owns every pose beneath it"});
+            auto carrierTrack = documentNodeTrack(document, *asset.carrier);
+            LMX_ASSERT(carrierTrack.has_value(), "an animated carrier has a rigid track");
+            for (uint32_t instance = 0; instance < asset.source.instances.size(); ++instance) {
+                const glm::mat4 local = belowCarrier * asset.source.instances[instance].world;
+                asset::RigidTrack track{.objectIndex = instance, .step = carrierTrack->step};
+                track.keys.reserve(carrierTrack->keys.size());
+                for (const auto& key : carrierTrack->keys) {
+                    const auto pose = decomposeTransform(
+                        glm::translate(glm::mat4(1), key.translation) *
+                        glm::mat4_cast(key.rotation) * glm::scale(glm::mat4(1), key.scale) * local);
+                    if (!pose)
+                        return std::unexpected(malformed(
+                            pointer + "/asset", "carried world pose cannot be decomposed"));
+                    track.keys.push_back({.time = key.time,
+                                          .translation = pose->position,
+                                          .rotation = glm::quat_cast(glm::mat3(composeTransform(
+                                              {{}, pose->eulerDegrees, glm::vec3(1)}))),
+                                          .scale = pose->scale});
+                }
+                asset.carrierTracks.push_back(std::move(track));
+            }
         }
         if (auto phases =
                 validateIndependentAssetClips(asset.source, asset.rootWorld, pointer + "/asset");
@@ -606,9 +717,50 @@ prepareSceneDocument(const asset::SceneDocument& document,
                 }
         prepared.assets[i] = std::move(asset);
     }
+    prepared.generatorFiles.resize(count);
+    std::map<std::pair<std::string, std::string>, PreparedGeneratorFile*> generatorDecoded;
+    for (size_t i = 0; i < count; ++i) {
+        if (!document.nodes[i].generator)
+            continue;
+        for (const auto& [name, value] : document.nodes[i].generator->params) {
+            const auto* files = std::get_if<std::vector<asset::DocAsset>>(&value);
+            if (!files)
+                continue;
+            auto& list = prepared.generatorFiles[i][name];
+            for (size_t f = 0; f < files->size(); ++f) {
+                const auto& file = (*files)[f];
+                const std::string pointer = "/nodes/" + std::to_string(i) +
+                                            "/extensions/LMX_scene/generator/params/" + name + "/" +
+                                            std::to_string(f);
+                const auto key = std::pair{file.uri, file.sha256};
+                if (const auto found = generatorDecoded.find(key);
+                    found != generatorDecoded.end()) {
+                    list.push_back(found->second);
+                    continue;
+                }
+                auto path = checkedReference(assetsRoot, file.uri, file.sha256, pointer);
+                if (!path && absentOptional(path.error(), file.optional, file.uri)) {
+                    list.push_back(nullptr);
+                    continue;
+                }
+                if (!path)
+                    return std::unexpected(path.error());
+                auto source = asset::loadGltf(path->string());
+                if (!source)
+                    return std::unexpected(malformed(pointer + "/uri", source.error().message));
+                auto& decodedFile = prepared.decodedGeneratorFiles.emplace_back(
+                    std::make_unique<PreparedGeneratorFile>(
+                        PreparedGeneratorFile{*path, std::move(*source)}));
+                generatorDecoded.emplace(key, decodedFile.get());
+                list.push_back(decodedFile.get());
+            }
+        }
+    }
     if (const auto& hdri = document.look.environment.hdri) {
         const std::string pointer = "/extensions/LMX_scene/look/environment/hdri";
         auto path = checkedReference(assetsRoot, hdri->uri, hdri->sha256, pointer);
+        if (!path && absentOptional(path.error(), hdri->optional, hdri->uri))
+            return prepared;
         if (!path)
             return std::unexpected(path.error());
         auto image = asset::loadRadianceHdr(path->string());

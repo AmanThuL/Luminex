@@ -45,7 +45,7 @@ struct SceneLook {
         bool operator==(const Bloom&) const = default;
     };
 
-    /// A required HDRI file with its conversion settings and content identity.
+    /// An HDRI file with its conversion settings and content identity.
     struct Hdri {
         /// Decoded filesystem path relative to Assets/; JSON reading/writing decodes/encodes once.
         std::string uri;
@@ -54,6 +54,9 @@ struct SceneLook {
         float scale = 0.25f;           ///< Scene-linear radiance multiplier.
         uint32_t faceSize = 128;       ///< Sky and reflection cubemap face extent.
         uint32_t diffuseFaceSize = 32; ///< Diffuse-convolution source face extent.
+        /// A missing optional file falls back to the neutral sky with a warning; a present file
+        /// must still match its hash.
+        bool optional = false;
         /// Compares the complete authored values without tolerance.
         bool operator==(const Hdri&) const = default;
     };

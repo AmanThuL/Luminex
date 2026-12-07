@@ -2,6 +2,8 @@
 #include "Scenes/SceneDocuments.h"
 #include <catch2/catch_test_macros.hpp>
 
+#include <filesystem>
+
 namespace lmx::test {
 //======================================================================================================================
 inline uint32_t documentGeneratorNode(const asset::SceneDocument& document, std::string_view name) {
@@ -30,6 +32,15 @@ inline uint32_t documentAssetNode(const asset::SceneDocument& document, std::str
     return *found;
 }
 //======================================================================================================================
+/// Removes a document saved by an earlier run with every companion, so a stale immutable geometry
+/// companion from a previous catalog revision cannot refuse the next save.
+inline void removeSavedDocument(const std::filesystem::path& path) {
+    std::filesystem::remove(path);
+    std::filesystem::remove(std::filesystem::path(path).replace_extension(".bin"));
+    std::filesystem::remove(std::filesystem::path(path).replace_extension(".geometry.bin"));
+    std::filesystem::remove_all(std::filesystem::path(path).replace_extension(".textures"));
+}
+//======================================================================================================================
 inline asset::AssetResult<std::unique_ptr<engine::Scene>>
 loadCatalogScene(rojoRHI::Device& device, std::string_view id, std::optional<uint32_t> first = {},
                  std::optional<uint32_t> second = {}) {
@@ -50,6 +61,36 @@ loadCatalogScene(rojoRHI::Device& device, std::string_view id, std::optional<uin
         return std::unexpected(loaded.error());
     return std::move(loaded->scene);
 }
+//======================================================================================================================
+// Loads the catalog document with `layout`; without `pack`, every pack reference is dropped so
+// the generator draws its original primitives, as on a checkout that lacks the pack.
+inline asset::AssetResult<std::unique_ptr<engine::Scene>>
+loadVisibilityVariant(rojoRHI::Device& device, uint32_t instances, uint32_t occluders,
+                      scenes::VisibilityLabLayout layout, bool pack) {
+    auto document = scenes::readCatalogDocument("visibility-lab");
+    REQUIRE(document);
+    auto& params =
+        document->nodes[documentGeneratorNode(*document, "visibility-lab")].generator->params;
+    if (!pack) {
+        std::erase_if(params, [](const auto& param) {
+            return std::holds_alternative<std::vector<asset::DocAsset>>(param.second);
+        });
+        for (auto& node : document->nodes)
+            node.asset.reset();
+        document->look.environment.hdri.reset();
+    }
+    const auto path = std::filesystem::current_path() / "SceneDocuments" /
+                      (std::string("visibility-") + (pack ? "pack" : "primitives") + ".scene.gltf");
+    std::filesystem::create_directories(path.parent_path());
+    removeSavedDocument(path);
+    REQUIRE(asset::saveSceneDocument(*document, path));
+    auto loaded = scenes::loadSceneDocument(
+        device, path, {.instances = instances, .occluders = occluders, .layout = layout});
+    if (!loaded)
+        return std::unexpected(loaded.error());
+    return std::move(loaded->scene);
+}
+
 //======================================================================================================================
 inline engine::Scene catalogCamera(std::string_view id) {
     auto document = scenes::readCatalogDocument(id);

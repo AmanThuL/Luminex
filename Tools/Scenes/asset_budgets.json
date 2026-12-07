@@ -1,0 +1,42 @@
+{
+  "allowedExtensions": ["KHR_materials_emissive_strength"],
+  "classes": {
+    "hero": {"triangles": 100000, "vertices": 90000, "materials": 2},
+    "feature": {"triangles": 80000, "vertices": 75000, "materials": 3},
+    "ordinary": {"triangles": 10000, "vertices": 9000, "materials": 3},
+    "goods": {"triangles": 3000, "vertices": 2500, "materials": 1},
+    "statue": {"triangles": 1200, "vertices": 900, "materials": 1},
+    "sculpt": {"triangles": 1000000, "vertices": null, "materials": 1},
+    "lantern": {"triangles": 120, "vertices": 100, "materials": 1},
+    "set": {"triangles": null, "vertices": null, "materials": null}
+  },
+  "kinds": {
+    "static": "set",
+    "hero prop": "hero",
+    "signature instrument": "feature",
+    "signature mechanism": "feature",
+    "feature mechanism": "feature",
+    "dressing prop": "ordinary",
+    "ordinary prop": "ordinary",
+    "probe replacement": "ordinary",
+    "thin probe": "ordinary",
+    "frustum probe": "ordinary",
+    "occluder": "ordinary",
+    "future": "ordinary",
+    "small goods": "goods",
+    "palette": "statue",
+    "generated lantern": "lantern"
+  },
+  "sets": {
+    "material-lab": {
+      "triangles": 1000000, "materials": 60, "textureBytes": 1000000000,
+      "classOverrides": {"factor-chart": "set"}
+    },
+    "temporal-lab": {"triangles": 500000, "materials": 40, "textureBytes": 600000000},
+    "light-lab": {"triangles": 1000000, "materials": 60, "textureBytes": 800000000},
+    "visibility-lab": {
+      "triangles": 5000000, "materials": 12, "textureBytes": 200000000,
+      "paletteInstances": 4091, "generatedPlacements": {"survey-marker": 5}
+    }
+  }
+}

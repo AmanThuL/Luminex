@@ -72,7 +72,7 @@ void bindAsset(SceneBinding& binding, uint32_t root, size_t objectBase,
                                      .sourceNode = n,
                                      .parent = node.parent,
                                      .name = node.name,
-                                     .animated = node.animated,
+                                     .animated = node.animated || prepared.carrier.has_value(),
                                      .enabled = prepared.enabled[n],
                                      .effective = prepared.effective[n]};
         for (uint32_t instance : node.instances)
@@ -225,6 +225,8 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
         return result;
     };
     DocumentContentBinding contentBinding;
+    std::vector<std::optional<GltfUpload>> uploads(doc.nodes.size());
+    TextureShare textures;
     for (uint32_t n = 0; n < doc.nodes.size(); ++n) {
         const auto& node = doc.nodes[n];
         if (node.mesh) {
@@ -246,10 +248,25 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
         if (auto& imported = prepared->assets[n]) {
             const size_t objectBase = scene.objects.size();
             const Aabb boundsBefore = scene.authoredBounds;
-            if (auto result = appendGltfScene(device, scene, imported->source, imported->path,
-                                              scene.name, scene.authoredBounds);
+            const uint32_t owner = imported->sharedWith.value_or(n);
+            if (!uploads[owner]) {
+                auto upload = uploadGltfResources(device, scene, imported->source, imported->path,
+                                                  scene.name, &textures);
+                if (!upload)
+                    return std::unexpected(upload.error());
+                uploads[owner] = std::move(*upload);
+            }
+            const std::span<const asset::GeoData> meshes = prepared->assets[owner]->source.meshes;
+            if (auto result = appendGltfInstances(scene, imported->source, meshes, *uploads[owner],
+                                                  scene.name, scene.authoredBounds);
                 !result)
                 return std::unexpected(result.error());
+            for (size_t i = 0; i < imported->source.instances.size(); ++i)
+                scene.objects[objectBase + i].motionClass = imported->motion;
+            for (auto& track : imported->carrierTracks) {
+                track.objectIndex += static_cast<uint32_t>(objectBase);
+                scene.animation.tracks.push_back(std::move(track));
+            }
             bool hasPoseOverride = false;
             for (const auto& override : node.overrides) {
                 if (!override.pose)
@@ -266,8 +283,7 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
                 scene.authoredBounds = boundsBefore;
                 for (size_t i = 0; i < imported->source.instances.size(); ++i) {
                     const auto model = scene.objects[objectBase + i].modelMatrix();
-                    const auto& mesh =
-                        imported->source.meshes[imported->source.instances[i].meshIndex];
+                    const auto& mesh = meshes[imported->source.instances[i].meshIndex];
                     for (const auto& vertex : mesh.vertices)
                         expand(scene.authoredBounds,
                                glm::vec3(model * glm::vec4(vertex.px, vertex.py, vertex.pz, 1)));
@@ -306,8 +322,10 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
             const size_t objectBase = scene.objects.size();
             const size_t lightBase = scene.localLights().size();
             const size_t populationBase = scene.lightLabPopulations.size();
-            if (auto result =
-                    (*generators(node.generator->name))(scene, *node.generator, environment);
+            GeneratorContext context{.environment = environment,
+                                     .files = prepared->generatorFiles[n],
+                                     .textures = &textures};
+            if (auto result = (*generators(node.generator->name))(scene, *node.generator, context);
                 !result)
                 return std::unexpected(asset::AssetError{
                     result.error().code,
@@ -374,6 +392,9 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
         }
     }
     scene.setRigLightIds(std::move(rigIds));
+    // Asset clips loop on their own durations, so a document that animates keeps its own clock.
+    if (std::ranges::any_of(doc.animations, [](const auto& a) { return a.keyCount > 0; }))
+        scene.animation.duration = 0.0;
     applyDocumentCamera(scene, doc);
     binding.nodes[doc.camera].camera = true;
     scene.animation.loop = doc.loop;

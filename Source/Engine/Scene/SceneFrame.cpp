@@ -144,6 +144,7 @@ void Scene::validateObjects() const {
 lmx::Result<void> Scene::prepareFrame(uint64_t frameNumber) {
     auto& storage = *m_storage;
     validateObjects();
+    followLightLabLanterns();
     LMX_ASSERT(storage.device, "scene must be finalized before preparing a frame");
     LMX_ASSERT(frameNumber > storage.lastFrame, "prepareFrame requires a newly paced device frame");
     const auto retired = std::erase_if(storage.retiring, [frameNumber](const auto& buffer) {
@@ -194,7 +195,7 @@ lmx::Result<void> Scene::prepareFrame(uint64_t frameNumber) {
         row.materialRow = object.material.slot;
         row.flags =
             object.motionClass == engine::MotionClass::Invalid ? engine::kInstanceMotionInvalid : 0;
-        if (!object.enabled)
+        if (!object.enabled || m_hiddenLanterns.contains(object.id.slot))
             row.flags |= engine::kInstanceDisabled;
         row.emissiveScale = object.emissiveStrength;
         const auto localBounds = meshBounds(object.mesh);

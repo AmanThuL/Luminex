@@ -98,3 +98,9 @@ font file. The font itself is not relicensed under Apache-2.0.
 `xmake setup` verifies the archive and executable SHA-256 hashes before using the pinned macOS
 x86_64 binary in `ThirdParty/glTF-Validator/`. It runs under Rosetta on Apple Silicon and is used
 to validate scene documents; it is not linked into App.
+
+## C1 lab scene sets
+
+The instrument studio, orrery court, lantern market and sentinel field use assets by AmanThuL. The pack's original models, materials and editable sources are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Credit AmanThuL, retain the license link and identify modifications when redistributing this material.
+
+The [C1 asset release](https://github.com/AmanThuL/luminex-assets/releases/tag/c1-v1) carries each pack’s `LICENSE.md` and per-asset provenance. Setup verifies the archive and stages these notices beside its runtime assets. The Poly Haven source panoramas and tileable textures are CC0. The distant terrain uses USGS public-domain elevation data. The existing Damaged Helmet and Milk Truck retain their respective upstream licenses. Pack staging and runtime measurements are described in the [scene-set asset contract](docs/guides/scene-asset-contract.md).

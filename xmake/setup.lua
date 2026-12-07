@@ -40,6 +40,18 @@ local codicons_files = {
      sha256 = "af5e030844efddbc7ab00dcfea8b019703753d4d9f5172d727c533a492aec665"}
 }
 
+local c1_release_url = "https://github.com/AmanThuL/luminex-assets/releases/download/c1-v1/"
+local c1_packs = {
+    {name = "material-lab",
+     sha256 = "02b58233a88fce6476e4ff4eb94772456068385ba11aceb3e0fa31d1cbcb0f9c"},
+    {name = "temporal-lab",
+     sha256 = "78c3c20003dc600c6401ce92f5ffa9d1a1164dfdaf4dea38803ff92eb0e7ae3f"},
+    {name = "light-lab",
+     sha256 = "e8a6427126b8fc51bc3ca93ca943fc3cdcb09f8bac29d85add781053daf377c1"},
+    {name = "visibility-lab",
+     sha256 = "2e16c7876dd28f75f0cf691046180f4b23fa82e40b4fe7ca96824d523668323e"}
+}
+
 local helmet_pin = "2bac6f8c57bf471df0d2a1e8a8ec023c7801dddf" -- KhronosGroup/glTF-Sample-Assets
 local helmet_sha256 = "a1e3b04de97b11de564ce6e53b95f02954a297f0008183ac63a4f5974f6b32d8"
 local helmet_license_sha256 = "424cf69d2b709c8cd1316c72671e9f8370a15e10fee03734c2a95072152f2f5d"
@@ -446,11 +458,11 @@ Attribution is not required under CC0. Original author: Sergej Majboroda.
         end
 
         -- Deterministic offline mip bake (Source/Engine/Asset/Texture/TextureBake.h): every
-        -- base-color and normal image the two glTF/GLB files reference gets a sibling
-        -- Baked/image<N>.dds that Engine/Scene/Scene.cpp's ensureUploaded prefers over the runtime
-        -- fallback path. Re-running setup is cheap here too -- Tools/bake_gltf_textures.py skips
-        -- any image whose manifest matches the current source hash, role-specific filter, and
-        -- bake-tool version.
+        -- material image (base color, normal, metallic-roughness, occlusion, emissive) these files
+        -- reference gets a sibling Baked/image<N>.dds that Engine/Scene/GltfScene.cpp's
+        -- ensureUploaded prefers over the runtime fallback path. Re-running setup is cheap here
+        -- too -- Tools/bake_gltf_textures.py skips any image whose manifest matches the current
+        -- source hash, role-specific filter, and bake-tool version.
         import("core.project.config")
         import("core.project.project")
         -- setup is a one-command bootstrap, including xrepo packages the bake tool links. CI and
@@ -468,6 +480,12 @@ Attribution is not required under CC0. Original author: Sergej Majboroda.
         if has_san_miguel then
             os.execv("python3", {"Tools/bake_gltf_textures.py",
                                  "Assets/Fetched/SanMiguel/SanMiguel.gltf", texturebake_bin})
+        end
+
+        for _, pack in ipairs(c1_packs) do
+            local url = c1_release_url .. "luminex-c1-" .. pack.name .. ".zip"
+            os.execv("python3", {"Tools/Scenes/install_asset_pack.py", pack.name, url,
+                                 pack.sha256, texturebake_bin})
         end
 
         print("setup done: metal-cpp %s, slang %s, imgui %s, imgui-node-editor %s, ImGuizmo %s, " ..

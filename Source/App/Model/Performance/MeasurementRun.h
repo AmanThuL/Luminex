@@ -30,9 +30,10 @@ enum class MeasurementState {
 
 /// Starting identity counts, taken before warmup; culling never reduces this population.
 struct MeasurementPopulation {
-    uint32_t objects = 0;        ///< Retained object identities, including disabled instances.
-    uint32_t enabledObjects = 0; ///< Objects effectively enabled after document and CLI masks.
-    uint32_t localLights = 0;    ///< Retained local-light identities, including disabled lights.
+    uint32_t objects = 0; ///< Retained object identities, including disabled instances.
+    /// Objects effectively enabled after document and CLI masks, less lanterns hidden by a light.
+    uint32_t enabledObjects = 0;
+    uint32_t localLights = 0; ///< Retained local-light identities, including disabled lights.
     uint32_t enabledLocalLights = 0;       ///< Effectively enabled local lights.
     uint32_t directionalLights = 0;        ///< Fixed directional slots, including disabled slots.
     uint32_t enabledDirectionalLights = 0; ///< Effectively enabled directional slots.

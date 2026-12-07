@@ -1,29 +1,29 @@
 {
   "schemaVersion": 2,
-  "source": "https://github.com/AmanThuL/Luminex/issues/187",
+  "source": "https://github.com/AmanThuL/Luminex/issues/257",
   "originalReference": "../Luminex-evidence/ux3/original-reference.json",
   "originalDocuments": "../Luminex-evidence/ux3/original-documents/",
   "originalReferenceSha256": "40a6bd60db1141d3142dea569466ec8b3b30b0225a807234f38e7a1b59121c79",
   "provenance": {
-    "device": "recorded machine",
-    "macOS": "recorded machine",
-    "xcode": "recorded machine",
+    "device": "Apple M3 Max",
+    "macOS": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
     "buildMode": "release",
     "width": 1280,
     "height": 720,
     "frames": 32,
     "container": "bmp",
-    "camera": "fixed initial scene camera",
+    "camera": "Authored starting camera with the document rail advancing between frames when present",
     "environment": {
       "MTL_DEBUG_LAYER": "1",
       "LMX_SCREENSHOT_NO_BLOOM": "unset"
     }
   },
-  "evidenceLimit": "All fifteen hashes were captured on the same device, release build and fixed 1280x720/32-frame BMP settings: ten lab hashes after fixture integration, five Sponza hashes re-captured from the integrated head on 2026-09-29 after two identical rounds, because no current build, including the parent, reproduced the historical schema-1 values. The re-baseline and the normalized directional rig were authorized by the owner on 2026-09-29. Original schema-1 reference and eight documents remain frozen for explicit-path replay; neither historical failures nor tolerances are erased.",
+  "evidenceLimit": "Three exact capture rounds on the recorded host supply these image hashes. Earlier slice observations are retained below. Exact output on other builds and devices may differ.",
   "documents": {
     "sponza": "a5d680c622431f52022e68ceb3995f7db030cda7f52789d132e99865503647f9",
-    "material-lab": "b605c28c247f29cdae6eac55aa6ec28336a65a5857e73f30872488abc85cdbc3",
-    "temporal-lab": "80e6e41517c7697331c573fb89ef7e199471ab508be8299ac4689f9168a21dfa"
+    "material-lab": "1b87b35ad76960577c7decdab9296255f815660010965f9dd59c6fc6b1f1782a",
+    "temporal-lab": "1b01488d79fb3dcfda77478b4810be068a9860a804c307a44bbd8d36a412d0df"
   },
   "images": [
     {
@@ -38,98 +38,98 @@
       "scene": "sponza",
       "temporal": "taa",
       "renderScale": 1,
-      "sha256": "f8871693ec93de1506d2ddd7cc1624dad99b5b1f31c6c78213dfa9b97949657a"
+      "sha256": "c6b71ccfe1f0d00f943e1ba1dbe2c72e56357d31d85ea3194eeb6f6f42c91bae"
     },
     {
       "name": "sponza-taa-0.5",
       "scene": "sponza",
       "temporal": "taa",
       "renderScale": 0.5,
-      "sha256": "d65583649aac231e7b2d715a7ab0f256414f6056ebb3d74cfffeeebe3dad5eb6"
+      "sha256": "6c00c93a5003b191a014523885c59213bf08e6e03c222e3ec55be2c2b9e219d7"
     },
     {
       "name": "sponza-vendor-1",
       "scene": "sponza",
       "temporal": "metalfx",
       "renderScale": 1,
-      "sha256": "c0469916fd838dc6eb31e8a44d31701689b7d7d3e9bd379d486696113b4d467f"
+      "sha256": "b07e7b79440a733b0168417127cd8c7707b538e7bd22c392f471324e1cf2449e"
     },
     {
       "name": "sponza-vendor-0.5",
       "scene": "sponza",
       "temporal": "metalfx",
       "renderScale": 0.5,
-      "sha256": "b114ef8fa84a0cd29199662357a561320f4ce4d3b733d14cc6e0776d0ca78912"
+      "sha256": "90083e75761187b7b2ca1f3ca686bd677fb27c46ad13b71c913690d2dffef834"
     },
     {
       "name": "material-lab-off",
       "scene": "material-lab",
       "temporal": "off",
       "renderScale": 1,
-      "sha256": "94ef7be272f935edc5f1422b43972c05381ff6421aa63822a5edf06e59ab80ce"
+      "sha256": "b9a196255667a114fef0f8ab81c7bdb1a578de1b200ad783159169abb389df30"
     },
     {
       "name": "material-lab-taa-1",
       "scene": "material-lab",
       "temporal": "taa",
       "renderScale": 1,
-      "sha256": "eb88439dee8df5547503ae066b5f356e98c2c8412d1d50e862ffbb97562078a0"
+      "sha256": "f6cf0cabef0d190b68b82f6bcb423fd44dd0959e703b84ce41223580698371a0"
     },
     {
       "name": "material-lab-taa-0.5",
       "scene": "material-lab",
       "temporal": "taa",
       "renderScale": 0.5,
-      "sha256": "bfb0ecd30f63176e38522fe7426d030c665f62095da32ece2f90ccc681bbc68f"
+      "sha256": "ba707f63b7a167480b709e4ef929c3891db919d6ba4b5f7c87015750e490faa4"
     },
     {
       "name": "material-lab-vendor-1",
       "scene": "material-lab",
       "temporal": "metalfx",
       "renderScale": 1,
-      "sha256": "04b51903a3b73b6fa669bffb03d0a5ce68ac7cf43ca7fa33055dac972a169bbd"
+      "sha256": "b60a96c062319a4a2f7498b5123f65bc6a5a215a9bd3196f1ac273fcd700863b"
     },
     {
       "name": "material-lab-vendor-0.5",
       "scene": "material-lab",
       "temporal": "metalfx",
       "renderScale": 0.5,
-      "sha256": "6f64e56c35cb04411aab1014cab13307ef30bf9a04e6fe143311d84876e42f2f"
+      "sha256": "a48851567c04fdb936ca7f2b5f3eb0aaa77ad8323817cb4740cfe388a71b1733"
     },
     {
       "name": "temporal-lab-off",
       "scene": "temporal-lab",
       "temporal": "off",
       "renderScale": 1,
-      "sha256": "89becf9c930c1135dde7bfc37969896e61129d29de02ffc9070625998ce66b71"
+      "sha256": "276ea25d5a6f6a345436de662a13fd4a9a818ce5e6c4fe8afafcf48c8eda3256"
     },
     {
       "name": "temporal-lab-taa-1",
       "scene": "temporal-lab",
       "temporal": "taa",
       "renderScale": 1,
-      "sha256": "969c4e2fe8d69c1c48fceeb33975588174576577136e2872c90e5ff83aafa849"
+      "sha256": "da571bfad2df6b10a9264bc0a8805bf88783f1fd6f219031ae714c41644e34c1"
     },
     {
       "name": "temporal-lab-taa-0.5",
       "scene": "temporal-lab",
       "temporal": "taa",
       "renderScale": 0.5,
-      "sha256": "91f9f582fbc190f0a424eb0f9b73a4a01325f23aa37e0b04db6a9d51ba09afb9"
+      "sha256": "aa637c165ecf92a031e5450f9d6a937952f467e1505352c09f513fb99152631d"
     },
     {
       "name": "temporal-lab-vendor-1",
       "scene": "temporal-lab",
       "temporal": "metalfx",
       "renderScale": 1,
-      "sha256": "3b1c024f83a683ccccf9ba48aad1fcc7b4a0d578ca6fcf84d70d0ffe5e747d31"
+      "sha256": "d425a159d7a62c4d22700a99cd83f4c4c65a1bec9b4e22201c5f7e0e21eefa55"
     },
     {
       "name": "temporal-lab-vendor-0.5",
       "scene": "temporal-lab",
       "temporal": "metalfx",
       "renderScale": 0.5,
-      "sha256": "6e547b4d39ed9c8e5f60b6b00552925753c8ad130ece99ca97ea8436510fc43a"
+      "sha256": "cf5b951448af2aea0e805cb135a1d8e717dc82d6d968648a275a0426b8ef491e"
     }
   ],
   "ux6ReferenceUpdate": {
@@ -139,5 +139,70 @@
     "previousReferenceSha256": "b37bb9b89919b35a354c99945e0603547d6240a260823f707862b6296d2fe20e",
     "scope": "Five MaterialLab image hashes and three loaded-document pins only; Sponza and TemporalLab image hashes unchanged.",
     "retainedFailure": "Original standing gate10/15; Sponza MetalFX1 paired39/40 total Sponza, one parent-only second hash; no tolerance added."
+  },
+  "c1MaterialLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the studio look; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.2/parity-round1/parity.json",
+    "previousReference": "../Luminex-evidence/c1/c1.2/previous-reference.json",
+    "previousReferenceSha256": "c85fc35aabac58cb6f73676d34750aeed78f141b6eafa2ef7fdf96402c141686",
+    "scope": "Five MaterialLab image hashes and the MaterialLab document pin only; Sponza and TemporalLab rows unchanged.",
+    "repeatability": "Four complete rounds produced identical hashes for all fifteen cases, two before and two after baking the catalog assets' data and emissive images.",
+    "retainedFailure": "On the capturing machine the unchanged Sponza and TemporalLab TAA and MetalFX rows (eight cases) do not reproduce their recorded hashes with main's code; Off rows do. The drift is repeatable and predates this update; no hash or tolerance was changed for it. The parent MaterialLab document still reproduces its recorded Off and TAA hashes on the same machine."
+  },
+  "c1TemporalLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the orrery court look; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.3/parity-round1/parity.json",
+    "previousReference": "../Luminex-evidence/c1/c1.3/previous-reference.json",
+    "previousReferenceSha256": "8c9f18ac3df4f1aece18f66cd5034163b084142c25f6859a3ecf16592e9fee9e",
+    "scope": "Five TemporalLab image hashes and the TemporalLab document pin only; Sponza and MaterialLab rows unchanged.",
+    "repeatability": "Two complete rounds produced identical hashes for all fifteen cases; the ten Sponza and MaterialLab captures equal a parent build's captures of the same cases.",
+    "retainedFailure": "On the capturing machine the unchanged Sponza TAA and MetalFX rows (four cases) still do not reproduce their recorded hashes with the parent's code; Off rows do. The drift predates this update; no hash or tolerance was changed for it."
+  },
+  "c1LightLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the lantern market look; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.4/parity/rounds15/summary.json",
+    "previousReference": "../Luminex-evidence/c1/c1.4/previous-reference.json",
+    "previousReferenceSha256": "879db68d60032eaec58710ad773f6185c3a0a0bb6c2706227ee24993e558b0fc",
+    "scope": "No hash in this file changes: it pins no LightLab row or document. The five-case LightLab reference for parity.py --light-lab is kept at ../Luminex-evidence/c1/c1.4/parity/light-lab-reference.json.",
+    "repeatability": "Two complete rounds gave the fifteen Sponza, MaterialLab and TemporalLab hashes of a parent build of the branch tip. Four LightLab rounds repeated the Off, TAA 0.5 and MetalFX 0.5 hashes; the TAA 1 and MetalFX 1 captures differ between rounds by at most 2 of 255 in about 40 pixels, while the parent document repeats with both binaries.",
+    "retainedFailure": "The LightLab TAA 1 and MetalFX 1 captures of the market document are not byte-repeatable on the capturing machine; the cause is not found and those two rows are not pinned."
+  },
+  "c1VisibilityLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the sentinel field look and of the re-baseline; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.5/parity/",
+    "previousReference": "../Luminex-evidence/c1/c1.5/previous-reference.json",
+    "previousReferenceSha256": "135d67f29324c385ce2c1baca57130c6074282ca2f85af1601ad9e7f8909c231",
+    "scope": "No hash in this file changes: it pins no VisibilityLab row or document. The five-case VisibilityLab reference for parity.py --visibility-lab is kept at ../Luminex-evidence/c1/c1.5/parity/visibility-lab-reference.json.",
+    "repeatability": "Rounds 2 and 3 of the candidate gave all fifteen Sponza, MaterialLab and TemporalLab hashes of two parent-build rounds of the branch tip; round 1 differed only in MaterialLab TAA 1. Three VisibilityLab rounds repeated the Off and TAA 0.5 hashes.",
+    "retainedFailure": "The VisibilityLab TAA 1, MetalFX 1 and MetalFX 0.5 captures of the sentinel document are not byte-repeatable on the capturing machine, and MaterialLab TAA 1 differed in one of three candidate rounds; the causes are not found and the VisibilityLab rows are not pinned."
+  },
+  "c1ReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "The owner approved all 25 rows from the three RojoRHI 1.2.0 capture rounds.",
+    "previousReferenceSha256": "4680562a93b21b4bb606b9aca946b4d4dcda3154b438748b7a97d711fa80b3ff",
+    "preC1Tag": "c1-pre-scene-sets",
+    "captureTree": "00eb508b89b0f2ae0f08f429d94cc4a617f35764",
+    "rojoRhiCommit": "8f149de321a59e4c1c1973e3398a485e7a068df3",
+    "appSha256": "67a2fcf08fe2e9f35a9208550d1f38a395fcdacd493df0820d2a77fc7a099065",
+    "additionalReferences": [
+      "light-lab-reference.json",
+      "visibility-lab-reference.json"
+    ],
+    "evidence": "../Luminex-evidence/c1/integration-review/merge-check/reference-review/stability.json",
+    "fourthRound": {
+      "catalog": "15/15 exact",
+      "lightLab": "2/5 exact",
+      "visibilityLab": "5/5 exact",
+      "failedRows": [
+        "light-lab-taa-1",
+        "light-lab-taa-0.5",
+        "light-lab-vendor-1"
+      ],
+      "evidence": "../Luminex-evidence/c1/integration-review/merge-check/authorized/differences.json"
+    }
   }
 }

@@ -108,6 +108,12 @@ private:
     void reference(const JsonNode& node, std::string& uri, std::string& hash);
 
     //==================================================================================================================
+    bool optionalReference(const JsonNode& node);
+
+    //==================================================================================================================
+    DocGeneratorValue generatorValue(const JsonNode& node);
+
+    //==================================================================================================================
     SceneLook look(const JsonNode& node);
 
     //==================================================================================================================
@@ -328,6 +334,33 @@ void Reader::reference(const JsonNode& node, std::string& uri, std::string& hash
 }
 
 //======================================================================================================================
+bool Reader::optionalReference(const JsonNode& node) {
+    const auto flag = optional(node, "optional");
+    return flag && boolean(*flag);
+}
+
+//======================================================================================================================
+DocGeneratorValue Reader::generatorValue(const JsonNode& node) {
+    if (node.isString())
+        return string(node);
+    if (!node.isArray())
+        return number<double>(node);
+    const size_t count = node.size();
+    if (count != 0 && node.at(0).isObject()) {
+        std::vector<DocAsset> files(count);
+        for (size_t i = 0; i < count; ++i) {
+            reference(node.at(i), files[i].uri, files[i].sha256);
+            files[i].optional = optionalReference(node.at(i));
+        }
+        return files;
+    }
+    std::vector<double> numbers(count);
+    for (size_t i = 0; i < count; ++i)
+        numbers[i] = number<double>(node.at(i));
+    return numbers;
+}
+
+//======================================================================================================================
 SceneLook Reader::look(const JsonNode& node) {
     SceneLook result;
     const auto e = required(node, "exposure");
@@ -370,6 +403,7 @@ SceneLook Reader::look(const JsonNode& node) {
     if (const auto h = optional(env, "hdri")) {
         auto& hdri = result.environment.hdri.emplace();
         reference(*h, hdri.uri, hdri.sha256);
+        hdri.optional = optionalReference(*h);
         hdri.yaw = number<float>(required(*h, "yaw"));
         hdri.scale = number<float>(required(*h, "scale"));
         hdri.faceSize = integer(required(*h, "faceSize"));
@@ -518,6 +552,7 @@ DocNode Reader::node(const JsonNode& value) {
     if (auto asset = optional(lmx, "asset")) {
         auto& ref = result.asset.emplace();
         reference(*asset, ref.uri, ref.sha256);
+        ref.optional = optionalReference(*asset);
     }
     if (auto overrides = optional(lmx, "overrides")) {
         std::set<uint32_t> seen;
@@ -560,7 +595,7 @@ DocNode Reader::node(const JsonNode& value) {
         object(params);
         if (params.isObject())
             for (size_t i = 0; i < params.size(); ++i)
-                g.params.emplace_back(params.memberName(i), number<double>(params.memberValue(i)));
+                g.params.emplace_back(params.memberName(i), generatorValue(params.memberValue(i)));
         if (g.name.empty())
             fail(generator->path() + "/name", "generator name is empty");
         if (result.asset)

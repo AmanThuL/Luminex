@@ -12,7 +12,12 @@
 
 #include <filesystem>
 #include <functional>
+#include <map>
+#include <memory>
+#include <optional>
+#include <span>
 #include <unordered_map>
+#include <vector>
 
 namespace lmx::engine {
 
@@ -33,7 +38,7 @@ struct ImportedNodeBinding {
     uint32_t sourceNode = 0;     ///< Original glTF node index, including empty nodes.
     int32_t parent = -1;         ///< Source parent index within this asset, or -1.
     std::string name;            ///< Exact source name, used to validate saved overrides.
-    bool animated = false;       ///< Includes animated ancestry across every clip.
+    bool animated = false;       ///< Includes animated ancestry across every clip and any carrier.
     bool enabled = true;         ///< Authored own flag; unaffected by ancestor or CLI masks.
     bool effective = true;       ///< Initial AND of document and imported ancestors.
     std::vector<size_t> objects; ///< Every primitive instance of this exact source node.
@@ -81,28 +86,83 @@ struct LoadedScene {
 
 /// GPU-free decoded asset and separately retained own/effective source-node flags.
 struct PreparedDocumentAsset {
-    std::filesystem::path path;  ///< Resolved path under the discovered Assets root.
-    asset::GltfScene source;     ///< Decoded geometry, source nodes and every clip.
+    std::filesystem::path path; ///< Resolved path under the discovered Assets root.
+    /// Decoded geometry, source nodes and every clip. A shared placement holds only its nodes,
+    /// instances, tracks and clips; geometry, materials and images stay with `sharedWith`.
+    asset::GltfScene source;
+    /// Earlier document node naming the same URI and hash, whose decoded content and uploaded
+    /// resources this placement reuses; empty for the first placement of a file.
+    std::optional<uint32_t> sharedWith;
     glm::mat4 rootWorld{1.0f};   ///< Composed document asset transform.
     std::vector<bool> enabled;   ///< Source own flags, default true except explicit overrides.
     std::vector<bool> effective; ///< AND including document ancestry.
+    /// Invalid when this node or a document ancestor is authored Invalid; applies to every object.
+    MotionClass motion = MotionClass::Rigid;
+    /// Animated root group whose rigid track drives this placement; empty when none does.
+    std::optional<uint32_t> carrier;
+    /// One track per source instance, indexed by instance: the carrier's keys composed with the
+    /// static transforms below it, on the carrier's key grid and interpolation mode.
+    std::vector<asset::RigidTrack> carrierTracks;
 };
+
+/// One file named by a generator's file-list parameter, decoded during preflight.
+struct PreparedGeneratorFile {
+    std::filesystem::path path; ///< Resolved path under the discovered Assets root.
+    asset::GltfScene source;    ///< Decoded content; uploading its materials releases its images.
+};
+
+/// Files named by one generator's file-list parameters, by parameter name in list order. An absent
+/// optional file is null; parameters naming the same URI and hash share one decoded file.
+using GeneratorFiles = std::map<std::string, std::vector<PreparedGeneratorFile*>, std::less<>>;
 
 /// Preflight inputs ready for upload; all referenced files and light conversions have passed.
 struct PreparedSceneDocument {
-    std::vector<std::optional<PreparedDocumentAsset>> assets; ///< Indexed by document node.
-    std::vector<std::optional<LocalLight>> localLights;       ///< Checked local lights by node.
+    /// Indexed by document node; empty for an absent optional asset.
+    std::vector<std::optional<PreparedDocumentAsset>> assets;
+    /// Unique decoded generator files, owned here so `generatorFiles` pointers stay valid.
+    std::vector<std::unique_ptr<PreparedGeneratorFile>> decodedGeneratorFiles;
+    std::vector<GeneratorFiles> generatorFiles;         ///< Indexed by document node.
+    std::vector<std::optional<LocalLight>> localLights; ///< Checked local lights by node.
     std::vector<std::optional<DirectionalLight>> directionalLights; ///< Checked directional values.
-    std::vector<bool> enabled;                  ///< Effective document-node flags.
-    std::optional<asset::ibl::CpuCubemap> hdri; ///< Required HDRI converted for sky/specular.
+    std::vector<bool> enabled; ///< Effective document-node flags.
+    /// Authored HDRI converted for sky/specular; empty without one or when an optional file is
+    /// absent, in which case the neutral sky colour is attached.
+    std::optional<asset::ibl::CpuCubemap> hdri;
     std::optional<asset::ibl::CpuCubemap> diffuseHdri; ///< Same source at diffuse face size.
+};
+
+/// Textures uploaded while one scene is constructed, found again by colour space and decoded
+/// texels, so files that embed the same image share one GPU texture. Retains a copy of each
+/// recorded image's texels for exact comparison until it is destroyed.
+class TextureShare {
+public:
+    /// Returns the texture recorded for identical texels in the same colour space, if any.
+    std::optional<TextureId> find(const asset::GltfImage& image, bool srgb) const;
+    /// Records an uploaded texture with a copy of its decoded texels.
+    void add(const asset::GltfImage& image, bool srgb, TextureId texture);
+    /// Number of distinct textures recorded.
+    size_t size() const { return m_entries.size(); }
+
+private:
+    struct Entry {
+        asset::GltfImage image; ///< Decoded texels compared byte for byte.
+        bool srgb = false;      ///< Colour space of the uploaded view.
+        TextureId texture;      ///< Uploaded texture.
+    };
+    std::vector<Entry> m_entries;
 };
 
 /// Attaches the document environment once, at the generator's original resource creation point.
 using EnvironmentHook = std::function<asset::AssetResult<void>(Scene&)>;
+/// What a generator receives besides its own parameters.
+struct GeneratorContext {
+    EnvironmentHook environment;      ///< Attaches the document environment once.
+    GeneratorFiles files;             ///< Decoded files its file-list parameters name.
+    TextureShare* textures = nullptr; ///< Textures already uploaded for this scene, if shared.
+};
 /// Appends one lab into an unfinished scene; never finalizes or replaces its camera/environment.
-using SceneGenerator = std::function<asset::AssetResult<void>(Scene&, const asset::DocGenerator&,
-                                                              const EnvironmentHook&)>;
+using SceneGenerator =
+    std::function<asset::AssetResult<void>(Scene&, const asset::DocGenerator&, GeneratorContext&)>;
 /// Returns a stable callable for a known generator, or null for an unsupported name.
 using SceneGeneratorLookup = std::function<const SceneGenerator*(std::string_view)>;
 
@@ -117,14 +177,43 @@ asset::AssetResult<void> validateIndependentAssetClips(const asset::GltfScene& s
                                                        const glm::mat4& rootWorld,
                                                        std::string_view assetPointer);
 /// Resolves decoded relative paths beneath assetsRoot, checks hashes, source overrides and light
-/// conversions, and decodes required content without creating any GPU object. The input hierarchy
-/// and array indices must already have passed readSceneDocument. Runtime accepts LINEAR selected-
-/// camera rails, root mesh TRS tracks with one grid/interpolation mode, and emissive tracks.
-/// Mesh ancestors must be identity groups; ambiguous image roles, rigid scale collapse and
-/// animated scale components outside [-100, 100] fail with a field pointer. Decoded mesh content
-/// is required but is not re-read or re-hashed.
+/// conversions, and decodes referenced content without creating any GPU object. A missing
+/// optional placement, HDRI or generator file is left empty with a warning; any file that is
+/// present must match its hash. Every generator parameter holding a file list is decoded. The input
+/// hierarchy and array indices must already have passed readSceneDocument. Runtime accepts LINEAR
+/// selected- camera rails, root mesh and carrier TRS tracks with one grid/interpolation mode, and
+/// emissive tracks. A carrier is a root group holding only asset placements and groups; its
+/// placements may not play their own clips or override poses, and receive its keys composed per
+/// instance. Mesh ancestors must be identity groups; ambiguous image roles, rigid scale collapse
+/// and animated scale components outside [-100, 100] fail with a field pointer. Decoded mesh
+/// content is required but is not re-read or re-hashed.
 asset::AssetResult<PreparedSceneDocument>
 prepareSceneDocument(const asset::SceneDocument& document, const std::filesystem::path& assetsRoot);
+/// Scene handles for one decoded asset's uploaded materials and meshes, indexed like its source.
+struct GltfUpload {
+    std::vector<MaterialId> materials; ///< One material per decoded source material.
+    std::vector<MeshId> meshes;        ///< One immutable mesh per decoded source primitive.
+};
+/// Uploads a decoded asset's referenced textures and its materials, then releases its decoded
+/// images. With `textures`, an image whose texels and colour space match one already recorded
+/// reuses that texture, and each new texture is recorded.
+asset::AssetResult<std::vector<MaterialId>>
+uploadGltfMaterials(rojoRHI::Device& device, Scene& scene, asset::GltfScene& source,
+                    const std::filesystem::path& path, std::string_view label,
+                    TextureShare* textures = nullptr);
+/// Uploads a decoded asset's textures and materials as `uploadGltfMaterials` does, then its meshes.
+/// Placements of the same file share the result through appendGltfInstances.
+asset::AssetResult<GltfUpload> uploadGltfResources(rojoRHI::Device& device, Scene& scene,
+                                                   asset::GltfScene& source,
+                                                   const std::filesystem::path& path,
+                                                   std::string_view label,
+                                                   TextureShare* textures = nullptr);
+/// Appends one placement's instances over previously uploaded resources and rebases its tracks.
+/// `meshes` is the decoded geometry the upload was made from and supplies exact posed bounds.
+asset::AssetResult<void> appendGltfInstances(Scene& scene, asset::GltfScene& placement,
+                                             std::span<const asset::GeoData> meshes,
+                                             const GltfUpload& upload, std::string_view label,
+                                             Aabb& bounds);
 /// Appends decoded asset content with asset-local mesh handles and rebased tracks, accumulating
 /// exact posed vertex bounds; caller attaches the environment and finalizes the shared scene once.
 asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& scene,

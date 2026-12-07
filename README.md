@@ -15,7 +15,7 @@ A physically based renderer written directly on Metal 4 for Apple Silicon, with 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/media/lights.jpg" alt="LightLab's spheres and boxes lit by hundreds of colored point and spot lights">
+      <img src="docs/media/lights.jpg" alt="LightLab's night market viewed between two red gate banners, with lanterns above the stalls">
       <br><b>Clustered lighting</b><br>
       Point and spot lights binned into a 16×9×24 froxel grid. LightLab runs 256 of them by default and up to 4,096.
     </td>
@@ -27,7 +27,7 @@ A physically based renderer written directly on Metal 4 for Apple Silicon, with 
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/media/temporal.jpg" alt="TemporalLab with the temporal rejection overlay over its moving objects">
+      <img src="docs/media/temporal.jpg" alt="TemporalLab’s armillary court, moving mechanisms and Milk Truck on the camera rail">
       <br><b>Temporal reconstruction</b><br>
       Native TAA and upscaling with dynamic resolution, optional MetalFX, and overlays for motion, rejection, history weight and age.
     </td>
@@ -44,12 +44,18 @@ A physically based renderer written directly on Metal 4 for Apple Silicon, with 
       Scenes are glTF files. Drag movable objects and lights with a W/E/R/Y gizmo; objects the scene marks static stay put.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/media/damaged-helmet.png" alt="Damaged Helmet rendered with physically based materials and image-based lighting">
+      <img src="docs/media/material-studio.jpg" alt="MaterialLab’s five-by-five metallic and roughness chart beside Damaged Helmet in the instrument studio">
       <br><b>Physically based materials</b><br>
       Metallic-roughness PBR with image-based lighting, directional shadows, HDR exposure and bloom.
     </td>
   </tr>
 </table>
+
+![VisibilityLab's terraced field of sentinels on the camera rail](docs/media/visibility-field.jpg)
+
+VisibilityLab places the ranks on terraces and keeps the original lattice selectable. Run the field with
+`xmake run -P . App --scene visibility-lab --classify gpu`. The four lab packs, their measurement
+fixtures and local staging procedure are described in the [scene-set asset contract](docs/guides/scene-asset-contract.md).
 
 Also included:
 
@@ -68,6 +74,8 @@ git clone --recursive https://github.com/AmanThuL/Luminex.git && cd Luminex
 xmake setup               # pinned dependencies and sample scenes; rerun when a pull adds one
 xmake && xmake run App    # opens the editor on Sponza
 ```
+
+Setup downloads about 2.7 GiB for the four authored lab sets on its first run. [Scene assets and license](https://github.com/AmanThuL/luminex-assets/releases/tag/c1-v1)
 
 `xmake setup --san-miguel` adds the optional courtyard (about 511 MiB). Render without the editor:
 

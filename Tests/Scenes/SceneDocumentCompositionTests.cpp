@@ -6,6 +6,7 @@
 #include "Support/SceneDocumentTestSupport.h"
 #include "Support/TestGpu.h"
 #include <array>
+#include <cstring>
 
 //======================================================================================================================
 TEST_CASE("retired lab generators name the schema 2 retirement in both schemas",
@@ -30,7 +31,7 @@ TEST_CASE("retired lab generators name the schema 2 retirement in both schemas",
                 asset::SceneDocument document;
                 document.schemaVersion = schema;
                 document.nodes.push_back({.generator = asset::DocGenerator{
-                                              .name = name, .params = {{"axisStation", 1}}}});
+                                              .name = name, .params = {{"axisStation", 1.0}}}});
                 const auto result = scenes::validateSceneGenerators(document, {});
                 REQUIRE_FALSE(result);
                 REQUIRE(result.error().code == asset::AssetErrorCode::Unsupported);
@@ -50,9 +51,9 @@ TEST_CASE("document generator validation counts every generated and authored lig
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 4096}, {"pile", 0}};
+    document->nodes[generatorNode].generator->params = {{"lights", 4096.0}, {"pile", 0.0}};
     auto second = document->nodes[generatorNode];
-    second.generator->params = {{"lights", 1}, {"pile", 0}};
+    second.generator->params = {{"lights", 1.0}, {"pile", 0.0}};
     const auto index = static_cast<uint32_t>(document->nodes.size());
     document->nodes.push_back(second);
     document->rootNodes.push_back(index);
@@ -67,7 +68,7 @@ TEST_CASE("document generator validation counts every generated and authored lig
     result = scenes::validateSceneGenerators(*document, {});
     REQUIRE_FALSE(result);
     REQUIRE(result.error().message.find("/nodes/" + std::to_string(index)) != std::string::npos);
-    document->nodes[generatorNode].generator->params[0].second = 4095;
+    document->nodes[generatorNode].generator->params[0].second = 4095.0;
     REQUIRE(scenes::validateSceneGenerators(*document, {}));
     // A shared definition still creates another identity for each referencing node.
     document->nodes.push_back(document->nodes[index]);
@@ -90,9 +91,9 @@ TEST_CASE("partial light CLI masks combine with authored document parameters",
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 8}};
+    document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 8.0}};
     REQUIRE(scenes::validateSceneGenerators(*document, options->generatorOverrides));
-    document->nodes[generatorNode].generator->params[0].second = 97;
+    document->nodes[generatorNode].generator->params[0].second = 97.0;
     REQUIRE_FALSE(scenes::validateSceneGenerators(*document, options->generatorOverrides));
     const std::array<std::string_view, 4> lightsArgs{"--scene", "custom.scene.gltf", "--lab-lights",
                                                      "4090"};
@@ -100,7 +101,7 @@ TEST_CASE("partial light CLI masks combine with authored document parameters",
     REQUIRE(lightsOptions);
     REQUIRE_FALSE(lightsOptions->generatorOverrides.pile);
     REQUIRE_FALSE(scenes::validateSceneGenerators(*document, lightsOptions->generatorOverrides));
-    document->nodes[generatorNode].generator->params[1].second = 6;
+    document->nodes[generatorNode].generator->params[1].second = 6.0;
     REQUIRE(scenes::validateSceneGenerators(*document, lightsOptions->generatorOverrides));
 }
 
@@ -114,10 +115,10 @@ TEST_CASE("document pile edits preserve authored lights and other generator popu
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 2}};
+    document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 2.0}};
     const auto secondNode = static_cast<uint32_t>(document->nodes.size());
     auto second = document->nodes[generatorNode];
-    second.generator->params = {{"lights", 2}, {"pile", 1}};
+    second.generator->params = {{"lights", 2.0}, {"pile", 1.0}};
     document->nodes.push_back(second);
     document->rootNodes.push_back(secondNode);
     const auto authoredNode = static_cast<uint32_t>(document->nodes.size());
@@ -130,6 +131,7 @@ TEST_CASE("document pile edits preserve authored lights and other generator popu
     const auto path =
         std::filesystem::current_path() / "SceneDocuments" / "light-ownership.scene.gltf";
     std::filesystem::create_directories(path.parent_path());
+    test::removeSavedDocument(path);
     REQUIRE(asset::saveSceneDocument(*document, path));
     auto loaded = scenes::loadSceneDocument(*device, path);
     REQUIRE(loaded);
@@ -173,7 +175,7 @@ TEST_CASE("document caster role survives binding with none and disabled roles su
             auto document = scenes::readCatalogDocument("light-lab");
             REQUIRE(document);
             const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-            document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 0}};
+            document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 0.0}};
             std::array<uint32_t, 3> roleNodes{};
             for (uint32_t n = 0; n < document->nodes.size(); ++n) {
                 auto& node = document->nodes[n];
@@ -187,6 +189,7 @@ TEST_CASE("document caster role survives binding with none and disabled roles su
             const auto path =
                 std::filesystem::current_path() / "SceneDocuments" / "caster.scene.gltf";
             std::filesystem::create_directories(path.parent_path());
+            test::removeSavedDocument(path);
             REQUIRE(asset::saveSceneDocument(*document, path));
             auto loaded = scenes::loadSceneDocument(*device, path);
             REQUIRE(loaded);
@@ -239,7 +242,7 @@ TEST_CASE("document missing directional roles stay inert in the rendered view",
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 0}};
+    document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 0.0}};
     for (auto& node : document->nodes) {
         if (!node.role)
             continue;
@@ -252,6 +255,7 @@ TEST_CASE("document missing directional roles stay inert in the rendered view",
     const auto path =
         std::filesystem::current_path() / "SceneDocuments" / "missing-roles.scene.gltf";
     std::filesystem::create_directories(path.parent_path());
+    test::removeSavedDocument(path);
     REQUIRE(asset::saveSceneDocument(*document, path));
     auto loaded = scenes::loadSceneDocument(*device, path);
     REQUIRE(loaded);
@@ -292,11 +296,11 @@ TEST_CASE("LightLab append preserves the saved material field and its bounds",
     const auto objects = scene.objects;
     std::vector<const engine::GpuTexture*> textures;
     std::vector<engine::MaterialRecord> materials;
-    std::vector<const engine::MeshRow*> meshes;
+    std::vector<engine::MeshRow> meshes; // Copies: lantern meshes may move the row storage.
     for (const auto& object : objects) {
         const auto& material = scene.material(object.material);
         materials.push_back(material);
-        meshes.push_back(scene.tryMesh(object.mesh));
+        meshes.push_back(*scene.tryMesh(object.mesh));
         for (const auto texture : {material.diffuse, material.normalMap, material.metallicRoughness,
                                    material.occlusion, material.emissiveMap})
             if (texture)
@@ -313,15 +317,17 @@ TEST_CASE("LightLab append preserves the saved material field and its bounds",
         });
     REQUIRE(result);
     REQUIRE(environmentCalled);
-    REQUIRE(scene.objects.size() == objects.size());
-    REQUIRE(scene.objects.size() == 1);
+    // The saved fixture keeps its slot; eight grid lanterns and the pile lantern follow it.
+    REQUIRE(scene.objects.size() == objects.size() + 9);
+    REQUIRE(objects.size() == 1);
     size_t textureIndex = 0;
     for (size_t i = 0; i < objects.size(); ++i) {
         REQUIRE(scene.objects[i].name == objects[i].name);
         REQUIRE(scene.objects[i].position == objects[i].position);
         REQUIRE(scene.objects[i].mesh == objects[i].mesh);
         REQUIRE(scene.objects[i].material == objects[i].material);
-        REQUIRE(scene.tryMesh(objects[i].mesh) == meshes[i]);
+        REQUIRE(std::memcmp(scene.tryMesh(objects[i].mesh), &meshes[i], sizeof(engine::MeshRow)) ==
+                0);
         const auto& material = scene.material(objects[i].material);
         REQUIRE(material.albedo == materials[i].albedo);
         REQUIRE(material.roughness == materials[i].roughness);
@@ -342,8 +348,8 @@ TEST_CASE("LightLab append preserves the saved material field and its bounds",
             if (texture)
                 REQUIRE(scene.tryTexture(*texture) == textures[textureIndex++]);
     }
-    REQUIRE(scene.tableStats().materialCount == tables.materialCount);
-    REQUIRE(scene.tableStats().meshCount == tables.meshCount);
+    REQUIRE(scene.tableStats().materialCount == tables.materialCount + 4);
+    REQUIRE(scene.tableStats().meshCount == tables.meshCount + 1);
     REQUIRE(scene.authoredBounds.minimum == bounds.minimum);
     REQUIRE(scene.authoredBounds.maximum == bounds.maximum);
     REQUIRE(scene.boundingSphere == sphere);

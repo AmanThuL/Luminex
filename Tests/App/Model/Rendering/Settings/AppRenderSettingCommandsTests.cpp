@@ -380,6 +380,7 @@ TEST_CASE("headless arguments preserve only explicit lab overrides",
     auto arguments = settingsToArguments({}, startup, true);
     CHECK(std::ranges::find(arguments, "--lab-instances") == arguments.end());
     CHECK(std::ranges::find(arguments, "--lab-occluders") == arguments.end());
+    CHECK(std::ranges::find(arguments, "--lab-layout") == arguments.end());
     CHECK(std::ranges::find(arguments, "--lab-lights") == arguments.end());
     CHECK(std::ranges::find(arguments, "--lab-light-pile") == arguments.end());
     std::vector<std::string_view> defaultArgv;
@@ -390,10 +391,12 @@ TEST_CASE("headless arguments preserve only explicit lab overrides",
     REQUIRE(defaults.has_value());
     CHECK_FALSE(defaults->generatorOverrides.instances);
     CHECK_FALSE(defaults->generatorOverrides.occluders);
+    CHECK_FALSE(defaults->generatorOverrides.layout);
     CHECK_FALSE(defaults->generatorOverrides.lights);
     CHECK_FALSE(defaults->generatorOverrides.pile);
     startup.generatorOverrides.instances = 1024;
     startup.generatorOverrides.occluders = 2;
+    startup.generatorOverrides.layout = lmx::scenes::VisibilityLabLayout::Lattice;
     startup.generatorOverrides.lights = 300;
     startup.generatorOverrides.pile = 4;
     arguments = settingsToArguments({}, startup, true);
@@ -405,6 +408,7 @@ TEST_CASE("headless arguments preserve only explicit lab overrides",
     REQUIRE(parsed.has_value());
     CHECK(parsed->generatorOverrides.instances == 1024);
     CHECK(parsed->generatorOverrides.occluders == 2);
+    CHECK(parsed->generatorOverrides.layout == lmx::scenes::VisibilityLabLayout::Lattice);
     CHECK(parsed->generatorOverrides.lights == 300);
     CHECK(parsed->generatorOverrides.pile == 4);
     CHECK(parsed->localLightRigOverride == true);

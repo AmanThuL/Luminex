@@ -5,6 +5,7 @@
 
 #include "Engine/Scene/SceneInstantiate.h"
 
+#include "Core/Diagnostics/Assert.h"
 #include "Core/Diagnostics/Log.h"
 #include "Core/Diagnostics/Result.h"
 #include "Core/Math/Aabb.h"
@@ -54,12 +55,25 @@ std::filesystem::path bakedDdsPath(const std::filesystem::path& gltfPath, size_t
 } // namespace
 
 //======================================================================================================================
-asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
-                                         asset::GltfScene& gltfScene,
-                                         const std::filesystem::path& path,
-                                         std::string_view sceneName, Aabb& aabb) {
+std::optional<TextureId> TextureShare::find(const asset::GltfImage& image, bool srgb) const {
+    for (const Entry& entry : m_entries)
+        if (entry.srgb == srgb && entry.image.width == image.width &&
+            entry.image.height == image.height && entry.image.rgba8 == image.rgba8)
+            return entry.texture;
+    return std::nullopt;
+}
+
+//======================================================================================================================
+void TextureShare::add(const asset::GltfImage& image, bool srgb, TextureId texture) {
+    m_entries.push_back({image, srgb, texture});
+}
+
+//======================================================================================================================
+asset::AssetResult<std::vector<MaterialId>>
+uploadGltfMaterials(rojoRHI::Device& device, Scene& target, asset::GltfScene& gltfScene,
+                    const std::filesystem::path& path, std::string_view sceneName,
+                    TextureShare* share) {
     Scene* scene = &target;
-    const size_t objectBase = scene->objects.size();
 
     // Materials share an uploaded texture only when both source image and color space match.
     // Metal texture formats carry the sRGB decode, so one image used in color and data slots
@@ -80,6 +94,16 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
         if (uploaded[index].has_value()) {
             return *uploaded[index];
         }
+        // Equal decoded texels in the same colour space give an identical texture whichever
+        // file embedded them, so a texture recorded earlier in this scene serves this image too.
+        const asset::GltfImage& decoded = gltfScene.images[index];
+        const bool shareable = share != nullptr && !decoded.rgba8.empty();
+        if (shareable) {
+            if (const auto found = share->find(decoded, srgb)) {
+                uploaded[index] = *found;
+                return *found;
+            }
+        }
         const std::string label = std::string(sceneName) + ".image" + std::to_string(index) +
                                   (srgb ? ".srgb" : ".linear");
 
@@ -93,6 +117,8 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
             }
             const TextureId ptr = scene->addTexture(std::move(*texture));
             uploaded[index] = ptr;
+            if (shareable)
+                share->add(decoded, srgb, ptr);
             return ptr;
         }
 
@@ -137,6 +163,8 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
         }
         const TextureId ptr = scene->addTexture(std::move(*texture));
         uploaded[index] = ptr;
+        if (shareable)
+            share->add(decoded, srgb, ptr);
         return ptr;
     };
 
@@ -201,19 +229,44 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
     // Release decoded CPU images as soon as all referenced textures are resident.
     gltfScene.images.clear();
     gltfScene.images.shrink_to_fit();
+    return materialIds;
+}
 
+//======================================================================================================================
+asset::AssetResult<GltfUpload> uploadGltfResources(rojoRHI::Device& device, Scene& target,
+                                                   asset::GltfScene& gltfScene,
+                                                   const std::filesystem::path& path,
+                                                   std::string_view sceneName,
+                                                   TextureShare* share) {
+    Scene* scene = &target;
+    auto materialIds = uploadGltfMaterials(device, target, gltfScene, path, sceneName, share);
+    if (!materialIds) {
+        return std::unexpected(materialIds.error());
+    }
     std::vector<MeshId> meshIds;
     meshIds.reserve(gltfScene.meshes.size());
     for (size_t i = 0; i < gltfScene.meshes.size(); ++i) {
         meshIds.push_back(scene->addMesh(engine::fromGeo(gltfScene.meshes[i]),
                                          std::string(sceneName) + ".mesh" + std::to_string(i)));
     }
+    return GltfUpload{.materials = std::move(*materialIds), .meshes = std::move(meshIds)};
+}
+
+//======================================================================================================================
+asset::AssetResult<void> appendGltfInstances(Scene& target, asset::GltfScene& gltfScene,
+                                             std::span<const asset::GeoData> meshes,
+                                             const GltfUpload& upload, std::string_view sceneName,
+                                             Aabb& aabb) {
+    Scene* scene = &target;
+    const size_t objectBase = scene->objects.size();
+    const std::vector<MaterialId>& materialIds = upload.materials;
+    const std::vector<MeshId>& meshIds = upload.meshes;
+    LMX_ASSERT(meshIds.size() == meshes.size(), "uploaded meshes must match the decoded meshes");
 
     scene->objects.reserve(objectBase + gltfScene.instances.size());
     for (size_t i = 0; i < gltfScene.instances.size(); ++i) {
         const asset::GltfInstance& instance = gltfScene.instances[i];
-        if (instance.meshIndex >= gltfScene.meshes.size() ||
-            instance.materialIndex >= materialIds.size()) {
+        if (instance.meshIndex >= meshes.size() || instance.materialIndex >= materialIds.size()) {
             return std::unexpected(asset::AssetError{asset::AssetErrorCode::Malformed,
                                                      std::string(sceneName) +
                                                          " scene: instance index is out of range"});
@@ -262,7 +315,7 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
     for (size_t i = 0; i < gltfScene.instances.size(); ++i) {
         const SceneObject& object = scene->objects[objectBase + i];
         const glm::mat4 model = object.modelMatrix();
-        const asset::GeoData& mesh = gltfScene.meshes[gltfScene.instances[i].meshIndex];
+        const asset::GeoData& mesh = meshes[gltfScene.instances[i].meshIndex];
         for (const asset::VertexPNTU& v : mesh.vertices) {
             const glm::vec3 world = glm::vec3(model * glm::vec4(v.px, v.py, v.pz, 1.0f));
             expand(aabb, world);
@@ -277,6 +330,18 @@ asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& target,
     scene->boundingSphere = toVec4(boundingSphere(aabb));
 
     return {};
+}
+
+//======================================================================================================================
+asset::AssetResult<void> appendGltfScene(rojoRHI::Device& device, Scene& scene,
+                                         asset::GltfScene& gltfScene,
+                                         const std::filesystem::path& path,
+                                         std::string_view sceneName, Aabb& aabb) {
+    auto upload = uploadGltfResources(device, scene, gltfScene, path, sceneName);
+    if (!upload) {
+        return std::unexpected(upload.error());
+    }
+    return appendGltfInstances(scene, gltfScene, gltfScene.meshes, *upload, sceneName, aabb);
 }
 
 //======================================================================================================================

@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Engine/Asset/Model/SceneAnimation.h"
+#include "Engine/Geometry/Mesh.h"
 #include "Engine/Lights/LocalLight.h"
 
 #include <cstdint>
@@ -30,6 +31,15 @@ constexpr float kLightLabGridHalfExtent = 20.0f;
 /// Seconds per revolution given to every orbiting light; divides the 12 s camera-rail loop so the
 /// scene's motion repeats exactly with the rail.
 constexpr float kLightLabOrbitPeriod = 6.0f;
+
+/// Triangle count of `makeLightLabLantern()`'s closed octagonal body and caps.
+constexpr uint32_t kLightLabLanternTriangles = 92;
+
+/// Builds the lantern drawn at each generated light: a closed octagonal paper body centred on
+/// the origin, 0.161 m tall and 0.14 m wide, the size a light of `kLightLabReferenceRange` shows.
+/// The generator scales it by `range / kLightLabReferenceRange`. Closed and convex around its
+/// centre, so the light inside it never lights its outer faces.
+engine::MeshData makeLightLabLantern();
 
 /// Returns the world-space point every `--lab-light-pile` light shares: near the centre of the
 /// camera rail's view, so a saturated froxel is visible across the loop.

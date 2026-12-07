@@ -6,6 +6,30 @@
 it does not render, replace reference images, or update the strict SHA-256 runner. Install Pillow
 from [the temporal comparison requirements](../../Tools/TemporalCompare/requirements.txt).
 
+## Reproduce the C1 image hashes
+
+Use the Release Metal 4 App with the assets from `xmake setup`. The runner checks the loaded
+document hashes, renders 32 frames per row at 1280 × 720 and compares the complete BMP bytes.
+Each set of five rows covers Off at full scale and Native TAA and MetalFX at full and half scale.
+Choose a new output directory for each invocation.
+
+```sh
+app="$PWD/build/macosx/arm64/release/App"
+refs="$PWD/Tools/Screenshots"
+python3 "$refs/parity.py" --app "$app" --output /absolute/evidence/catalog
+python3 "$refs/parity.py" --app "$app" --light-lab \
+  --reference "$refs/light-lab-reference.json" --output /absolute/evidence/light-lab
+python3 "$refs/parity.py" --app "$app" --visibility-lab \
+  --reference "$refs/visibility-lab-reference.json" --output /absolute/evidence/visibility-lab
+```
+
+The catalog covers Sponza, MaterialLab and TemporalLab. The two additional runs cover LightLab
+and VisibilityLab. All 25 rows repeated in three rounds on an Apple M3 Max with RojoRHI 1.2.0.
+A fourth pass matched the 15 catalog and five VisibilityLab rows. In LightLab, both Native
+TAA scales and full-scale MetalFX differed. The reference files retain the three-round hashes.
+The pre-C1 tag preserves the earlier documents and hashes for comparison.
+[Frozen pre-C1 tree](https://github.com/AmanThuL/Luminex/tree/c1-pre-scene-sets)
+
 ## Run and retain evidence
 
 The default `strict` profile preserves the original per-image gate: at most 1% of pixels differ

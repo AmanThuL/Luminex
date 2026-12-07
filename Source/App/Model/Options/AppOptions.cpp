@@ -110,6 +110,7 @@ AppOptionsResult parseAppOptions(std::span<const std::string_view> arguments) {
     int32_t hzbDebugLevel = -1;
     uint32_t labOccluders = 0;
     bool labOccludersSpecified = false;
+    std::optional<scenes::VisibilityLabLayout> labLayout;
     uint32_t labInstances = 4096;
     bool labInstancesSpecified = false;
     engine::LocalLightMode localLightMode = engine::LocalLightMode::Clustered;
@@ -199,6 +200,11 @@ AppOptionsResult parseAppOptions(std::span<const std::string_view> arguments) {
                 submission = render::SubmissionMode::Batched;
             else
                 return fail("--submission needs direct|indirect|batched");
+        } else if (argument == "--lab-layout") {
+            if (++i >= arguments.size() ||
+                !(labLayout = scenes::parseVisibilityLabLayout(arguments[i]))) {
+                return fail("--lab-layout needs ground or lattice");
+            }
         } else if (argument == "--lab-instances") {
             if (++i >= arguments.size() || !parseNumber(arguments[i], labInstances) ||
                 labInstances < 1 || labInstances > 1048576) {
@@ -399,6 +405,7 @@ AppOptionsResult parseAppOptions(std::span<const std::string_view> arguments) {
                 "[--visibility <cull|off>] [--classify <cpu|gpu>] [--classify-check] [--submission "
                 "<direct|indirect|batched>] "
                 "[--lab-instances <1..1048576>] [--lab-occluders <0..1024>] "
+                "[--lab-layout <ground|lattice>] "
                 "[--lab-lights <1.." +
                 std::to_string(engine::kMaxLocalLights) + ">] [--lab-light-pile <0.." +
                 std::to_string(engine::kMaxLocalLights) +
@@ -447,6 +454,10 @@ AppOptionsResult parseAppOptions(std::span<const std::string_view> arguments) {
         return fail("--hzb-level conflicts with --temporal-view");
     if (hzbDebugLevel >= 0 && !measurementPath.empty() && !unscored)
         return fail("--hzb-level measurement requires --unscored");
+    if (labLayout && sceneName != "visibility-lab" &&
+        std::filesystem::path(sceneName).extension() != ".gltf") {
+        return fail("--lab-layout requires --scene visibility-lab");
+    }
     if (labOccludersSpecified && sceneName != "visibility-lab" &&
         std::filesystem::path(sceneName).extension() != ".gltf")
         return fail("--lab-occluders requires --scene visibility-lab");
@@ -550,6 +561,7 @@ AppOptionsResult parseAppOptions(std::span<const std::string_view> arguments) {
         options.generatorOverrides.instances = labInstances;
     if (labOccludersSpecified)
         options.generatorOverrides.occluders = labOccluders;
+    options.generatorOverrides.layout = labLayout;
     if (labLightsSpecified)
         options.generatorOverrides.lights = labLights;
     if (labLightPileSpecified)

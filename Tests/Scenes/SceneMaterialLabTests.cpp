@@ -4,7 +4,12 @@
 #include "Support/GpuTestSupport.h"
 #include "Support/SceneDocumentTestSupport.h"
 
+#include <algorithm>
+#include <array>
 #include <cstring>
+#include <string>
+#include <string_view>
+#include <utility>
 
 //======================================================================================================================
 // Deterministic diagnostics use the required studio environment authored by the document.
@@ -19,8 +24,12 @@ TEST_CASE(
     REQUIRE(scene.has_value());
 
     // 5x5 sphere grid (25) + 6 colour patches + 1 gradient ramp + 1 normal-map probe + 3 depth
-    // probes + 1 mip probe.
-    REQUIRE((*scene)->objects.size() == 38); // 37 saved diagnostics and one helmet draw
+    // probes + 1 mip probe. The helmet and the studio set's asset placements add the rest.
+    const auto diagnostics = std::ranges::count_if((*scene)->objects, [](const auto& object) {
+        return object.name.starts_with("material-lab ");
+    });
+    REQUIRE(diagnostics == 37);
+    REQUIRE((*scene)->objects.size() == 78); // 37 diagnostics, one helmet and 40 studio draws
     // One material per sphere (25, distinct roughness/metallic) + 6 patches + the ramp + the
     // normal probe + one material shared by the three depth probes + the mip probe.
     REQUIRE((*scene)->tableStats().materialCount >= 35);
@@ -128,6 +137,68 @@ TEST_CASE("MaterialLab document's sphere grid sweeps roughness across columns an
     REQUIRE(materialOf("material-lab sphere r2c2").metallic == Catch::Approx(0.5f));
     // Albedo stays white across the whole grid -- only roughness and metallic sweep.
     REQUIRE(near3(glm::vec3(materialOf("material-lab sphere r2c2").albedo), glm::vec3(1.0f)));
+}
+
+//======================================================================================================================
+// The studio set replaced only the chart's shared sphere geometry: every chart node keeps the
+// parent document's grid position and every chart material keeps its untextured factor values.
+TEST_CASE("MaterialLab document keeps the parent chart's positions and factor-only materials",
+          "[scene-doc]") {
+    const auto document = lmx::scenes::readCatalogDocument("material-lab");
+    REQUIRE(document);
+    constexpr std::array kRoughness{0.05f, 0.2875f, 0.525f, 0.7625f, 1.0f};
+    constexpr std::array kMetallic{0.0f, 0.25f, 0.5f, 0.75f, 1.0f};
+    for (int row = 0; row < 5; ++row) {
+        for (int column = 0; column < 5; ++column) {
+            const std::string name =
+                "material-lab sphere r" + std::to_string(row) + "c" + std::to_string(column);
+            INFO(name);
+            const auto node = std::ranges::find(document->nodes, name, &lmx::asset::DocNode::name);
+            REQUIRE(node != document->nodes.end());
+            REQUIRE(node->translation == glm::vec3(-3.0f + 1.5f * static_cast<float>(column),
+                                                   -3.0f + 1.5f * static_cast<float>(row), 0.0f));
+            REQUIRE(node->rotation == glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
+            REQUIRE(node->scale == glm::vec3(1.0f));
+            REQUIRE(node->mesh.has_value());
+            const auto& mesh = document->meshes[*node->mesh];
+            const auto& values = document->materials[mesh.material].values;
+            REQUIRE(values.baseColorFactor == glm::vec4(1.0f));
+            REQUIRE(values.roughness == kRoughness[column]);
+            REQUIRE(values.metallic == kMetallic[row]);
+            REQUIRE(values.baseColorImage == -1);
+            REQUIRE(values.normalImage == -1);
+            REQUIRE(values.metallicRoughnessImage == -1);
+            REQUIRE(values.occlusionImage == -1);
+            REQUIRE(values.emissiveImage == -1);
+        }
+    }
+}
+
+//======================================================================================================================
+TEST_CASE("MaterialLab mounts one staff above each measured depth cube", "[scene-doc]") {
+    const auto document = lmx::scenes::readCatalogDocument("material-lab");
+    REQUIRE(document);
+    constexpr std::string_view kStaffUri = "Fetched/C1/material-lab/survey-staff/survey-staff.glb";
+    REQUIRE(std::ranges::count_if(document->nodes, [&](const auto& node) {
+                return node.asset && node.asset->uri == kStaffUri;
+            }) == 3);
+    for (const auto& [probeName, staffName] :
+         {std::pair{"material-lab depth probe near", "Survey Staff Near"},
+          std::pair{"material-lab depth probe mid", "Survey Staff Mid"},
+          std::pair{"material-lab depth probe far", "Survey Staff Far"}}) {
+        const auto probe =
+            std::ranges::find(document->nodes, probeName, &lmx::asset::DocNode::name);
+        const auto staff =
+            std::ranges::find(document->nodes, staffName, &lmx::asset::DocNode::name);
+        REQUIRE(probe != document->nodes.end());
+        REQUIRE(staff != document->nodes.end());
+        REQUIRE(probe->mesh);
+        REQUIRE(probe->scale == glm::vec3(0.5f));
+        REQUIRE(staff->asset);
+        REQUIRE(staff->asset->uri == kStaffUri);
+        const glm::vec3 expected = probe->translation + glm::vec3(0.0f, 0.25f, -0.05f);
+        REQUIRE(glm::length(staff->translation - expected) < 1e-5f);
+    }
 }
 
 //======================================================================================================================

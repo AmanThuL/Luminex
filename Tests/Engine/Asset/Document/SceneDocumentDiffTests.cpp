@@ -702,7 +702,7 @@ TEST_CASE("scene diff owner set matches independent recursive canonical comparis
                 edited.nodes[1].enabled = !edited.nodes[1].enabled;
                 break;
             case 3:
-                edited.nodes[2].generator->params[0].second += 1.0;
+                std::get<double>(edited.nodes[2].generator->params[0].second) += 1.0;
                 break;
             case 4:
                 edited.nodes[3].castsShadow = !edited.nodes[3].castsShadow;
