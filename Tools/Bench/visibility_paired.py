@@ -61,6 +61,8 @@ DEFAULT_BINARY_CONTROLS = tuple(BINARY_CONTROLS)
 BINARY_CONTROLS.update({"binary-" + mode + "-gpu": ((True, mode, "gpu"),) * 2
                         for mode in ("indirect", "batched")})
 CONTROLS.update(BINARY_CONTROLS)
+# VisibilityLab layout passed to every VisibilityLab side; None keeps the document's layout.
+LAB_LAYOUT = None
 METRICS = ("classifyMs", "prepareMs", "encodeMs", "slotWaitMs", "gpuSumMs", "visibilityGpuMs",
            "hzbGpuMs", "sceneGpuMs", "shadowGpuMs")
 # Additive schema-5 keys: a frozen parent omits them, so they are rated only when both sides
@@ -352,6 +354,8 @@ def run_side(binary, report_path, plan, unscored, timeout):
            "--measure-camera", "track" if plan["cameraTrack"] else "initial"]
     if plan["scene"] == "visibility-lab":
         cmd += ["--lab-instances", str(plan["labInstances"])]
+        if LAB_LAYOUT:
+            cmd += ["--lab-layout", LAB_LAYOUT]
         if plan["labOccluders"]:
             cmd += ["--lab-occluders", str(plan["labOccluders"])]
     if plan["occlusionEnabled"]:
@@ -702,6 +706,27 @@ def binary_selftest(template, frame_gpu_ms=None):
             raise AssertionError("cross-cell provenance drift accepted")
 
 
+def layout_selftest():
+    """--lab-layout reaches VisibilityLab sides only."""
+    global LAB_LAYOUT
+    commands = []
+
+    def fake(cmd, **_):
+        commands.append(cmd)
+        raise subprocess.TimeoutExpired(cmd, 1)
+
+    with tempfile.TemporaryDirectory() as tmp, mock.patch("subprocess.run", side_effect=fake):
+        LAB_LAYOUT = "lattice"
+        try:
+            for workload in ("visibility-1024", "sponza"):
+                plan = expected_plan(workload, CONTROLS["cull-off"][1], 0, 1)
+                assert run_side(Path(tmp) / "App", Path(tmp) / f"{workload}.json", plan, True, 1)[0] is None
+        finally:
+            LAB_LAYOUT = None
+    assert commands[0][commands[0].index("--lab-layout") + 1] == "lattice"
+    assert "--lab-layout" not in commands[1]
+
+
 def selftest():
     assert analyze_pairs([[100, 80]] * 12)["ci95Pct"] == [20, 20]
     assert analyze_pairs([[100, 108]] * 12)["ci95Pct"] == [-8, -8]
@@ -877,6 +902,7 @@ def selftest():
     binary_selftest(report, {"candidate": 2.0})
     binary_selftest(report, {"parent": 2.0, "candidate": 2.0})
     binary_selftest(report, {"parent": 2.0, "candidate": 2.5})
+    layout_selftest()
     print("visibility_paired.py --selftest: all checks passed")
     return 0
 
@@ -895,7 +921,11 @@ def main():
     parser.add_argument("--controls")
     parser.add_argument("--unscored", action="store_true")
     parser.add_argument("--timeout", default=1200, type=int)
+    parser.add_argument("--lab-layout", choices=("ground", "lattice"),
+                        help="VisibilityLab layout for every VisibilityLab side; default keeps the document's")
     args = parser.parse_args()
+    global LAB_LAYOUT
+    LAB_LAYOUT = args.lab_layout
     args.binary, args.out = args.binary.resolve(), args.out.resolve()
     args.parent = args.parent.resolve() if args.parent else None
     if args.workloads is None:
@@ -933,6 +963,7 @@ def main():
                       pacing="serialized-retirement; does not measure throughput",
                       cpuCommandScope="GPU indirect: one command per candidate slot; GPU batched: one per run, including empty slots/runs",
                       repetitions=args.repetitions, warmup=args.warmup, frames=args.frames,
+                      labLayout=args.lab_layout,
                       environment={k: v for k, v in os.environ.items() if k.startswith(("MTL_", "METAL_", "DYLD_", "LMX_"))},
                       cells={})
     if args.parent:

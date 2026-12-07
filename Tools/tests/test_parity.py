@@ -34,6 +34,21 @@ class LightLabReferenceTests(unittest.TestCase):
                     parity.load_reference(path, light_lab=True)
 
 
+class VisibilityLabReferenceTests(unittest.TestCase):
+    def test_visibility_lab_reference_is_scene_specific(self):
+        base = json.loads((Path(parity.__file__).with_name("reference.json")).read_text())
+        base["images"] = [{**row, "name": row["name"].replace("material-lab", "visibility-lab"),
+                           "scene": "visibility-lab"} for row in base["images"]
+                          if row["scene"] == "material-lab"]
+        base["documents"] = {"visibility-lab": "a" * 64}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "reference.json"
+            path.write_text(json.dumps(base))
+            self.assertEqual(len(parity.load_reference(path, lab="visibility-lab")["images"]), 5)
+            with self.assertRaisesRegex(ValueError, "LightLab"):
+                parity.load_reference(path, light_lab=True)
+
+
 class DocumentHashTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
