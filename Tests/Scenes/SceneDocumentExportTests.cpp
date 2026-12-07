@@ -117,11 +117,12 @@ asset::SceneDocument exportFixture(const fs::path& root) {
          .role = "key",
          .castsShadow = true},
         {.name = "Lab",
-         .generator = asset::DocGenerator{"light-lab", {{"lights", 1}, {"pile", 0}}}},
+         .generator = asset::DocGenerator{"light-lab", {{"lights", 1.0}, {"pile", 0.0}}}},
         {.name = "Animated asset",
          .asset = asset::DocAsset{"animated/quad.gltf", sha256Hex(*animatedBytes)}},
         {.name = "Generated objects",
-         .generator = asset::DocGenerator{"visibility-lab", {{"instances", 1}, {"occluders", 0}}}}};
+         .generator =
+             asset::DocGenerator{"visibility-lab", {{"instances", 1.0}, {"occluders", 0.0}}}}};
     doc.nodes[1].mobility = asset::DocMobility::Movable;
     for (uint32_t node : {4u, 6u})
         doc.nodes[node].mobility = asset::DocMobility::Movable;

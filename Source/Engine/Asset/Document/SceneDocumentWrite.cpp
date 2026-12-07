@@ -55,6 +55,36 @@ void vector(JsonWriter& writer, std::string_view key, const Values& values, size
 }
 
 //======================================================================================================================
+void generatorValue(JsonWriter& w, std::string_view key, const DocGeneratorValue& value) {
+    if (const auto* number = std::get_if<double>(&value))
+        return scalar(w, key, *number);
+    if (const auto* word = std::get_if<std::string>(&value))
+        return scalar(w, key, *word);
+    if (const auto* numbers = std::get_if<std::vector<double>>(&value))
+        return vector(w, key, *numbers, numbers->size());
+    w.key(key);
+    w.beginArray();
+    for (const auto& file : std::get<std::vector<DocAsset>>(value)) {
+        w.beginObject();
+        scalar(w, "uri", detail::encodeDocumentUri(file.uri));
+        scalar(w, "sha256", file.sha256);
+        if (file.optional)
+            scalar(w, "optional", true);
+        w.endObject();
+    }
+    w.endArray();
+}
+
+//======================================================================================================================
+bool finiteGeneratorValue(const DocGeneratorValue& value) {
+    if (const auto* number = std::get_if<double>(&value))
+        return std::isfinite(*number);
+    if (const auto* numbers = std::get_if<std::vector<double>>(&value))
+        return std::ranges::all_of(*numbers, [](double v) { return std::isfinite(v); });
+    return true;
+}
+
+//======================================================================================================================
 void lookJson(JsonWriter& w, const SceneLook& look) {
     w.key("look");
     w.beginObject();
@@ -91,6 +121,8 @@ void lookJson(JsonWriter& w, const SceneLook& look) {
         w.beginObject();
         scalar(w, "uri", detail::encodeDocumentUri(h.uri));
         scalar(w, "sha256", h.sha256);
+        if (h.optional)
+            scalar(w, "optional", true);
         scalar(w, "yaw", h.yaw);
         scalar(w, "scale", h.scale);
         scalar(w, "faceSize", h.faceSize);
@@ -137,6 +169,8 @@ void nodeJson(JsonWriter& w, const DocNode& node, uint32_t schemaVersion) {
         w.beginObject();
         scalar(w, "uri", detail::encodeDocumentUri(node.asset->uri));
         scalar(w, "sha256", node.asset->sha256);
+        if (node.asset->optional)
+            scalar(w, "optional", true);
         w.endObject();
     }
     if (!node.overrides.empty()) {
@@ -170,7 +204,7 @@ void nodeJson(JsonWriter& w, const DocNode& node, uint32_t schemaVersion) {
         w.key("params");
         w.beginObject();
         for (const auto& [name, value] : node.generator->params)
-            scalar(w, name, value);
+            generatorValue(w, name, value);
         w.endObject();
         w.endObject();
     }
@@ -370,7 +404,7 @@ AssetResult<void> finiteModel(const SceneDocument& doc) {
         }
         if (n.generator)
             for (const auto& [name, value] : n.generator->params)
-                if (!std::isfinite(value))
+                if (!finiteGeneratorValue(value))
                     return bad(path + "/extensions/LMX_scene/generator/params/" + name);
         if (n.mobility != DocMobility::Static && n.mobility != DocMobility::Movable)
             return bad(path + "/extensions/LMX_scene/mobility");

@@ -40,7 +40,7 @@ TEST_CASE("document reload failure preserves activation and success invalidates 
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 0}};
+    document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 0.0}};
     const auto path = std::filesystem::current_path() / "SceneDocuments" / "reload.scene.gltf";
     std::filesystem::create_directories(path.parent_path());
     // Files left by an interrupted run must not look like a foreign companion.
@@ -70,10 +70,10 @@ TEST_CASE("document reload failure preserves activation and success invalidates 
     REQUIRE(library.loaded(id)->hash == oldHash);
     REQUIRE(library.get(id).value() == oldScene);
     auto overflow = *document;
-    overflow.nodes[generatorNode].generator->params = {{"lights", 4096}, {"pile", 0}};
+    overflow.nodes[generatorNode].generator->params = {{"lights", 4096.0}, {"pile", 0.0}};
     const auto extraNode = static_cast<uint32_t>(overflow.nodes.size());
     auto extra = overflow.nodes[generatorNode];
-    extra.generator->params = {{"lights", 1}, {"pile", 0}};
+    extra.generator->params = {{"lights", 1.0}, {"pile", 0.0}};
     overflow.nodes.push_back(extra);
     overflow.rootNodes.push_back(extraNode);
     // A broken document cannot name its companion, so replacing it starts from a clean pair.

@@ -131,6 +131,51 @@ TEST_CASE("document references resolve beneath Assets regardless of document loc
 }
 
 //======================================================================================================================
+TEST_CASE("optional references may be absent but a present file must still match",
+          "[scene-doc][instantiate]") {
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "instantiate-optional";
+    std::filesystem::create_directories(root);
+    auto doc = fixtureDocument(root);
+    const auto present = *doc.nodes[1].asset;
+    const asset::DocAsset missing{"absent.glb", std::string(64, '0'), true};
+    doc.nodes[1].asset = missing;
+    doc.look.environment.hdri = asset::SceneLook::Hdri{
+        .uri = "absent.hdr", .sha256 = std::string(64, '0'), .optional = true};
+    doc.nodes.push_back(
+        {.name = "Lab",
+         .generator = asset::DocGenerator{
+             "test", {{"files", std::vector<asset::DocAsset>{present, missing, present}}}}});
+    doc.rootNodes.push_back(2);
+    auto result = engine::prepareSceneDocument(doc, root);
+    INFO((result ? "ok" : result.error().message));
+    REQUIRE(result);
+    CHECK_FALSE(result->assets[1]);
+    CHECK_FALSE(result->hdri);
+    const auto& files = result->generatorFiles[2].at("files");
+    REQUIRE(files.size() == 3);
+    REQUIRE(files[0]);
+    CHECK(files[0]->path == root / present.uri);
+    CHECK_FALSE(files[0]->source.instances.empty());
+    CHECK_FALSE(files[1]);
+    // One URI and hash decodes once, however many parameters name it.
+    CHECK(files[2] == files[0]);
+    CHECK(result->decodedGeneratorFiles.size() == 1);
+
+    auto stale = present;
+    stale.sha256 = std::string(64, '1');
+    stale.optional = true;
+    doc.nodes[1].asset = stale;
+    const auto mismatch = engine::prepareSceneDocument(doc, root);
+    REQUIRE_FALSE(mismatch);
+    CHECK(mismatch.error().message.contains("/nodes/1/extensions/LMX_scene/asset/sha256"));
+    doc.nodes[1].asset = missing;
+    doc.nodes[1].asset->optional = false;
+    const auto required = engine::prepareSceneDocument(doc, root);
+    REQUIRE_FALSE(required);
+    CHECK(required.error().message.contains("/nodes/1/extensions/LMX_scene/asset/uri"));
+}
+
+//======================================================================================================================
 TEST_CASE("document light conversion rejects overflow before GPU creation",
           "[scene-doc][instantiate]") {
     asset::SceneDocument doc;
@@ -797,7 +842,8 @@ TEST_CASE("document content preserves object and resource order across a generat
     REQUIRE(asset::saveSceneDocument(doc, path));
     const engine::SceneGenerator generator =
         [](engine::Scene& scene, const asset::DocGenerator&,
-           const engine::EnvironmentHook& environment) -> asset::AssetResult<void> {
+           engine::GeneratorContext& context) -> asset::AssetResult<void> {
+        const auto& environment = context.environment;
         REQUIRE(scene.objects.size() == 1);
         REQUIRE(scene.objects[0].mesh.slot == 0);
         // The content run has uploaded both materials before environment creates the sky mesh.
@@ -1399,6 +1445,46 @@ TEST_CASE("placements of one asset file share decoded content and GPU resources"
     CHECK(sameContentBits(shared.scene->objects[3].position, glm::vec3(25.0f, 0.0f, 0.0f)));
     CHECK(shared.binding.importedNodes.size() == 4);
     CHECK(shared.binding.assets.size() == 4);
+    gpu->waitIdle();
+}
+
+//======================================================================================================================
+TEST_CASE("files embedding the same image share one texture within a scene",
+          "[scene-doc][instantiate][device]") {
+    auto gpu = createTestGpu();
+    auto& device = gpu->device();
+    const auto root = std::filesystem::current_path() / "SceneDocuments" / "shared-textures";
+    std::filesystem::create_directories(root);
+    for (const char* folder : {"first", "second"})
+        REQUIRE(std::filesystem::exists(writeTexturedQuadGltf(root / "Assets" / folder)));
+    asset::SceneDocument doc;
+    doc.schemaVersion = asset::kSceneDocumentSchema;
+    doc.name = "Shared textures";
+    doc.cameras.emplace_back();
+    doc.nodes.push_back({.name = "Camera", .camera = 0});
+    doc.nodes.push_back({.name = "First", .asset = assetReference(root, "first/quad.gltf")});
+    doc.nodes.push_back({.name = "Second",
+                         .translation = {5.0f, 0.0f, 0.0f},
+                         .asset = assetReference(root, "second/quad.gltf")});
+    doc.rootNodes = {0, 1, 2};
+    const auto path = root / "shared-textures.scene.gltf";
+    REQUIRE(asset::saveSceneDocument(doc, path));
+    RestoreWorkingDirectory restore;
+    std::filesystem::current_path(root);
+    const auto loaded = engine::instantiateSceneDocument(device, doc, path, {});
+    INFO((loaded ? "ok" : loaded.error().message));
+    REQUIRE(loaded);
+    const auto& scene = *loaded->scene;
+    REQUIRE(scene.objects.size() == 2);
+    // Two files decode and upload separately, so each keeps its own mesh and material, but their
+    // identical decoded image is uploaded once.
+    CHECK(scene.objects[0].mesh != scene.objects[1].mesh);
+    CHECK(scene.objects[0].material != scene.objects[1].material);
+    const auto first = scene.material(scene.objects[0].material).diffuse;
+    const auto second = scene.material(scene.objects[1].material).diffuse;
+    REQUIRE(first);
+    REQUIRE(second);
+    CHECK(*first == *second);
     gpu->waitIdle();
 }
 

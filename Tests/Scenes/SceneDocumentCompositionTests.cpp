@@ -31,7 +31,7 @@ TEST_CASE("retired lab generators name the schema 2 retirement in both schemas",
                 asset::SceneDocument document;
                 document.schemaVersion = schema;
                 document.nodes.push_back({.generator = asset::DocGenerator{
-                                              .name = name, .params = {{"axisStation", 1}}}});
+                                              .name = name, .params = {{"axisStation", 1.0}}}});
                 const auto result = scenes::validateSceneGenerators(document, {});
                 REQUIRE_FALSE(result);
                 REQUIRE(result.error().code == asset::AssetErrorCode::Unsupported);
@@ -51,9 +51,9 @@ TEST_CASE("document generator validation counts every generated and authored lig
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 4096}, {"pile", 0}};
+    document->nodes[generatorNode].generator->params = {{"lights", 4096.0}, {"pile", 0.0}};
     auto second = document->nodes[generatorNode];
-    second.generator->params = {{"lights", 1}, {"pile", 0}};
+    second.generator->params = {{"lights", 1.0}, {"pile", 0.0}};
     const auto index = static_cast<uint32_t>(document->nodes.size());
     document->nodes.push_back(second);
     document->rootNodes.push_back(index);
@@ -68,7 +68,7 @@ TEST_CASE("document generator validation counts every generated and authored lig
     result = scenes::validateSceneGenerators(*document, {});
     REQUIRE_FALSE(result);
     REQUIRE(result.error().message.find("/nodes/" + std::to_string(index)) != std::string::npos);
-    document->nodes[generatorNode].generator->params[0].second = 4095;
+    document->nodes[generatorNode].generator->params[0].second = 4095.0;
     REQUIRE(scenes::validateSceneGenerators(*document, {}));
     // A shared definition still creates another identity for each referencing node.
     document->nodes.push_back(document->nodes[index]);
@@ -91,9 +91,9 @@ TEST_CASE("partial light CLI masks combine with authored document parameters",
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 8}};
+    document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 8.0}};
     REQUIRE(scenes::validateSceneGenerators(*document, options->generatorOverrides));
-    document->nodes[generatorNode].generator->params[0].second = 97;
+    document->nodes[generatorNode].generator->params[0].second = 97.0;
     REQUIRE_FALSE(scenes::validateSceneGenerators(*document, options->generatorOverrides));
     const std::array<std::string_view, 4> lightsArgs{"--scene", "custom.scene.gltf", "--lab-lights",
                                                      "4090"};
@@ -101,7 +101,7 @@ TEST_CASE("partial light CLI masks combine with authored document parameters",
     REQUIRE(lightsOptions);
     REQUIRE_FALSE(lightsOptions->generatorOverrides.pile);
     REQUIRE_FALSE(scenes::validateSceneGenerators(*document, lightsOptions->generatorOverrides));
-    document->nodes[generatorNode].generator->params[1].second = 6;
+    document->nodes[generatorNode].generator->params[1].second = 6.0;
     REQUIRE(scenes::validateSceneGenerators(*document, lightsOptions->generatorOverrides));
 }
 
@@ -115,10 +115,10 @@ TEST_CASE("document pile edits preserve authored lights and other generator popu
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 2}};
+    document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 2.0}};
     const auto secondNode = static_cast<uint32_t>(document->nodes.size());
     auto second = document->nodes[generatorNode];
-    second.generator->params = {{"lights", 2}, {"pile", 1}};
+    second.generator->params = {{"lights", 2.0}, {"pile", 1.0}};
     document->nodes.push_back(second);
     document->rootNodes.push_back(secondNode);
     const auto authoredNode = static_cast<uint32_t>(document->nodes.size());
@@ -175,7 +175,7 @@ TEST_CASE("document caster role survives binding with none and disabled roles su
             auto document = scenes::readCatalogDocument("light-lab");
             REQUIRE(document);
             const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-            document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 0}};
+            document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 0.0}};
             std::array<uint32_t, 3> roleNodes{};
             for (uint32_t n = 0; n < document->nodes.size(); ++n) {
                 auto& node = document->nodes[n];
@@ -242,7 +242,7 @@ TEST_CASE("document missing directional roles stay inert in the rendered view",
     auto document = scenes::readCatalogDocument("light-lab");
     REQUIRE(document);
     const auto generatorNode = test::documentGeneratorNode(*document, "light-lab");
-    document->nodes[generatorNode].generator->params = {{"lights", 1}, {"pile", 0}};
+    document->nodes[generatorNode].generator->params = {{"lights", 1.0}, {"pile", 0.0}};
     for (auto& node : document->nodes) {
         if (!node.role)
             continue;

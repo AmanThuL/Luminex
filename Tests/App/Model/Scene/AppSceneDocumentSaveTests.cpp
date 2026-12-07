@@ -525,10 +525,10 @@ TEST_CASE("Save preserves immutable imported poses and generated session default
          .asset = asset::DocAsset{"static/quad.gltf", sha256Hex(*readWholeFile(meshPath))}});
     doc.nodes.push_back(
         {.name = "Generator",
-         .generator = asset::DocGenerator{"light-lab", {{"lights", 1}, {"pile", 0}}}});
-    doc.nodes.push_back(
-        {.name = "Generated objects",
-         .generator = asset::DocGenerator{"visibility-lab", {{"instances", 1}, {"occluders", 0}}}});
+         .generator = asset::DocGenerator{"light-lab", {{"lights", 1.0}, {"pile", 0.0}}}});
+    doc.nodes.push_back({.name = "Generated objects",
+                         .generator = asset::DocGenerator{
+                             "visibility-lab", {{"instances", 1.0}, {"occluders", 0.0}}}});
     doc.schemaVersion = asset::kSceneDocumentSchema;
     doc.nodes[3].mobility = asset::DocMobility::Movable;
     doc.nodes[2].mobility = asset::DocMobility::Movable;

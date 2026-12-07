@@ -21,6 +21,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace lmx::asset {
@@ -52,12 +53,22 @@ struct DocAsset {
     /// Decoded filesystem path relative to Assets/; JSON reading/writing decodes/encodes once.
     std::string uri;
     std::string sha256; ///< Lowercase SHA-256 of the referenced file.
+    /// A missing optional file is skipped with a warning instead of failing preflight; a file
+    /// that is present must still match its hash.
+    bool optional = false;
+    /// Compares the complete reference.
+    bool operator==(const DocAsset&) const = default;
 };
 
-/// Lab registry entry with insertion-ordered numeric parameters.
+/// One generator parameter: a number, a word, a list of numbers or a list of referenced files.
+using DocGeneratorValue =
+    std::variant<double, std::string, std::vector<double>, std::vector<DocAsset>>;
+
+/// Lab registry entry with insertion-ordered parameters.
 struct DocGenerator {
-    std::string name;                                   ///< Generator registry name.
-    std::vector<std::pair<std::string, double>> params; ///< Ordered parameter names and values.
+    std::string name; ///< Generator registry name.
+    /// Ordered parameter names and values; each generator checks the names and kinds it accepts.
+    std::vector<std::pair<std::string, DocGeneratorValue>> params;
 };
 
 /// Punctual-light type in the glTF CPU vocabulary.

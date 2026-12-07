@@ -6,6 +6,7 @@
 #include "Engine/Scene/SceneInstantiate.h"
 
 #include "Core/Diagnostics/Assert.h"
+#include "Core/Diagnostics/Log.h"
 #include "Core/IO/File.h"
 #include "Core/Util/Sha256.h"
 #include "Engine/Asset/Document/Orientation.h"
@@ -21,6 +22,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 
 namespace lmx::engine {
 namespace {
@@ -51,6 +53,15 @@ asset::AssetResult<std::filesystem::path> checkedReference(const std::filesystem
         return std::unexpected(
             malformed(pointer + "/sha256", "content hash differs for '" + path.string() + "'"));
     return path;
+}
+//======================================================================================================================
+// An optional reference whose file cannot be read is absent rather than an error; any other
+// failure, including a hash mismatch on a file that is present, still fails preflight.
+bool absentOptional(const asset::AssetError& error, bool optional, const std::string& uri) {
+    if (!optional || error.code != asset::AssetErrorCode::NotFound)
+        return false;
+    LMX_LOG_WARN("optional scene asset '{}' is absent; continuing without it", uri);
+    return true;
 }
 //======================================================================================================================
 std::vector<int32_t> parents(const asset::SceneDocument& document) {
@@ -575,6 +586,8 @@ prepareSceneDocument(const asset::SceneDocument& document,
         } else {
             auto path = checkedReference(assetsRoot, node.asset->uri, node.asset->sha256,
                                          pointer + "/asset");
+            if (!path && absentOptional(path.error(), node.asset->optional, node.asset->uri))
+                continue;
             if (!path)
                 return std::unexpected(path.error());
             auto source = asset::loadGltf(path->string());
@@ -704,9 +717,50 @@ prepareSceneDocument(const asset::SceneDocument& document,
                 }
         prepared.assets[i] = std::move(asset);
     }
+    prepared.generatorFiles.resize(count);
+    std::map<std::pair<std::string, std::string>, PreparedGeneratorFile*> generatorDecoded;
+    for (size_t i = 0; i < count; ++i) {
+        if (!document.nodes[i].generator)
+            continue;
+        for (const auto& [name, value] : document.nodes[i].generator->params) {
+            const auto* files = std::get_if<std::vector<asset::DocAsset>>(&value);
+            if (!files)
+                continue;
+            auto& list = prepared.generatorFiles[i][name];
+            for (size_t f = 0; f < files->size(); ++f) {
+                const auto& file = (*files)[f];
+                const std::string pointer = "/nodes/" + std::to_string(i) +
+                                            "/extensions/LMX_scene/generator/params/" + name + "/" +
+                                            std::to_string(f);
+                const auto key = std::pair{file.uri, file.sha256};
+                if (const auto found = generatorDecoded.find(key);
+                    found != generatorDecoded.end()) {
+                    list.push_back(found->second);
+                    continue;
+                }
+                auto path = checkedReference(assetsRoot, file.uri, file.sha256, pointer);
+                if (!path && absentOptional(path.error(), file.optional, file.uri)) {
+                    list.push_back(nullptr);
+                    continue;
+                }
+                if (!path)
+                    return std::unexpected(path.error());
+                auto source = asset::loadGltf(path->string());
+                if (!source)
+                    return std::unexpected(malformed(pointer + "/uri", source.error().message));
+                auto& decodedFile = prepared.decodedGeneratorFiles.emplace_back(
+                    std::make_unique<PreparedGeneratorFile>(
+                        PreparedGeneratorFile{*path, std::move(*source)}));
+                generatorDecoded.emplace(key, decodedFile.get());
+                list.push_back(decodedFile.get());
+            }
+        }
+    }
     if (const auto& hdri = document.look.environment.hdri) {
         const std::string pointer = "/extensions/LMX_scene/look/environment/hdri";
         auto path = checkedReference(assetsRoot, hdri->uri, hdri->sha256, pointer);
+        if (!path && absentOptional(path.error(), hdri->optional, hdri->uri))
+            return prepared;
         if (!path)
             return std::unexpected(path.error());
         auto image = asset::loadRadianceHdr(path->string());

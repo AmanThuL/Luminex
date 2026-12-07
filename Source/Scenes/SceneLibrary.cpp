@@ -21,11 +21,13 @@ bool available(const asset::SceneDocument& document) {
     if (!root)
         return false;
     std::error_code error;
+    // An optional reference may be absent: the scene then loads without it.
     for (const auto& node : document.nodes)
-        if (node.asset && !std::filesystem::is_regular_file(*root / node.asset->uri, error))
+        if (node.asset && !node.asset->optional &&
+            !std::filesystem::is_regular_file(*root / node.asset->uri, error))
             return false;
     const auto& hdri = document.look.environment.hdri;
-    return !hdri || std::filesystem::is_regular_file(*root / hdri->uri, error);
+    return !hdri || hdri->optional || std::filesystem::is_regular_file(*root / hdri->uri, error);
 }
 } // namespace
 //======================================================================================================================
@@ -59,7 +61,13 @@ std::span<const std::string_view> sceneStableIds() {
 SceneLibrary::SceneLibrary(engine::GpuContext& gpu, std::optional<uint32_t> instances,
                            std::optional<uint32_t> occluders, std::optional<uint32_t> lights,
                            std::optional<uint32_t> pile)
-    : m_gpu(gpu), m_overrides{instances, occluders, lights, pile} {
+    : SceneLibrary(gpu, GeneratorOverrides{.instances = instances,
+                                           .occluders = occluders,
+                                           .lights = lights,
+                                           .pile = pile}) {}
+//======================================================================================================================
+SceneLibrary::SceneLibrary(engine::GpuContext& gpu, const GeneratorOverrides& overrides)
+    : m_gpu(gpu), m_overrides(overrides) {
     for (size_t i = 0; i < kIds.size(); ++i) {
         auto document = readCatalogDocument(kIds[i]);
         const bool ready = document && available(*document);

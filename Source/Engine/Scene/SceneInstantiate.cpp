@@ -226,6 +226,7 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
     };
     DocumentContentBinding contentBinding;
     std::vector<std::optional<GltfUpload>> uploads(doc.nodes.size());
+    TextureShare textures;
     for (uint32_t n = 0; n < doc.nodes.size(); ++n) {
         const auto& node = doc.nodes[n];
         if (node.mesh) {
@@ -250,7 +251,7 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
             const uint32_t owner = imported->sharedWith.value_or(n);
             if (!uploads[owner]) {
                 auto upload = uploadGltfResources(device, scene, imported->source, imported->path,
-                                                  scene.name);
+                                                  scene.name, &textures);
                 if (!upload)
                     return std::unexpected(upload.error());
                 uploads[owner] = std::move(*upload);
@@ -321,8 +322,10 @@ asset::AssetResult<LoadedScene> instantiateSceneDocument(rojoRHI::Device& device
             const size_t objectBase = scene.objects.size();
             const size_t lightBase = scene.localLights().size();
             const size_t populationBase = scene.lightLabPopulations.size();
-            if (auto result =
-                    (*generators(node.generator->name))(scene, *node.generator, environment);
+            GeneratorContext context{.environment = environment,
+                                     .files = prepared->generatorFiles[n],
+                                     .textures = &textures};
+            if (auto result = (*generators(node.generator->name))(scene, *node.generator, context);
                 !result)
                 return std::unexpected(asset::AssetError{
                     result.error().code,

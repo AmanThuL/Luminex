@@ -457,8 +457,7 @@ TEST_CASE("optional extension fields reject wrong types and arrays reject bad in
           "/nodes/1/extensions/LMX_scene/overrides",
           "/nodes/1/extensions/LMX_scene/overrides/0/enabled",
           "/nodes/1/extensions/LMX_scene/overrides/0/pose",
-          "/nodes/2/extensions/LMX_scene/generator",
-          "/nodes/2/extensions/LMX_scene/generator/params/a~1b"}) {
+          "/nodes/2/extensions/LMX_scene/generator"}) {
         INFO(field);
         lmx::JsonWriter writer;
         copyJson(writer, parsed->root(), field, false);
@@ -579,6 +578,43 @@ TEST_CASE("asset and HDRI model paths are decoded once and serialized as URI pat
         REQUIRE_FALSE(rejected);
         REQUIRE(rejected.error().message.contains(pointer));
     }
+    fs::remove(input);
+}
+
+//======================================================================================================================
+TEST_CASE("generator words, number lists and optional file lists round trip by kind",
+          "[asset][scene-document]") {
+    auto doc = completeDocument();
+    const std::string hash(64, 'c');
+    auto& params = doc.nodes[2].generator->params;
+    params.emplace_back("layout", std::string("ground"));
+    params.emplace_back("breaks", std::vector<double>{1.5, 2.0});
+    params.emplace_back("files", std::vector<DocAsset>{{"Fetched/a b.glb", hash, true},
+                                                       {"Fetched/c.glb", hash, false}});
+    doc.nodes[1].asset->optional = true;
+    doc.look.environment.hdri->optional = true;
+    const auto path = outputPath("generator-values.scene.gltf");
+    REQUIRE(saveSceneDocument(doc, path));
+    const auto json = readText(path);
+    REQUIRE(json.contains("Fetched/a%20b.glb"));
+    const auto read = readSceneDocument(path);
+    REQUIRE(read);
+    REQUIRE(read->nodes[2].generator->params == params);
+    REQUIRE(read->nodes[1].asset->optional);
+    REQUIRE(read->look.environment.hdri->optional);
+    REQUIRE(sceneDocumentJson(*read, "generator-values.scene.bin") == json);
+    // A required reference writes no flag, so documents without optional files are unchanged.
+    REQUIRE_FALSE(sceneDocumentJson(completeDocument(), "x.scene.bin").contains("optional"));
+    auto rejected = json;
+    const auto start = rejected.find("\"a/b\": 5");
+    REQUIRE(start != std::string::npos);
+    rejected.replace(start, 8, "\"a/b\": true");
+    const auto input = outputPath("generator-values.input.json");
+    writeText(input, rejected);
+    const auto failed = readSceneDocument(input);
+    REQUIRE_FALSE(failed);
+    INFO(failed.error().message);
+    REQUIRE(failed.error().message.contains("/nodes/2/extensions/LMX_scene/generator/params/a~1b"));
     fs::remove(input);
 }
 

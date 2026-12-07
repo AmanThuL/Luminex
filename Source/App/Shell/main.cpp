@@ -92,9 +92,7 @@ int run(SDL_Window* window, void* metalLayer, const lmx::app::AppOptions& option
     lmx::engine::GpuContext& gpu = **context;
     LMX_LOG_INFO("Metal 4 device: {}", gpu.device().capabilities().adapterName);
 
-    lmx::scenes::SceneLibrary sceneLibrary(
-        gpu, options.generatorOverrides.instances, options.generatorOverrides.occluders,
-        options.generatorOverrides.lights, options.generatorOverrides.pile);
+    lmx::scenes::SceneLibrary sceneLibrary(gpu, options.generatorOverrides);
 
     // Swapchain dimensions follow the backing store, not logical window points.
     int pixelWidth = 0;

@@ -164,9 +164,7 @@ int runOffscreen(AppOptions options) {
     engine::GpuContext& gpu = **context;
     LMX_LOG_INFO("Metal 4 device: {}", gpu.device().capabilities().adapterName);
 
-    scenes::SceneLibrary library(
-        gpu, options.generatorOverrides.instances, options.generatorOverrides.occluders,
-        options.generatorOverrides.lights, options.generatorOverrides.pile);
+    scenes::SceneLibrary library(gpu, options.generatorOverrides);
     const scenes::SceneEntry& entry = library.entry(sceneId);
     if (!entry.available) {
         std::cerr << "Error: " << entry.stableId << " assets missing; " << entry.hint << '\n';

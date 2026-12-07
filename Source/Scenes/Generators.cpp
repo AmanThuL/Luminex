@@ -12,10 +12,12 @@ namespace {
 //======================================================================================================================
 asset::AssetResult<uint32_t> parameter(const asset::DocGenerator& generator, std::string_view name,
                                        uint32_t fallback, uint32_t minimum, uint32_t maximum) {
-    for (const auto& [key, value] : generator.params) {
+    for (const auto& [key, param] : generator.params) {
         if (key != name)
             continue;
-        if (!std::isfinite(value) || std::floor(value) != value || value < minimum ||
+        const auto* number = std::get_if<double>(&param);
+        const double value = number ? *number : -1.0;
+        if (!number || !std::isfinite(value) || std::floor(value) != value || value < minimum ||
             value > maximum)
             return std::unexpected(asset::AssetError{asset::AssetErrorCode::Malformed,
                                                      std::string(name) + " must be an integer in " +
@@ -116,19 +118,20 @@ sceneGenerators(rojoRHI::Device& device, const asset::SceneDocument& document,
     std::map<std::string, engine::SceneGenerator> result;
     result["visibility-lab"] = [&device, overrides](engine::Scene& scene,
                                                     const asset::DocGenerator& g,
-                                                    const engine::EnvironmentHook& environment) {
+                                                    engine::GeneratorContext& context) {
         return appendVisibilityLab(
             device, scene,
             overrides.instances.value_or(*parameter(g, "instances", 4096, 1, 1048576)),
-            overrides.occluders.value_or(*parameter(g, "occluders", 0, 0, 1024)), environment);
+            overrides.occluders.value_or(*parameter(g, "occluders", 0, 0, 1024)),
+            context.environment);
     };
     result["light-lab"] = [overrides](engine::Scene& scene, const asset::DocGenerator& g,
-                                      const engine::EnvironmentHook& environment) {
+                                      engine::GeneratorContext& context) {
         return appendLightLab(
             scene,
             overrides.lights.value_or(*parameter(g, "lights", 256, 1, engine::kMaxLocalLights)),
             overrides.pile.value_or(*parameter(g, "pile", 0, 0, engine::kMaxLocalLights)),
-            environment);
+            context.environment);
     };
     return result;
 }

@@ -54,6 +54,8 @@ public:
                           std::optional<uint32_t> labOccluders = {},
                           std::optional<uint32_t> labLights = {},
                           std::optional<uint32_t> labLightPile = {});
+    /// Applies every explicit generator override.
+    SceneLibrary(engine::GpuContext& gpu, const GeneratorOverrides& overrides);
     /// Waits for outstanding GPU work before releasing cached scenes.
     ~SceneLibrary();
     /// Returns the built-in entries in stable display order.
