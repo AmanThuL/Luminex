@@ -265,7 +265,7 @@ The core value API lives in `RojoRHI/Include/rojoRHI/RHI.h`; `RojoRHIImGui` owns
 File > Open Scene and `--scene` share six document IDs: **Sponza** (`sponza`, default, 120-second tour),
 **MaterialLab** (`material-lab`, saved objects plus Damaged Helmet), **TemporalLab** (`temporal-lab`,
 saved animated meshes plus Milk Truck), **San Miguel** (`san-miguel`, masked courtyard, 12-second rail),
-**VisibilityLab** (`visibility-lab`, generated cube/icosphere grid, 12-second rail), and **LightLab**
+**VisibilityLab** (`visibility-lab`, generated sentinel ranks on an excavation's terraces, primitives without the pack, 12-second rail), and **LightLab**
 (`light-lab`, night market set, generated point/spot lights with emissive lanterns, 12-second rail). Saved geometry/images are
 immutable companions covered by JSON `contentHashes`, separate from animation bytes. `--lab-instances` is VisibilityLab-only, 1..1,048,576, default 4,096 including boundary probes.
 `--lab-lights` defaults 256, `--lab-light-pile` 0; both LightLab-only, total ≤4096. Sponza's 16 authored Movable lights retain identities/rows under `--local-light-rig off`; enabled flags and non-pose edits stay independent of mobility. Only enabled lights contribute.

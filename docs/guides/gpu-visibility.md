@@ -147,8 +147,11 @@ xmake run App --classify gpu --occlusion on --hzb-level 2
 ```
 
 The default stays off. `--lab-occluders` defaults to zero and only accepts VisibilityLab; positive
-counts append deterministic slabs with gaps and masked coverage. Existing workloads keep their
-original geometry when it is zero. `--hzb-level` requires occlusion, selects a nearest-expanded
+counts append deterministic walls with gaps, the first a masked screen. Existing workloads keep their
+original geometry when it is zero. VisibilityLab stands its ranks on the ground by default;
+`--lab-layout lattice` restores the floating lattice, and without the sentinel pack both layouts
+draw the original primitives, the lattice bit for bit. `visibility_paired.py --lab-layout` passes
+the layout to every VisibilityLab side. `--hzb-level` requires occlusion, selects a nearest-expanded
 raw reversed-depth view, and clamps to the available last level at the current output extent.
 White is near and black far; low reversed depth naturally looks dark. View > Debug View and the
 viewport HZB legend stepper offer the available levels. Diagnostic views and ID checks require unscored measurement.

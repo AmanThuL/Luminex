@@ -169,5 +169,15 @@
     "scope": "No hash in this file changes: it pins no LightLab row or document. The five-case LightLab reference for parity.py --light-lab is kept at ../Luminex-evidence/c1/c1.4/parity/light-lab-reference.json.",
     "repeatability": "Two complete rounds gave the fifteen Sponza, MaterialLab and TemporalLab hashes of a parent build of the branch tip. Four LightLab rounds repeated the Off, TAA 0.5 and MetalFX 0.5 hashes; the TAA 1 and MetalFX 1 captures differ between rounds by at most 2 of 255 in about 40 pixels, while the parent document repeats with both binaries.",
     "retainedFailure": "The LightLab TAA 1 and MetalFX 1 captures of the market document are not byte-repeatable on the capturing machine; the cause is not found and those two rows are not pinned."
+  },
+  "c1VisibilityLabReferenceUpdate": {
+    "date": "2026-12-06",
+    "authorization": "Pending owner review of the sentinel field look and of the re-baseline; local slice evidence only, not milestone acceptance or merge.",
+    "evidence": "../Luminex-evidence/c1/c1.5/parity/",
+    "previousReference": "../Luminex-evidence/c1/c1.5/previous-reference.json",
+    "previousReferenceSha256": "135d67f29324c385ce2c1baca57130c6074282ca2f85af1601ad9e7f8909c231",
+    "scope": "No hash in this file changes: it pins no VisibilityLab row or document. The five-case VisibilityLab reference for parity.py --visibility-lab is kept at ../Luminex-evidence/c1/c1.5/parity/visibility-lab-reference.json.",
+    "repeatability": "Rounds 2 and 3 of the candidate gave all fifteen Sponza, MaterialLab and TemporalLab hashes of two parent-build rounds of the branch tip; round 1 differed only in MaterialLab TAA 1. Three VisibilityLab rounds repeated the Off and TAA 0.5 hashes.",
+    "retainedFailure": "The VisibilityLab TAA 1, MetalFX 1 and MetalFX 0.5 captures of the sentinel document are not byte-repeatable on the capturing machine, and MaterialLab TAA 1 differed in one of three candidate rounds; the causes are not found and the VisibilityLab rows are not pinned."
   }
 }

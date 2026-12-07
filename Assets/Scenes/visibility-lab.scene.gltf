@@ -7,7 +7,7 @@
   "scenes": [
     {
       "name": "VisibilityLab",
-      "nodes": [0, 1, 5]
+      "nodes": [0, 1, 5, 6]
     }
   ],
   "nodes": [
@@ -20,7 +20,91 @@
             "name": "visibility-lab",
             "params": {
               "instances": 4096,
-              "occluders": 0
+              "occluders": 0,
+              "layout": "ground",
+              "gradeStep": 1.55,
+              "gradeBreaks": [106.5, 124.5, 142.5, 160.5],
+              "palette": [
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-commander/sentinel-commander.glb",
+                  "sha256": "dc81cfa4493ffd497d414bf690ad70f7caf72696a92abd4235fe8884d74bea8c",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-reed/sentinel-reed.glb",
+                  "sha256": "217039b376c2b0f8a965fb999d9061c302d348aa1b0f53e21d6377071ed474b4",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-wicker/sentinel-wicker.glb",
+                  "sha256": "a74b4d6288befeb6546be713f8ad20520e0596061e23556c60fb564276a931f3",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-fold/sentinel-fold.glb",
+                  "sha256": "69a329b4634809918fb52e77b2c2c8a02652e58171265f22ed3cc69a754828f8",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-net/sentinel-net.glb",
+                  "sha256": "4d6f9687a993d7cdf85d6c29d04d0998cd3dc0a8fab550fe6a6a33d1ac167f6e",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-sun/sentinel-sun.glb",
+                  "sha256": "8e4fe83fd6c554e90f8c6b58e3cadedc69eafde6c07e10ccb2e9bf55bed3236f",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-gate/sentinel-gate.glb",
+                  "sha256": "b2eda19420c38a2cd2f2538f90509018f9bac8ada27ba34c0d6a1497e3ec2aec",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/sentinel-pinion/sentinel-pinion.glb",
+                  "sha256": "c60869db6aee383b8985fe0fb85d6fc9d0ac2b8f647b02850ef5de50df75b2ba",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/field-prop-urn-collared/field-prop-urn-collared.glb",
+                  "sha256": "b02b9b72a25163b8de0cd0cf32a37d87258d7478091740c75538cce0eb78d9f1",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/field-prop-urn-ribbed/field-prop-urn-ribbed.glb",
+                  "sha256": "c000cf929e964a55488e5cf0a20387aec9ec0f72d5a5fb446a4a2fe3316b56a8",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/field-prop-standard-net/field-prop-standard-net.glb",
+                  "sha256": "637ca5de2e63826eb675c34957365bcb270ddf9252feb51f651fc82dc526ea7e",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/field-prop-standard-sun/field-prop-standard-sun.glb",
+                  "sha256": "856c23529d8fdcb763d3af1fb828ec25daf5c0252419f46a67ff40d5170a8175",
+                  "optional": true
+                }
+              ],
+              "walls": [
+                {
+                  "uri": "Fetched/C1/visibility-lab/screen-wall/screen-wall.glb",
+                  "sha256": "5e9d98d8673bc7dd4563924f00cbff03dee143cffc36755aa8dd640f98fba479",
+                  "optional": true
+                },
+                {
+                  "uri": "Fetched/C1/visibility-lab/partition-wall/partition-wall.glb",
+                  "sha256": "25d7feb8aaccd91a7e5f8fe2b31954db889f7c7efd4d264216a0aca670ae1afe",
+                  "optional": true
+                }
+              ],
+              "marker": [
+                {
+                  "uri": "Fetched/C1/visibility-lab/survey-marker/survey-marker.glb",
+                  "sha256": "7fb0a5b7163f67f5f128fe7df8557e18a250f91533119ea3ae27e1024056b99e",
+                  "optional": true
+                }
+              ]
             }
           }
         }
@@ -37,7 +121,7 @@
     },
     {
       "name": "Key",
-      "rotation": [-0.627963, -0.627963, 0, 0.45970085],
+      "rotation": [-0.085564576, 0.57125044, 0.06004084, 0.8140926],
       "extensions": {
         "KHR_lights_punctual": {
           "light": 0
@@ -86,6 +170,20 @@
       "extensions": {
         "LMX_scene": {
           "enabled": true
+        }
+      }
+    },
+    {
+      "name": "Excavation",
+      "translation": [-0.090576, -0.66, -1.792034],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/visibility-lab/excavation-set/excavation-set.glb",
+            "sha256": "aebd2ca67b531d9dfe6e9945cdc179e104d002f145d114b602b38cd08888a78a",
+            "optional": true
+          }
         }
       }
     }
@@ -190,20 +288,20 @@
         {
           "name": "Key",
           "type": "directional",
-          "color": [0.8959768414497375, 0.8959768414497375, 0.8959768414497375],
-          "intensity": 0.5
+          "color": [1, 0.78, 0.55],
+          "intensity": 6
         },
         {
           "name": "Fill",
           "type": "directional",
-          "color": [0.5296761989593506, 0.5296761989593506, 0.5296761989593506],
-          "intensity": 0.0625
+          "color": [0.55, 0.65, 0.85],
+          "intensity": 0.08
         },
         {
           "name": "Rim",
           "type": "directional",
-          "color": [0.5296761989593506, 0.5296761989593506, 0.5296761989593506],
-          "intensity": 0.0625
+          "color": [0.7, 0.75, 0.85],
+          "intensity": 0.12
         }
       ]
     },
@@ -232,7 +330,16 @@
           "filter": "pcf"
         },
         "environment": {
-          "skySrgb8": [149, 170, 196]
+          "skySrgb8": [149, 170, 196],
+          "hdri": {
+            "uri": "Fetched/C1/visibility-lab/environment/observatory-pass.hdr",
+            "sha256": "a5f05262ce0078c272d4ce23be172c28fce43ace8584fe62aeff8591910ee227",
+            "optional": true,
+            "yaw": 0,
+            "scale": 0.5,
+            "faceSize": 256,
+            "diffuseFaceSize": 32
+          }
         }
       },
       "loop": true

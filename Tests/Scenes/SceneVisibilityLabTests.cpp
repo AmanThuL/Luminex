@@ -19,10 +19,36 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <map>
+#include <set>
 #include <tuple>
 
 using namespace lmx;
 
+namespace {
+//======================================================================================================================
+bool sentinelPackStaged() {
+    return test::findRepoAsset("Assets/Fetched/C1/visibility-lab/sentinel-net/sentinel-net.glb")
+        .has_value();
+}
+
+//======================================================================================================================
+scenes::VisibilityLabGrade packGrade() {
+    auto document = scenes::readCatalogDocument("visibility-lab");
+    REQUIRE(document);
+    scenes::VisibilityLabGrade grade;
+    for (const auto& [name, value] :
+         document->nodes[test::documentGeneratorNode(*document, "visibility-lab")]
+             .generator->params) {
+        if (name == "gradeStep")
+            grade.step = static_cast<float>(std::get<double>(value));
+        if (name == "gradeBreaks")
+            for (double b : std::get<std::vector<double>>(value))
+                grade.breaks.push_back(static_cast<float>(b));
+    }
+    return grade;
+}
+} // namespace
 
 //======================================================================================================================
 TEST_CASE("visibility lab lattice keeps its population and initial boundary lanes",
@@ -296,4 +322,95 @@ TEST_CASE("visibility lab palette surfaces follow the original four-material cyc
         ++counts[surface];
     }
     REQUIRE(counts == std::array<uint32_t, 3>{2048, 1024, 1024});
+}
+
+//======================================================================================================================
+TEST_CASE("visibility lab document carries the pack's grade and optional palette",
+          "[scene][visibility]") {
+    const auto grade = packGrade();
+    REQUIRE(grade.breaks == std::vector<float>{106.5f, 124.5f, 142.5f, 160.5f});
+    REQUIRE(grade.step == 1.55f);
+    auto document = scenes::readCatalogDocument("visibility-lab");
+    REQUIRE(document);
+    std::map<std::string, size_t> files;
+    for (const auto& [name, value] :
+         document->nodes[test::documentGeneratorNode(*document, "visibility-lab")]
+             .generator->params)
+        if (const auto* list = std::get_if<std::vector<asset::DocAsset>>(&value)) {
+            files[name] = list->size();
+            for (const auto& file : *list)
+                REQUIRE(file.optional);
+        }
+    REQUIRE(files == std::map<std::string, size_t>{{"marker", 1}, {"palette", 12}, {"walls", 2}});
+    for (const auto& node : document->nodes)
+        if (node.asset)
+            REQUIRE(node.asset->optional);
+    REQUIRE(document->look.environment.hdri);
+    REQUIRE(document->look.environment.hdri->optional);
+}
+
+//======================================================================================================================
+TEST_CASE("visibility lab draws the sentinel palette on the terraces and shares its atlases",
+          "[gpu][scene][visibility]") {
+    if (!sentinelPackStaged())
+        SKIP("the sentinel field pack is not staged under Assets/Fetched/C1/visibility-lab");
+    auto gpu = createTestGpu();
+    auto& device = gpu->device();
+    auto loaded = scenes::loadSceneDocument(device, *scenes::catalogDocumentPath("visibility-lab"),
+                                            {.occluders = 8});
+    INFO((loaded ? "ok" : loaded.error().message));
+    REQUIRE(loaded);
+    const auto& scene = *loaded->scene;
+    const auto slots =
+        scenes::visibilityLabSlots(4096, scenes::VisibilityLabLayout::Ground, packGrade());
+    const auto walls = scenes::visibilityLabWalls(slots, 8);
+    const auto generatorNode = test::documentGeneratorNode(loaded->document, "visibility-lab");
+    const auto& generated = loaded->binding.nodes[generatorNode].objects;
+    // One object per slot, then the screen wall's two parts and seven partition walls.
+    REQUIRE(generated.size() == 4096 + 2 + 7);
+    std::set<uint32_t> fieldTextures;
+    std::array<uint32_t, 3> surfaces{};
+    for (uint32_t i = 0; i < 4096; ++i) {
+        CAPTURE(i);
+        const auto& object = scene.objects[generated[i]];
+        const auto& material = scene.material(object.material);
+        const auto bounds = *scene.meshBounds(object.mesh);
+        if (i < 5) {
+            // The survey marker fills the probe's cube exactly, keeping its visibility bounds.
+            const glm::vec3 low = object.position + object.scale * bounds.minimum;
+            const glm::vec3 high = object.position + object.scale * bounds.maximum;
+            REQUIRE(glm::all(glm::lessThan(
+                glm::abs(low - (slots[i].position - slots[i].scale * 0.5f)), glm::vec3(1e-5f))));
+            REQUIRE(glm::all(glm::lessThan(
+                glm::abs(high - (slots[i].position + slots[i].scale * 0.5f)), glm::vec3(1e-5f))));
+            continue;
+        }
+        // Statues and props stand at their slot, base on the terrace, at file size.
+        REQUIRE(object.position == slots[i].position);
+        REQUIRE(object.scale == glm::vec3(1.0f));
+        REQUIRE(std::abs(bounds.minimum.y) <= 1e-4f);
+        const auto surface = material.alphaMode == engine::AlphaMode::Opaque ? 0u
+                             : material.doubleSided                          ? 2u
+                                                                             : 1u;
+        REQUIRE(surface == static_cast<uint32_t>(scenes::visibilityLabSurface(i)));
+        ++surfaces[surface];
+        for (const auto& texture :
+             {material.diffuse, material.normalMap, material.metallicRoughness, material.occlusion})
+            if (texture)
+                fieldTextures.insert(texture->slot);
+    }
+    REQUIRE(surfaces == std::array<uint32_t, 3>{2045, 1023, 1023});
+    // Twelve palette files each embed one of two atlas sets; the field holds each set once.
+    REQUIRE(fieldTextures.size() == 6);
+    const auto& screen = scene.material(scene.objects[generated[4097]].material);
+    REQUIRE(screen.alphaMode == engine::AlphaMode::Mask);
+    REQUIRE(screen.doubleSided);
+    for (uint32_t w = 0; w < walls.size(); ++w) {
+        const auto& object = scene.objects[generated[4096 + (w == 0 ? 0 : w + 1)]];
+        const auto bounds = *scene.meshBounds(object.mesh);
+        const glm::vec3 low = object.position + object.scale * bounds.minimum;
+        REQUIRE(std::abs(low.y - (walls[w].position.y - walls[w].scale.y * 0.5f)) <= 1e-4f);
+        REQUIRE(std::abs(object.position.z - walls[w].position.z) <= 0.11f);
+    }
+    gpu->waitIdle();
 }
