@@ -5,15 +5,17 @@
 
 #pragma once
 #include "Engine/Scene/SceneInstantiate.h"
+#include "Scenes/VisibilityLab.h"
 #include <map>
 
 namespace lmx::scenes {
 /// Explicit CLI generator changes; absent entries preserve the document's authored parameters.
 struct GeneratorOverrides {
-    std::optional<uint32_t> instances; ///< VisibilityLab population override.
-    std::optional<uint32_t> occluders; ///< VisibilityLab slab override.
-    std::optional<uint32_t> lights;    ///< LightLab grid override.
-    std::optional<uint32_t> pile;      ///< LightLab pile override.
+    std::optional<uint32_t> instances;         ///< VisibilityLab population override.
+    std::optional<uint32_t> occluders;         ///< VisibilityLab wall override.
+    std::optional<VisibilityLabLayout> layout; ///< VisibilityLab layout override.
+    std::optional<uint32_t> lights;            ///< LightLab grid override.
+    std::optional<uint32_t> pile;              ///< LightLab pile override.
 };
 /// Separate authored flags and saved camera; effective rendering/CLI masks never overwrite these.
 struct SessionDocumentState {

@@ -16,7 +16,8 @@ TEST_CASE("occlusion graph roots every HZB mip and reads the immediately precedi
     using namespace rojoRHI;
     using lmx::test::requireMatchesGolden;
     auto gpu = createTestGpu();
-    auto scene = lmx::test::loadCatalogScene(gpu->device(), "visibility-lab", 1024);
+    auto scene = lmx::test::loadVisibilityVariant(gpu->device(), 1024, 0,
+                                                  lmx::scenes::VisibilityLabLayout::Lattice, false);
     REQUIRE(scene);
     auto first = Renderer::create(*gpu, 64, 64, true);
     REQUIRE(first);

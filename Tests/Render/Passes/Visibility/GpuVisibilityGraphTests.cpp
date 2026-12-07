@@ -13,7 +13,8 @@ TEST_CASE("GPU visibility declares writers and precise draw consumers in both la
     using namespace rojoRHI;
     for (const auto mode : {SubmissionMode::Indirect, SubmissionMode::Batched}) {
         auto gpu = createTestGpu();
-        auto scene = lmx::test::loadCatalogScene(gpu->device(), "visibility-lab", 1024);
+        auto scene = lmx::test::loadVisibilityVariant(
+            gpu->device(), 1024, 0, lmx::scenes::VisibilityLabLayout::Lattice, false);
         REQUIRE(scene);
         auto renderer = Renderer::create(*gpu, kSize, kSize, true);
         REQUIRE(renderer);
@@ -75,7 +76,8 @@ TEST_CASE("empty GPU views preserve readable diagnostics as graph sinks",
           "[gpu][visibility][gpu-classify][visibility-graph]") {
     using namespace lmx::render;
     auto gpu = createTestGpu();
-    auto scene = lmx::test::loadCatalogScene(gpu->device(), "visibility-lab", 5);
+    auto scene = lmx::test::loadVisibilityVariant(gpu->device(), 5, 0,
+                                                  lmx::scenes::VisibilityLabLayout::Lattice, false);
     REQUIRE(scene);
     auto renderer = Renderer::create(*gpu, kSize, kSize, true);
     REQUIRE(renderer);

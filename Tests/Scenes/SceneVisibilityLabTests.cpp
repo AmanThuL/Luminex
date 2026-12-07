@@ -7,27 +7,29 @@
 #include "Render/Renderer/SceneViewBuilder.h"
 #include "Scenes/CatalogScenes.h"
 #include "Scenes/SceneLibrary.h"
+#include "Scenes/VisibilityLab.h"
+#include "Support/EngineTestSupport.h"
 #include "Support/SceneDocumentTestSupport.h"
 #include "Support/TestGpu.h"
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <tuple>
 
 using namespace lmx;
 
+
 //======================================================================================================================
-TEST_CASE("visibility lab keeps its requested population and initial boundary lanes",
+TEST_CASE("visibility lab lattice keeps its population and initial boundary lanes",
           "[gpu][scene][visibility]") {
     auto gpu = createTestGpu();
-    scenes::SceneLibrary library(*gpu);
-    const auto id = scenes::parseSceneId("visibility-lab");
-    REQUIRE(id);
-    REQUIRE(library.entry(*id).available);
-    auto result = library.get(*id);
+    auto result = test::loadVisibilityVariant(gpu->device(), 4096, 0,
+                                              scenes::VisibilityLabLayout::Lattice, false);
     REQUIRE(result);
     auto& scene = **result;
     REQUIRE(scene.objects.size() == 4096);
@@ -86,8 +88,15 @@ TEST_CASE("visibility lab count includes boundary probes and seeded layout repea
         auto second = lmx::test::loadCatalogScene(*device, "visibility-lab", count);
         REQUIRE(first);
         REQUIRE(second);
-        REQUIRE((*first)->objects.size() == count);
-        REQUIRE((*second)->objects.size() == count);
+        // The generator's probes and ranks come first; any excavation primitives follow them.
+        const auto generated = [](const engine::Scene& scene) {
+            return std::ranges::count_if(scene.objects, [](const auto& object) {
+                return object.name.starts_with("Boundary ") || object.name.starts_with("Grid ");
+            });
+        };
+        REQUIRE(generated(**first) == count);
+        REQUIRE(generated(**second) == count);
+        REQUIRE((*first)->objects.size() == (*second)->objects.size());
         for (size_t i = 0; i < count; ++i) {
             REQUIRE((*first)->objects[i].position == (*second)->objects[i].position);
             REQUIRE((*first)->objects[i].mesh.slot == (*second)->objects[i].mesh.slot);
@@ -103,46 +112,47 @@ TEST_CASE("visibility lab occluders append deterministic slabs without altering 
     auto* device = &gpu->device();
     REQUIRE(gpu);
     REQUIRE_FALSE(lmx::test::loadCatalogScene(*device, "visibility-lab", 32, 1025));
-    auto baseline = lmx::test::loadCatalogScene(*device, "visibility-lab", 32);
-    auto explicitZero = lmx::test::loadCatalogScene(*device, "visibility-lab", 32, 0);
-    auto occluded = lmx::test::loadCatalogScene(*device, "visibility-lab", 32, 4);
-    auto repeated = lmx::test::loadCatalogScene(*device, "visibility-lab", 32, 4);
-    REQUIRE(baseline);
-    REQUIRE(explicitZero);
-    REQUIRE(occluded);
-    REQUIRE(repeated);
-    REQUIRE((*occluded)->objects.size() == 36);
-    REQUIRE((*occluded)->tableStats().materialCount == 6);
-    REQUIRE((*occluded)->animation.tracks.empty());
-    REQUIRE((*occluded)->animation.emissiveTracks.empty());
+    const auto primitives = [&](std::optional<uint32_t> occluders) {
+        auto scene = test::loadVisibilityVariant(*device, 32, occluders.value_or(0),
+                                                 scenes::VisibilityLabLayout::Lattice, false);
+        REQUIRE(scene);
+        return std::move(*scene);
+    };
+    auto baseline = primitives({});
+    auto explicitZero = primitives(0);
+    auto occluded = primitives(4);
+    auto repeated = primitives(4);
+    REQUIRE(occluded->objects.size() == 36);
+    REQUIRE(occluded->tableStats().materialCount == 6);
+    REQUIRE(occluded->animation.tracks.empty());
+    REQUIRE(occluded->animation.emissiveTracks.empty());
     for (size_t i = 0; i < 32; ++i) {
-        const auto& original = (*baseline)->objects[i];
-        const auto& zero = (*explicitZero)->objects[i];
-        const auto& augmented = (*occluded)->objects[i];
+        const auto& original = baseline->objects[i];
+        const auto& zero = explicitZero->objects[i];
+        const auto& augmented = occluded->objects[i];
         REQUIRE(original.name == zero.name);
         REQUIRE(original.modelMatrix() == zero.modelMatrix());
         REQUIRE(original.modelMatrix() == augmented.modelMatrix());
         REQUIRE(original.mesh.slot == augmented.mesh.slot);
         REQUIRE(original.material.slot == augmented.material.slot);
     }
-    REQUIRE((*baseline)->boundingSphere == (*explicitZero)->boundingSphere);
-    REQUIRE((*baseline)->animation.cameraTrack.size() ==
-            (*explicitZero)->animation.cameraTrack.size());
-    for (size_t i = 0; i < (*baseline)->animation.cameraTrack.size(); ++i) {
-        const auto& a = (*baseline)->animation.cameraTrack[i];
-        const auto& b = (*explicitZero)->animation.cameraTrack[i];
+    REQUIRE(baseline->boundingSphere == explicitZero->boundingSphere);
+    REQUIRE(baseline->animation.cameraTrack.size() == explicitZero->animation.cameraTrack.size());
+    for (size_t i = 0; i < baseline->animation.cameraTrack.size(); ++i) {
+        const auto& a = baseline->animation.cameraTrack[i];
+        const auto& b = explicitZero->animation.cameraTrack[i];
         REQUIRE(a.time == b.time);
         REQUIRE(a.position == b.position);
         REQUIRE(a.yaw == b.yaw);
         REQUIRE(a.pitch == b.pitch);
     }
     for (size_t i = 32; i < 36; ++i) {
-        const auto& slab = (*occluded)->objects[i];
-        const auto& repeatedSlab = (*repeated)->objects[i];
+        const auto& slab = occluded->objects[i];
+        const auto& repeatedSlab = repeated->objects[i];
         REQUIRE(slab.modelMatrix() == repeatedSlab.modelMatrix());
         REQUIRE(slab.scale.x > 1.0f);
         REQUIRE(slab.scale.y >= 8.0f);
-        const auto& material = (*occluded)->material(slab.material);
+        const auto& material = occluded->material(slab.material);
         REQUIRE(material.alphaMode ==
                 (i == 32 ? engine::AlphaMode::Mask : engine::AlphaMode::Opaque));
         if (i == 32) {
@@ -150,16 +160,16 @@ TEST_CASE("visibility lab occluders append deterministic slabs without altering 
             REQUIRE(material.doubleSided);
         }
         if (i > 32) {
-            const auto& previous = (*occluded)->objects[i - 1];
+            const auto& previous = occluded->objects[i - 1];
             REQUIRE(slab.position.x - slab.scale.x * 0.5f >
                     previous.position.x + previous.scale.x * 0.5f);
         }
     }
     auto gpuFrame1 = gpu->beginFrame();
-    REQUIRE((*baseline)->prepareFrame(gpu->frameNumber()));
-    REQUIRE((*explicitZero)->prepareFrame(gpu->frameNumber()));
-    const auto a = (*baseline)->tables();
-    const auto b = (*explicitZero)->tables();
+    REQUIRE(baseline->prepareFrame(gpu->frameNumber()));
+    REQUIRE(explicitZero->prepareFrame(gpu->frameNumber()));
+    const auto a = baseline->tables();
+    const auto b = explicitZero->tables();
     REQUIRE(a.instanceRows.size() == b.instanceRows.size());
     REQUIRE(std::memcmp(a.instanceRows.data(), b.instanceRows.data(),
                         a.instanceRows.size() * sizeof(engine::InstanceRow)) == 0);
@@ -215,9 +225,75 @@ TEST_CASE("visibility lab lattice keeps the original generator's instance set",
     auto gpu = createTestGpu();
     for (const auto& [instances, occluders, digest] : expected) {
         CAPTURE(instances, occluders);
-        auto scene =
-            lmx::test::loadCatalogScene(gpu->device(), "visibility-lab", instances, occluders);
+        auto scene = test::loadVisibilityVariant(gpu->device(), instances, occluders,
+                                                 scenes::VisibilityLabLayout::Lattice, false);
         REQUIRE(scene);
         REQUIRE(visibilityLabDigest(**scene) == digest);
     }
+}
+
+//======================================================================================================================
+TEST_CASE("visibility lab ground layout keeps the lattice's seed, jitter and probes",
+          "[scene][visibility]") {
+    // The sentinel pack's approved terrace rule: four 1.55 m steps between slot lines.
+    const scenes::VisibilityLabGrade grade{{106.5f, 124.5f, 142.5f, 160.5f}, 1.55f};
+    const auto lattice = scenes::visibilityLabSlots(4096, scenes::VisibilityLabLayout::Lattice, {});
+    const auto ground =
+        scenes::visibilityLabSlots(4096, scenes::VisibilityLabLayout::Ground, grade);
+    REQUIRE(lattice.size() == 4096);
+    REQUIRE(ground.size() == 4096);
+    for (size_t i = 0; i < 5; ++i) {
+        REQUIRE(ground[i].probe);
+        REQUIRE(ground[i].position == lattice[i].position);
+        REQUIRE(ground[i].scale == lattice[i].scale);
+    }
+    // Lattice side 16 and ground side 64 share the seeded jitter sequence slot for slot: each
+    // ordinary slot sits within 0.1 m of its grid point, with the lattice's Y jitter on top of the
+    // terrace height the grade gives at its own X and Z.
+    std::array<uint32_t, 5> perTerrace{};
+    for (uint32_t i = 5; i < 4096; ++i) {
+        CAPTURE(i);
+        const uint32_t g = i - 5;
+        const glm::vec3 latticeGrid((float(g % 16) - 7.5f) * 3.0f,
+                                    (float((g / 16) % 16) - 7.5f) * 3.0f,
+                                    (float(g / 256) - 7.5f) * 3.0f);
+        const glm::vec3 groundGrid((float(g % 64) - 31.5f) * 3.0f, 0.0f,
+                                   (float(g / 64) - 31.5f) * 3.0f);
+        const glm::vec3 jitter = lattice[i].position - latticeGrid;
+        const auto& slot = ground[i];
+        REQUIRE_FALSE(slot.probe);
+        REQUIRE(std::abs(slot.position.x - groundGrid.x - jitter.x) <= 1e-4f);
+        REQUIRE(std::abs(slot.position.z - groundGrid.z - jitter.z) <= 1e-4f);
+        const float terrace =
+            scenes::visibilityLabGradeHeight(grade, slot.position.x, slot.position.z);
+        REQUIRE(std::abs(slot.position.y - terrace - jitter.y) <= 1e-5f);
+        // The rule by hand: 1.55 m per break below |x + z|.
+        const float s = std::abs(slot.position.x + slot.position.z);
+        uint32_t crossed = 0;
+        for (float b : {106.5f, 124.5f, 142.5f, 160.5f})
+            crossed += b < s;
+        REQUIRE(terrace == 1.55f * float(crossed));
+        ++perTerrace[crossed];
+    }
+    // Every ordinary rank stands on one of the excavation's five floors.
+    REQUIRE(perTerrace == std::array<uint32_t, 5>{3284, 306, 234, 162, 105});
+    REQUIRE(scenes::visibilityLabGradeHeight(grade, 500.0f, 500.0f) == 1.55f * 4.0f);
+    REQUIRE(scenes::visibilityLabSlots(1, scenes::VisibilityLabLayout::Ground, grade).size() == 1);
+    REQUIRE(scenes::visibilityLabSlots(65536, scenes::VisibilityLabLayout::Ground, grade)
+                .back()
+                .position.x > 360.0f);
+}
+
+//======================================================================================================================
+TEST_CASE("visibility lab palette surfaces follow the original four-material cycle",
+          "[scene][visibility]") {
+    std::array<uint32_t, 3> counts{};
+    std::array<uint32_t, 3> next{};
+    for (uint32_t i = 0; i < 4096; ++i) {
+        const auto surface = static_cast<size_t>(scenes::visibilityLabSurface(i));
+        REQUIRE(surface == (i % 4 < 2 ? 0u : i % 4 - 1));
+        REQUIRE(scenes::visibilityLabSurfaceOrdinal(i) == next[surface]++);
+        ++counts[surface];
+    }
+    REQUIRE(counts == std::array<uint32_t, 3>{2048, 1024, 1024});
 }
