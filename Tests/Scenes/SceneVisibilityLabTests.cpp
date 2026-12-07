@@ -12,7 +12,10 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <array>
+#include <cstdint>
 #include <cstring>
+#include <tuple>
 
 using namespace lmx;
 
@@ -162,4 +165,59 @@ TEST_CASE("visibility lab occluders append deterministic slabs without altering 
                         a.instanceRows.size() * sizeof(engine::InstanceRow)) == 0);
     gpu->submitAndEndFrame(gpuFrame1);
     gpu->waitIdle();
+}
+
+//======================================================================================================================
+// FNV-1a over every object's name, pose, mesh and material slots and the material values the
+// visibility passes read, then the authored bounds, in creation order.
+uint64_t visibilityLabDigest(const engine::Scene& scene) {
+    uint64_t hash = 0xcbf29ce484222325ull;
+    const auto mix = [&hash](const void* data, size_t size) {
+        for (size_t i = 0; i < size; ++i) {
+            hash ^= static_cast<const unsigned char*>(data)[i];
+            hash *= 0x100000001b3ull;
+        }
+    };
+    for (const auto& object : scene.objects) {
+        mix(object.name.data(), object.name.size());
+        mix(&object.position, sizeof(object.position));
+        mix(&object.eulerDegrees, sizeof(object.eulerDegrees));
+        mix(&object.scale, sizeof(object.scale));
+        mix(&object.mesh.slot, sizeof(object.mesh.slot));
+        mix(&object.material.slot, sizeof(object.material.slot));
+        const auto& material = scene.material(object.material);
+        mix(&material.albedo, sizeof(material.albedo));
+        mix(&material.roughness, sizeof(material.roughness));
+        mix(&material.alphaMode, sizeof(material.alphaMode));
+        const uint8_t flags = uint8_t(material.doubleSided) | uint8_t(material.diffuse.has_value())
+                                                                  << 1;
+        mix(&flags, 1);
+    }
+    mix(&scene.authoredBounds, sizeof(scene.authoredBounds));
+    return hash;
+}
+
+//======================================================================================================================
+TEST_CASE("visibility lab lattice keeps the original generator's instance set",
+          "[gpu][scene][visibility]") {
+    // Digests recorded from the generator before the ground layout and palette arrived; the
+    // lattice without a palette must keep reproducing the benchmark population exactly.
+    const std::array<std::tuple<uint32_t, uint32_t, uint64_t>, 8> expected{{
+        {1, 0, 0x22951d5030b48771ull},
+        {5, 0, 0x535b1d51acd6f25full},
+        {6, 0, 0xa94b08628015a174ull},
+        {1024, 0, 0x3d139cffe100085aull},
+        {4096, 0, 0x5af4896aa69201baull},
+        {4096, 8, 0xb857a3e4cce4399aull},
+        {32, 4, 0x7aea9f5fa9466ef7ull},
+        {65536, 0, 0x69e4206417c244c8ull},
+    }};
+    auto gpu = createTestGpu();
+    for (const auto& [instances, occluders, digest] : expected) {
+        CAPTURE(instances, occluders);
+        auto scene =
+            lmx::test::loadCatalogScene(gpu->device(), "visibility-lab", instances, occluders);
+        REQUIRE(scene);
+        REQUIRE(visibilityLabDigest(**scene) == digest);
+    }
 }
