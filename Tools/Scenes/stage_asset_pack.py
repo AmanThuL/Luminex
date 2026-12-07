@@ -5,7 +5,7 @@ Each `models/<stem>.glb` is copied to `<set>/<stem>/<stem>.glb`, one folder per 
 the engine looks for a model's baked mip chain at `<model dir>/Baked/image<N>.dds` and two models
 in one folder would collide. Environment maps are copied to `<set>/environment/`. The pack must
 pass `check_asset_pack.py` first; a failing pack stages nothing. With `--texture-bake`, every
-staged model's base-color and normal images are baked the way `xmake setup` bakes Sponza.
+material image used by a staged model is baked the way `xmake setup` bakes Sponza.
 """
 
 from __future__ import annotations

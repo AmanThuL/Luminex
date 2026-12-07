@@ -84,11 +84,25 @@ def main() -> int:
     geometry_path.write_bytes(content)
     doc["extensions"]["LMX_scene"]["contentHashes"][geometry_path.name] = hashlib.sha256(content).hexdigest()
     roots = doc["scenes"][0]["nodes"]
+    staff = placements["survey-staff"]
+    offset = staff["offset_from_probe_center_gltf_m"]
+    bindings = json.loads((args.pack / "probe-bindings.json").read_text())
+    anchors = [anchor["node"] for anchor in bindings["anchors"] if anchor["visual"] == "survey-staff"]
+    if len(anchors) != 3 or len(set(anchors)) != 3 or staff["placements"] != 3:
+        raise SystemExit("expected one survey staff on each of the three depth probes")
+    nodes = {node["name"]: node for node in doc["nodes"]}
+    for anchor in anchors:
+        center = nodes[anchor]["translation"]
+        position = [float(value) + delta for value, delta in zip(center, offset, strict=True)]
+        name = "Survey Staff " + anchor.rsplit(" ", 1)[-1].title()
+        doc["nodes"].append(pack.asset_node(name, pack.staged_uri(STEM, "survey-staff"), position))
+        roots.append(len(doc["nodes"]) - 1)
     for name, entry in placements.items():
         if entry["kind"] in SKIPPED_KINDS:
             continue
         title = "Studio" if entry["kind"] == "static" else name.replace("-", " ").title()
-        doc["nodes"].append(pack.asset_node(title, pack.staged_uri(STEM, name), entry["translation_gltf_m"]))
+        doc["nodes"].append(pack.asset_node(title, pack.staged_uri(STEM, name), entry["translation_gltf_m"],
+                                            scale=entry.get("scale")))
         roots.append(len(doc["nodes"]) - 1)
     path.write_text(cj.dumps(doc), encoding="utf-8")
     print(f"{path.name}: {len(vertices) // 48} ball vertices, {len(roots)} root nodes")

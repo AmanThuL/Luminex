@@ -8,6 +8,8 @@
 #include <array>
 #include <cstring>
 #include <string>
+#include <string_view>
+#include <utility>
 
 //======================================================================================================================
 // Deterministic diagnostics use the required studio environment authored by the document.
@@ -27,7 +29,7 @@ TEST_CASE(
         return object.name.starts_with("material-lab ");
     });
     REQUIRE(diagnostics == 37);
-    REQUIRE((*scene)->objects.size() == 75); // 37 diagnostics, one helmet and 37 studio draws
+    REQUIRE((*scene)->objects.size() == 78); // 37 diagnostics, one helmet and 40 studio draws
     // One material per sphere (25, distinct roughness/metallic) + 6 patches + the ramp + the
     // normal probe + one material shared by the three depth probes + the mip probe.
     REQUIRE((*scene)->tableStats().materialCount >= 35);
@@ -169,6 +171,33 @@ TEST_CASE("MaterialLab document keeps the parent chart's positions and factor-on
             REQUIRE(values.occlusionImage == -1);
             REQUIRE(values.emissiveImage == -1);
         }
+    }
+}
+
+//======================================================================================================================
+TEST_CASE("MaterialLab mounts one staff above each measured depth cube", "[scene-doc]") {
+    const auto document = lmx::scenes::readCatalogDocument("material-lab");
+    REQUIRE(document);
+    constexpr std::string_view kStaffUri = "Fetched/C1/material-lab/survey-staff/survey-staff.glb";
+    REQUIRE(std::ranges::count_if(document->nodes, [&](const auto& node) {
+                return node.asset && node.asset->uri == kStaffUri;
+            }) == 3);
+    for (const auto& [probeName, staffName] :
+         {std::pair{"material-lab depth probe near", "Survey Staff Near"},
+          std::pair{"material-lab depth probe mid", "Survey Staff Mid"},
+          std::pair{"material-lab depth probe far", "Survey Staff Far"}}) {
+        const auto probe =
+            std::ranges::find(document->nodes, probeName, &lmx::asset::DocNode::name);
+        const auto staff =
+            std::ranges::find(document->nodes, staffName, &lmx::asset::DocNode::name);
+        REQUIRE(probe != document->nodes.end());
+        REQUIRE(staff != document->nodes.end());
+        REQUIRE(probe->mesh);
+        REQUIRE(probe->scale == glm::vec3(0.5f));
+        REQUIRE(staff->asset);
+        REQUIRE(staff->asset->uri == kStaffUri);
+        const glm::vec3 expected = probe->translation + glm::vec3(0.0f, 0.25f, -0.05f);
+        REQUIRE(glm::length(staff->translation - expected) < 1e-5f);
     }
 }
 

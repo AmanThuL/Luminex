@@ -36,7 +36,7 @@
     "light-lab": {"triangles": 1000000, "materials": 60, "textureBytes": 800000000},
     "visibility-lab": {
       "triangles": 5000000, "materials": 12, "textureBytes": 200000000,
-      "paletteInstances": 4091
+      "paletteInstances": 4091, "generatedPlacements": {"survey-marker": 5}
     }
   }
 }

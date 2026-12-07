@@ -4,7 +4,7 @@
 The generator keeps its population, seed and creation order and gains the ground layout, the
 pack's terrace grade and a mesh palette: the eight sentinel statues and four field props drawn in
 the field, the screen wall then the partition wall for `--lab-occluders`, and the survey marker at
-the five boundary probes. The excavation is a root placement at the pack's translation. Every pack
+the five boundary probes. The excavation and the unique commander take their pack placements. Every pack
 reference is optional, so a checkout without the pack still loads the lab with its original
 primitives and neutral sky. The look becomes a low sun on the existing Key/Fill/Rim rig under the
 pack's mountain sky. Camera and rail are unchanged. Run from the repository root after staging the
@@ -27,20 +27,20 @@ ROOT = pack.ROOT
 STEM = "visibility-lab"
 GENERATOR = "visibility-lab"
 # Statues first, then props; the generator sorts them by material into its surface classes.
-PALETTE = ["sentinel-commander", "sentinel-reed", "sentinel-wicker", "sentinel-fold", "sentinel-net",
+PALETTE = ["sentinel-herald", "sentinel-reed", "sentinel-wicker", "sentinel-fold", "sentinel-net",
            "sentinel-sun", "sentinel-gate", "sentinel-pinion", "field-prop-urn-collared",
            "field-prop-urn-ribbed", "field-prop-standard-net", "field-prop-standard-sun"]
 WALLS = ["screen-wall", "partition-wall"]
 MARKER = "survey-marker"
-SHELL = ("Excavation", "excavation-set")
-ENVIRONMENT = {"file": "observatory-pass.hdr", "yaw": 0, "scale": 0.5, "faceSize": 256, "diffuseFaceSize": 32}
+PLACEMENTS = [("Excavation", "excavation-set"), ("Commander", "sentinel-commander")]
+ENVIRONMENT = {"file": "observatory-pass.hdr", "yaw": 0, "scale": 0.72, "faceSize": 256, "diffuseFaceSize": 32}
 # Low sun: the Key becomes a warm sun from the east, a little behind the rail's start, at a grazing
 # elevation, side-lighting the ranks the rail and the review camera look along; Fill and Rim keep
 # their directions as cool sky light. The one scene-wide shadow map spans the whole excavation, so
-# the ranks' long shadows stay soft. Colours are linear RGB; the sky is the pack's HDRI at half scale.
+# the ranks' long shadows stay soft. Colours are linear RGB; the sky scale controls the diffuse fill.
 SUN_TRAVEL_XZ = (-0.94, -0.34)
 SUN_ELEVATION_DEGREES = 12.0
-LIGHTS = {"Key": ([1.0, 0.78, 0.55], 6.0), "Fill": ([0.55, 0.65, 0.85], 0.08), "Rim": ([0.7, 0.75, 0.85], 0.12)}
+LIGHTS = {"Key": ([1.0, 0.92, 0.82], 4.8), "Fill": ([0.55, 0.65, 0.85], 0.08), "Rim": ([0.7, 0.75, 0.85], 0.12)}
 EXPOSURE_EV = 0.0
 
 
@@ -102,15 +102,20 @@ def main() -> int:
     if generator["name"] != GENERATOR or set(generator["params"]) != {"instances", "occluders"}:
         raise SystemExit("the VisibilityLab generator already carries a layout or palette")
     placements = json.loads((args.pack / "placements.json").read_text())
+    if {name for name, entry in placements.items() if entry["kind"] == "palette"} != set(PALETTE):
+        raise SystemExit("the pack's rank palette does not match the generator's twelve slots")
     grade = json.loads((args.pack / "terrain-grade.json").read_text())
     params = generator["params"]
     generator["params"] = generator_params(grade, params["instances"], params["occluders"])
 
-    title, model = SHELL
-    shell = pack.asset_node(title, pack.staged_uri(STEM, model), placements[model]["translation_gltf_m"])
-    shell["extensions"]["LMX_scene"]["asset"]["optional"] = True
-    doc["nodes"].append(shell)
-    doc["scenes"][0]["nodes"].append(cj.Number(str(len(doc["nodes"]) - 1)))
+    for title, model in PLACEMENTS:
+        entry = placements[model]
+        if entry["placements"] != 1:
+            raise SystemExit(f"expected one {model} placement")
+        node = pack.asset_node(title, pack.staged_uri(STEM, model), entry["translation_gltf_m"], entry.get("scale"))
+        node["extensions"]["LMX_scene"]["asset"]["optional"] = True
+        doc["nodes"].append(node)
+        doc["scenes"][0]["nodes"].append(cj.Number(str(len(doc["nodes"]) - 1)))
 
     retune_look(doc, by_name)
     path.write_text(cj.dumps(doc), encoding="utf-8")

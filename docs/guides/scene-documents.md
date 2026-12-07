@@ -7,6 +7,8 @@ TemporalLab, San Miguel, VisibilityLab and LightLab. MaterialLab includes Damage
 TemporalLab includes the animated Milk Truck. San Miguel needs `xmake setup --san-miguel`.
 The removed `damaged-helmet` and `milk-truck` IDs are no longer CLI or catalog choices.
 
+For lab pack formats, budgets and staging, see the [scene-set asset contract](scene-asset-contract.md).
+
 ## Open a scene
 
 File > Open Scene selects a catalog entry. File > Open… (`Cmd+O`) opens a `.scene.gltf` file

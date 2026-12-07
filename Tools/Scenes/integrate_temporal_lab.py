@@ -42,9 +42,9 @@ CARRIERS = [
 ]
 SIGN = "temporal-lab emissive sign"
 GLOW_MATERIAL = "Amber glow"
-# Root placements; the wind instrument stands at the pack's suggested court position.
-ROOT_PLACEMENTS = [("Orrery drive", "orrery-drive", None), ("Wind and escapement", "wind-and-escapement", (-5.3, 0.0, -4.9))]
-ENVIRONMENT = {"file": "observatory-pass.hdr", "yaw": 0, "scale": 0.4, "faceSize": 256, "diffuseFaceSize": 32}
+# Root placements use world coordinates from the pack.
+ROOT_PLACEMENTS = [("Orrery drive", "orrery-drive"), ("Wind and escapement", "wind-and-escapement")]
+ENVIRONMENT = {"file": "observatory-pass.hdr", "yaw": 0, "scale": 1.0, "faceSize": 256, "diffuseFaceSize": 32}
 
 
 def staged_model(model: str) -> Path:
@@ -68,6 +68,8 @@ def probe_bottom(doc: dict, node: dict) -> list[float]:
 
 def visual_origin(doc: dict, node: dict, entry: dict) -> list[float]:
     """World position of the visual's origin: the probe's bottom centre plus the pack offset."""
+    if entry["space"] != "probe-bottom":
+        raise SystemExit(f"{entry['file']}: expected a probe-bottom offset")
     bottom = probe_bottom(doc, node)
     return [bottom[k] + entry["translation_gltf_m"][k] for k in range(3)]
 
@@ -189,8 +191,10 @@ def main() -> int:
     roots = doc["scenes"][0]["nodes"]
     doc["nodes"].append(brackets)
     roots.append(cj.Number(str(len(doc["nodes"]) - 1)))
-    for title, model, translation in ROOT_PLACEMENTS:
-        offset = translation or placements[model]["translation_gltf_m"]
+    for title, model in ROOT_PLACEMENTS:
+        if placements[model]["space"] != "world":
+            raise SystemExit(f"{model}: expected a world position")
+        offset = placements[model]["translation_gltf_m"]
         doc["nodes"].append(pack.asset_node(title, pack.staged_uri(STEM, model), offset))
         roots.append(cj.Number(str(len(doc["nodes"]) - 1)))
 
@@ -203,6 +207,11 @@ def main() -> int:
     for key in ("textures", "images", "samplers"):
         doc.pop(key, None)
     lmx = doc["extensions"]["LMX_scene"]
+    lmx["look"]["exposure"]["ev"] = cj.float32(0.75)
+    lights = doc["extensions"]["KHR_lights_punctual"]["lights"]
+    sun = next(light for light in lights if light["name"] == "Key")
+    sun["color"] = [cj.float32(channel) for channel in (1.0, 0.88, 0.72)]
+    sun["intensity"] = cj.float32(4.0)
     environment = lmx["look"]["environment"]
     hdri_uri = f"{STAGED}/environment/{ENVIRONMENT['file']}"
     environment["hdri"] = {

@@ -22,7 +22,6 @@ from pathlib import Path
 BUDGETS = Path(__file__).with_name("asset_budgets.json")
 ATTRIBUTES = {"POSITION", "NORMAL", "TANGENT", "TEXCOORD_0"}
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
-MIP_FACTOR = 4 / 3
 
 
 @dataclass
@@ -33,6 +32,17 @@ class Model:
     materials: tuple[str, ...] = ()
     images: dict[str, int] = field(default_factory=dict)  # sha256 -> bytes with mips
     problems: list[str] = field(default_factory=list)
+
+
+def texture_bytes(width: int, height: int, bytes_per_pixel: int) -> int:
+    """Counts all mip levels, including the 1-by-N tail of rectangular images."""
+    if width < 1 or height < 1:
+        raise ValueError("image dimensions must be positive")
+    total = 0
+    while width > 1 or height > 1:
+        total += width * height * bytes_per_pixel
+        width, height = max(1, width // 2), max(1, height // 2)
+    return total + bytes_per_pixel
 
 
 def read_glb(path: Path) -> tuple[dict, bytes]:
@@ -103,9 +113,10 @@ def inspect_model(path: Path, allowed_extensions: set[str]) -> Model:
             bad(f"image {index}: not a PNG")
             continue
         width, height = struct.unpack_from(">II", payload, 16)
-        if width & (width - 1) or height & (height - 1):
+        if not width or not height or width & (width - 1) or height & (height - 1):
             bad(f"image {index}: {width}x{height} is not power-of-two")
-        model.images[hashlib.sha256(payload).hexdigest()] = round(width * height * 4 * MIP_FACTOR)
+            continue
+        model.images[hashlib.sha256(payload).hexdigest()] = texture_bytes(width, height, 4)
     nodes = doc.get("nodes", [])
     for animation in doc.get("animations", []):
         for sampler in animation.get("samplers", []):
@@ -124,7 +135,7 @@ def hdr_bytes(path: Path) -> int:
     match = re.search(rb"-Y (\d+) \+X (\d+)", path.read_bytes()[:4096])
     if not match:
         raise ValueError(f"{path.name}: no Radiance resolution line")
-    return round(int(match[1]) * int(match[2]) * 8 * MIP_FACTOR)  # RGBA16F
+    return texture_bytes(int(match[2]), int(match[1]), 8)  # RGBA16F
 
 
 def check_pack(pack: Path, set_name: str, budgets: dict) -> tuple[list[str], dict]:
@@ -167,7 +178,7 @@ def check_pack(pack: Path, set_name: str, budgets: dict) -> tuple[list[str], dic
             continue
         if kind == "palette":
             palette_max = max(palette_max, model.triangles)
-        drawn += model.triangles * count
+        drawn += model.triangles * (count + limits.get("generatedPlacements", {}).get(name, 0))
         materials.update(model.materials)
         images.update(model.images)
     drawn += palette_max * limits.get("paletteInstances", 0)
@@ -194,6 +205,8 @@ def selftest() -> int:
         text += b" " * (-len(text) % 4)
         return b"glTF" + struct.pack("<II", 2, 20 + len(text)) + struct.pack("<II", len(text), 0x4E4F534A) + text
 
+    assert texture_bytes(4, 2, 8) == (8 + 2 + 1) * 8
+    assert texture_bytes(1, 1, 4) == 4
     budgets = json.loads(BUDGETS.read_text())
     with tempfile.TemporaryDirectory() as scratch:
         pack = Path(scratch)
@@ -203,6 +216,15 @@ def selftest() -> int:
         (pack / "placements.json").write_text(json.dumps({"good": {"kind": "small goods", "placements": 3}}))
         problems, totals = check_pack(pack, "light-lab", budgets)
         assert not problems and totals["triangles"] == 300, (problems, totals)
+        (pack / "models/survey-marker.glb").write_bytes(glb({"name": "marker"}, 108))
+        (pack / "placements.json").write_text(json.dumps({
+            "good": {"kind": "palette", "placements": 0},
+            "survey-marker": {"kind": "frustum probe", "placements": 0},
+        }))
+        problems, totals = check_pack(pack, "visibility-lab", budgets)
+        assert not problems and totals["triangles"] == 4091 * 100 + 5 * 108, (problems, totals)
+        (pack / "models/survey-marker.glb").unlink()
+        (pack / "placements.json").write_text(json.dumps({"good": {"kind": "small goods", "placements": 3}}))
         (pack / "models/good.glb").write_bytes(glb({"name": "a", "alphaMode": "BLEND"}, 4000))
         problems, _ = check_pack(pack, "light-lab", budgets)
         assert any("OPAQUE or MASK" in p for p in problems) and any("goods ceiling" in p for p in problems), problems

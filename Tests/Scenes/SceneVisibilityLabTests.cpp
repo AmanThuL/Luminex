@@ -338,13 +338,18 @@ TEST_CASE("visibility lab document carries the pack's grade and optional palette
              .generator->params)
         if (const auto* list = std::get_if<std::vector<asset::DocAsset>>(&value)) {
             files[name] = list->size();
-            for (const auto& file : *list)
+            for (const auto& file : *list) {
                 REQUIRE(file.optional);
+                REQUIRE_FALSE(file.uri.ends_with("/sentinel-commander.glb"));
+            }
         }
     REQUIRE(files == std::map<std::string, size_t>{{"marker", 1}, {"palette", 12}, {"walls", 2}});
     for (const auto& node : document->nodes)
         if (node.asset)
             REQUIRE(node.asset->optional);
+    REQUIRE(std::ranges::count_if(document->nodes, [](const asset::DocNode& node) {
+                return node.asset && node.asset->uri.ends_with("/sentinel-commander.glb");
+            }) == 1);
     REQUIRE(document->look.environment.hdri);
     REQUIRE(document->look.environment.hdri->optional);
 }

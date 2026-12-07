@@ -343,7 +343,7 @@
           "enabled": true,
           "asset": {
             "uri": "Fetched/C1/temporal-lab/split-flap-signal/split-flap-signal.glb",
-            "sha256": "75a5a21b76b637064100e40e9c32c9ee693c07c3565df589e31f6c40d77e8df0"
+            "sha256": "ee5963e529d4c970e33ba16603a362729a12b277df594f84d8bfb7c163995f90"
           }
         }
       }
@@ -366,20 +366,20 @@
           "enabled": true,
           "asset": {
             "uri": "Fetched/C1/temporal-lab/orrery-drive/orrery-drive.glb",
-            "sha256": "0160e8c8a5dc99f9f69e847d6c3949aaf196124f1664b5ba63d4878b8f827173"
+            "sha256": "591a239fe737000f84ec25dc460e6569a244ba19f553633c43a6ac9c9c8b7c90"
           }
         }
       }
     },
     {
       "name": "Wind and escapement",
-      "translation": [-5.3, 0, -4.9],
+      "translation": [-4.5, 0, -1.7],
       "extensions": {
         "LMX_scene": {
           "enabled": true,
           "asset": {
             "uri": "Fetched/C1/temporal-lab/wind-and-escapement/wind-and-escapement.glb",
-            "sha256": "9d6d78219d9a8bfa7e6c72d72063d75c18d3d66c3c3e0348c7bc88d0094c22d0"
+            "sha256": "593d25e0a5f7a59f4e070448fc6fb1088515bdb7ab1825a5aa58f18d625dc889"
           }
         }
       }
@@ -1367,8 +1367,8 @@
         {
           "name": "Key",
           "type": "directional",
-          "color": [0.8959768414497375, 0.8959768414497375, 0.8959768414497375],
-          "intensity": 0.5
+          "color": [1, 0.88, 0.72],
+          "intensity": 4
         },
         {
           "name": "Fill",
@@ -1389,7 +1389,7 @@
       "camera": 11,
       "look": {
         "exposure": {
-          "ev": 0,
+          "ev": 0.75,
           "autoEnabled": false,
           "lowPercentile": 50,
           "highPercentile": 95,
@@ -1414,7 +1414,7 @@
             "uri": "Fetched/C1/temporal-lab/environment/observatory-pass.hdr",
             "sha256": "e8f65253974d873fb721f48a0b93713537d2fb212c5d46a30ec747cd68052ad5",
             "yaw": 0,
-            "scale": 0.4,
+            "scale": 1,
             "faceSize": 256,
             "diffuseFaceSize": 32
           }

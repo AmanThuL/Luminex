@@ -7,7 +7,7 @@
   "scenes": [
     {
       "name": "VisibilityLab",
-      "nodes": [0, 1, 5, 6]
+      "nodes": [0, 1, 5, 6, 7]
     }
   ],
   "nodes": [
@@ -26,8 +26,8 @@
               "gradeBreaks": [106.5, 124.5, 142.5, 160.5],
               "palette": [
                 {
-                  "uri": "Fetched/C1/visibility-lab/sentinel-commander/sentinel-commander.glb",
-                  "sha256": "dc81cfa4493ffd497d414bf690ad70f7caf72696a92abd4235fe8884d74bea8c",
+                  "uri": "Fetched/C1/visibility-lab/sentinel-herald/sentinel-herald.glb",
+                  "sha256": "56e87befd12bb53027bcc1f01f1185b35a661a0ad55e92e103da721104adaff7",
                   "optional": true
                 },
                 {
@@ -175,13 +175,28 @@
     },
     {
       "name": "Excavation",
-      "translation": [-0.090576, -0.66, -1.792034],
+      "translation": [-0.090576, -0.66, -2.567032],
       "extensions": {
         "LMX_scene": {
           "enabled": true,
           "asset": {
             "uri": "Fetched/C1/visibility-lab/excavation-set/excavation-set.glb",
-            "sha256": "aebd2ca67b531d9dfe6e9945cdc179e104d002f145d114b602b38cd08888a78a",
+            "sha256": "6529e6517c8458accb841b94d893a4ec5274142dfebf3f3e39d66bc75ccecc16",
+            "optional": true
+          }
+        }
+      }
+    },
+    {
+      "name": "Commander",
+      "translation": [0, 0, -10.5],
+      "scale": [1.5, 1.5, 1.5],
+      "extensions": {
+        "LMX_scene": {
+          "enabled": true,
+          "asset": {
+            "uri": "Fetched/C1/visibility-lab/sentinel-commander/sentinel-commander.glb",
+            "sha256": "dc81cfa4493ffd497d414bf690ad70f7caf72696a92abd4235fe8884d74bea8c",
             "optional": true
           }
         }
@@ -288,8 +303,8 @@
         {
           "name": "Key",
           "type": "directional",
-          "color": [1, 0.78, 0.55],
-          "intensity": 6
+          "color": [1, 0.92, 0.82],
+          "intensity": 4.8
         },
         {
           "name": "Fill",
@@ -336,7 +351,7 @@
             "sha256": "a5f05262ce0078c272d4ce23be172c28fce43ace8584fe62aeff8591910ee227",
             "optional": true,
             "yaw": 0,
-            "scale": 0.5,
+            "scale": 0.72,
             "faceSize": 256,
             "diffuseFaceSize": 32
           }
