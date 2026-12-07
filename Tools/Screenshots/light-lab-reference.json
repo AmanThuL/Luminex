@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "source": "https://github.com/AmanThuL/Luminex/issues/257",
+  "captureRecord": "reference.json (c1ReferenceUpdate)",
+  "provenance": {
+    "device": "Apple M3 Max",
+    "macOS": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "buildMode": "release",
+    "width": 1280,
+    "height": 720,
+    "frames": 32,
+    "container": "bmp",
+    "camera": "Authored starting camera with the document rail advancing between frames when present",
+    "environment": {
+      "MTL_DEBUG_LAYER": "1",
+      "LMX_SCREENSHOT_NO_BLOOM": "unset"
+    }
+  },
+  "documents": {
+    "light-lab": "843e87cfc0f76c41e0a649da58f8ab5d796c494db9d8162c0992e60bd405563d"
+  },
+  "images": [
+    {
+      "name": "light-lab-off",
+      "scene": "light-lab",
+      "temporal": "off",
+      "renderScale": 1,
+      "sha256": "e92a76317bba182f8d087a24f45aec2dad8e3ff887f44792d995815cc27a2271"
+    },
+    {
+      "name": "light-lab-taa-1",
+      "scene": "light-lab",
+      "temporal": "taa",
+      "renderScale": 1,
+      "sha256": "92766f8ec4e900a300332b779362d88cd40656db023e223ec79ebca9b601730f"
+    },
+    {
+      "name": "light-lab-taa-0.5",
+      "scene": "light-lab",
+      "temporal": "taa",
+      "renderScale": 0.5,
+      "sha256": "d05057817f80da22f0611e2393c2452145bc974e3b58ce43ee3b525aac130f5f"
+    },
+    {
+      "name": "light-lab-vendor-1",
+      "scene": "light-lab",
+      "temporal": "metalfx",
+      "renderScale": 1,
+      "sha256": "15345d0f72ea668248cc16be90ffc1abc88c31a41f4171aaf756fff76c983d85"
+    },
+    {
+      "name": "light-lab-vendor-0.5",
+      "scene": "light-lab",
+      "temporal": "metalfx",
+      "renderScale": 0.5,
+      "sha256": "86ed24b0c27545679e6f632cb4873aa3aa281f0588d313aad82be15ffda4c3f0"
+    }
+  ]
+}

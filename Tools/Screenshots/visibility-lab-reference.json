@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "source": "https://github.com/AmanThuL/Luminex/issues/257",
+  "captureRecord": "reference.json (c1ReferenceUpdate)",
+  "provenance": {
+    "device": "Apple M3 Max",
+    "macOS": "27.2.1 (26B131)",
+    "xcode": "27.2 (27B52)",
+    "buildMode": "release",
+    "width": 1280,
+    "height": 720,
+    "frames": 32,
+    "container": "bmp",
+    "camera": "Authored starting camera with the document rail advancing between frames when present",
+    "environment": {
+      "MTL_DEBUG_LAYER": "1",
+      "LMX_SCREENSHOT_NO_BLOOM": "unset"
+    }
+  },
+  "documents": {
+    "visibility-lab": "19eb8681281f9226549960e9e4e415f676d2e95e73c8185b417106430d63ca21"
+  },
+  "images": [
+    {
+      "name": "visibility-lab-off",
+      "scene": "visibility-lab",
+      "temporal": "off",
+      "renderScale": 1,
+      "sha256": "6f451f615e079b435a23387a6a444fca9669df5a9314505ceb63c4d55c0ca545"
+    },
+    {
+      "name": "visibility-lab-taa-1",
+      "scene": "visibility-lab",
+      "temporal": "taa",
+      "renderScale": 1,
+      "sha256": "d3034cdeff5185ae13385a708c1caf2a2332c69cdfe6c7263624bbe3ba86afcc"
+    },
+    {
+      "name": "visibility-lab-taa-0.5",
+      "scene": "visibility-lab",
+      "temporal": "taa",
+      "renderScale": 0.5,
+      "sha256": "f2b19b83233fd6b4169f8cf2d2584233e5f2c374d4441ca4875e1e80c6446575"
+    },
+    {
+      "name": "visibility-lab-vendor-1",
+      "scene": "visibility-lab",
+      "temporal": "metalfx",
+      "renderScale": 1,
+      "sha256": "96276a298c73288fa2cfc9a6dcf905813761ba4b3e5fe691ad700e83d3c977d6"
+    },
+    {
+      "name": "visibility-lab-vendor-0.5",
+      "scene": "visibility-lab",
+      "temporal": "metalfx",
+      "renderScale": 0.5,
+      "sha256": "21fcf960102335cb20e04b0c436cb33f9073df63add75346ceac6947f2432f48"
+    }
+  ]
+}
